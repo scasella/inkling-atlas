@@ -35,14 +35,14 @@ jobs:
       - run: npm run test:fallback
       # Job conditions cannot reference secrets directly. Emit only a boolean.
       - id: space
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         env:
           ENABLED: ${{ secrets.HF_TOKEN != '' }}
         run: echo "enabled=$ENABLED" >> "$GITHUB_OUTPUT"
 
   deploy-space:
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.verify.outputs.has-token == 'true'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && needs.verify.outputs.has-token == 'true'
     runs-on: ubuntu-latest
     concurrency: inkling-atlas-space
     steps:
