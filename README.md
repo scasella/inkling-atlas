@@ -2,15 +2,19 @@
 
 Explore a token’s path through Thinking Machines Lab’s **Inkling-2-Mini**. Unfold a layer, inspect the eight experts it routed to, then change one message or weight and see where the prediction starts to diverge.
 
-**[Live WebGPU Space](https://huggingface.co/spaces/scasella91/Inkling-Atlas) · [Open the offline viewer](index.html) · [Set up local inference](QUICKSTART.md) · [GT-VQ4D WebGPU checkpoint](https://huggingface.co/scasella91/Inkling-2-Mini-GT-VQ4D-WebGPU) · [GT-MLX 3-bit checkpoint](https://huggingface.co/scasella91/Inkling-2-Mini-GT-MLX-3bit)**
+**[Live WebGPU Space](https://huggingface.co/spaces/scasella91/Inkling-Atlas) · [▶ Watch 2-min HD Walkthrough](https://scasella91-inkling-atlas.static.hf.space/watch.html) · [Open the offline viewer](index.html) · [Set up local inference](QUICKSTART.md) · [GT-VQ4D WebGPU checkpoint](https://huggingface.co/scasella91/Inkling-2-Mini-GT-VQ4D-WebGPU) · [GT-MLX 3-bit checkpoint](https://huggingface.co/scasella91/Inkling-2-Mini-GT-MLX-3bit)**
 
-![Inkling Atlas live 26.4B WebGPU 3D Causal Diff](docs/inkling-causal-diff.png)
+[![Inkling Atlas v2 live 26.4B WebGPU walkthrough preview — click to watch full 2-minute narrated HD video](docs/walkthrough-v2-preview.gif)](https://scasella91-inkling-atlas.static.hf.space/watch.html)
+
+**[▶ Watch the full 2-minute narrated HD walkthrough (1440×900 with audio)](https://scasella91-inkling-atlas.static.hf.space/watch.html)** · **[Download MP4 (`v2.0.0` release)](https://github.com/scasella/inkling-atlas/releases/download/v2.0.0/inkling-atlas-v2-walkthrough.mp4)**
 
 > **Live 26.4B WebGPU findings (`~2.81 GiB` GPU buffers in `hot_lru`):**
 > - **Direct Logit Attribution:** On `"The quick brown fox"`, at Visit 24 (`Pass 2 · L12`), scoring all 8 routed experts for `jump` vs `is` surfaces Expert `#95` (`+1.9862 Δlogit`) and a single Softcapped SwiGLU neuron (`#1081`, `+2.9663 Δlogit`).
 > - **Two-Prompt Causal Patching:** Patching `"The Eiffel Tower is in"` → `"The Colosseum is in"` (`Paris` vs `Rome`) traces factual recovery through Pass 3 (`L09`, `L11`) into Coda (`Visit 47 · 98.19%` recovery, `Δlogit diff +14.5249`).
 >
-> <details><summary>Live 26.4B Direct Logit Attribution &amp; Two-Prompt Causal Patching screenshots</summary>
+> <details><summary>Live 26.4B 3D Causal Diff, Direct Logit Attribution &amp; Two-Prompt Causal Patching screenshots</summary>
+>
+> ![Inkling Atlas live 26.4B WebGPU 3D Causal Diff](docs/inkling-causal-diff.png)
 >
 > ![Live 26.4B Direct Logit Attribution across 8 routed experts and 1,152 neurons](docs/inkling-dla.png)
 >
