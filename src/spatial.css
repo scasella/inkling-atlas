@@ -232,3 +232,29 @@
     padding: 0 8px;
   }
 }
+#explorer .stage-foot:has(#visual-mode:not([hidden])) :is(.touch-hint, .instructions, .layer-scope > span) {
+  display: none;
+}
+#visual-mode {
+  pointer-events: auto;
+}
+#visual-mode button {
+  font-size: 11px;
+  padding: 5px 8px;
+}
+#viewport .surgery-pill {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 660px) {
+  #explorer .stage-foot:has(#visual-mode:not([hidden])) {
+    flex-wrap: wrap;
+  }
+  #explorer .stage-foot:has(#visual-mode:not([hidden])) .layer-scope {
+    order: 3;
+    flex-basis: 100%;
+  }
+  #visual-mode button {
+    padding: 4px 5px;
+    font-size: 10px;
+  }
+}

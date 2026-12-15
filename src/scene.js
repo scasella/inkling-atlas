@@ -1,17 +1,16 @@
 import { OrthographicCamera, Vector3 } from 'three'
 import { Renderer } from './gl.js'
 import { CanvasRenderer } from './canvas.js'
-import { makeNetwork } from './network.js'
+import { makeNetwork, applySurgery } from './network.js'
 import { arrange, detailSize, ease, fitScale, mix, pickSheet, prepare } from './unfold.js'
 import { Labels, HoverLabel } from './spatial-labels.js'
-import { clamp, N } from './model.js'
+import { clamp, visitCount, visitInfo } from './model.js'
 
 const home = { yaw: 0.5, pitch: 0.265, magnification: 1, x: 0, y: 0 }
 const layerHome = { ...home, pitch: 0.19, yaw: 0.52 }
 const distance = (p, q) => Math.hypot(p.x - q.x, p.y - q.y)
 const viewKeys = Object.keys(home)
 const partNumber = id => (id?.startsWith('layer-') ? +id.slice(6) : 0)
-const layerKind = l => (l === 2 ? 'ple' : l % 4 === 0 ? 'sparse' : 'delta')
 const vec = new Vector3()
 
 export class SceneView {
@@ -20,10 +19,12 @@ export class SceneView {
     this.canvas = element.querySelector('canvas')
     this.onSelect = onSelect
     this.camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 240)
+    this.modelHome = home
     this.view = { ...home }
     this.aim = { ...home }
     this.points = new Map()
     this.variants = new Map()
+    this.surgery = {}
     this.model = prepare(makeNetwork('model'))
     this.time = this.phase = this.current = this.lastDraw = 0
     this.open = this.solo = 0
@@ -49,6 +50,74 @@ export class SceneView {
     this.observer.observe(element)
     this.resize()
   }
+  // A loop change invalidates every cached topology. The next set() supplies
+  // matching activation data, so a shorter recording never reads stale slots.
+  rebuildForLoopPasses(ex) {
+    this.example = ex
+    if (this.model.visitCount === visitCount(ex)) return
+    this.clearHover()
+    this.renderer.clear()
+    this.variants.clear()
+    this.detail = this.transfer = this.motion = this.pass = this.mode = null
+    this.open = this.current = 0
+    this.focus = this.layer = 1
+    this.model = prepare(
+      makeNetwork('model', 1, {
+        loopPasses: ex.loop_passes,
+        layerIndices: ex.layer_indices,
+        ...this.surgery,
+      }),
+    )
+    this.renderer.load(this.model)
+    this.labels.mount(this.model)
+    // At high loop counts a shallower yaw keeps the projected faces of
+    // consecutive passes separated without reducing their height.
+    this.modelHome = { ...home, yaw: Math.min(home.yaw, 2.1 / (this.model.loopPasses + 1.2)) }
+    this.reset(true)
+    this.invalidateLayout()
+  }
+  visuals() {
+    const { hooks, weight_edits } = this.pass?.edits_applied ?? {}
+    const weights = Array.isArray(weight_edits)
+      ? weight_edits.flatMap(edit =>
+          Array.isArray(edit?.targets) ? edit.targets.map(t => t?.key) : [edit?.key],
+        )
+      : []
+    const editedVisits = new Set(),
+      blockedMsgPasses = new Set()
+    for (const m of this.pass?.visit_meta ?? []) {
+      const byPass = hooks?.passes?.[m.pass_idx]
+      if (byPass?.msg_scale === 0) blockedMsgPasses.add(m.pass_idx)
+      if (
+        byPass ||
+        hooks?.layers?.[m.phys] ||
+        hooks?.visits?.[m.visit] ||
+        weights.some(
+          key =>
+            typeof key === 'string' &&
+            (key.startsWith('layers.' + m.phys + '.') || (key === 'message_queries' && m.msg_bank_weights)),
+        )
+      )
+        editedVisits.add(m.visit + 1)
+    }
+    return {
+      editedVisits,
+      blockedMsgPasses,
+      ...this.surgery,
+      visitDivergence:
+        this.surgery.visitDivergence ??
+        this.pass?.visit_meta?.map(m => m.divergence) ??
+        this.pass?.metrics?.visit_divergence,
+    }
+  }
+  setSurgeryVisuals(options = {}) {
+    this.surgery = { ...this.surgery, ...options }
+    const visuals = this.visuals()
+    applySurgery(this.model, visuals)
+    if (this.detail) applySurgery(this.detail, visuals)
+    this.tip.refresh()
+    this.dirty = true
+  }
   invalidateLayout() {
     this.layoutDirty = this.cameraDirty = this.dirty = true
   }
@@ -68,7 +137,7 @@ export class SceneView {
     if (this.mode) this.updateCamera()
   }
   reset(jump = false) {
-    const end = this.mode === 'layer' ? layerHome : home
+    const end = this.mode === 'layer' ? layerHome : this.modelHome
     if (this.motion) this.motion.to = { ...end }
     Object.assign(this.aim, end)
     if (jump || this.reduce) Object.assign(this.view, end)
@@ -106,9 +175,22 @@ export class SceneView {
     this.el.dataset.state = end ? 'opening' : 'closing'
   }
   activate(layer) {
-    const key = layerKind(layer)
-    if (!this.variants.has(key)) this.variants.set(key, prepare(makeNetwork('layer', layer)))
+    const info = visitInfo(layer, this.example)
+    const key = [info.isGlobal, info.hasMessages].join('/')
+    if (!this.variants.has(key))
+      this.variants.set(
+        key,
+        prepare(
+          makeNetwork('layer', layer, {
+            loopPasses: this.model.loopPasses,
+            layerIndices: this.example?.layer_indices,
+          }),
+        ),
+      )
     const graph = this.variants.get(key)
+    graph.layer = layer
+    graph.info = info
+    applySurgery(graph, this.visuals())
     if (this.detail !== graph) {
       this.detail = graph
       this.renderer.load(this.model, graph)
@@ -120,13 +202,15 @@ export class SceneView {
     this.invalidateLayout()
   }
   set(mode, pass, layer, expertInput = false, playing = false, example) {
-    this.example = example
+    this.rebuildForLoopPasses(example ?? pass)
+    layer = clamp(layer, 1, this.model.visitCount)
     const previous = this.mode
     const nextToken = pass !== this.pass
     const changedLayer = layer !== this.layer
     this.mode = mode
     this.pass = pass
     this.layer = layer
+    if (nextToken) applySurgery(this.model, this.visuals())
     const changed = []
     for (const p of this.model.plates) {
       if (!p.layer) continue
@@ -137,7 +221,6 @@ export class SceneView {
     if (nextToken || changed.length) this.renderer.update(this.model, pass, layer, nextToken ? null : changed)
     if (nextToken) {
       this.labels.token(pass)
-      this.tip.refresh()
       this.cameraDirty = this.dirty = true
     }
     if (!previous) this.el.dataset.state = 'model'
@@ -148,14 +231,14 @@ export class SceneView {
         this.activate(layer)
         this.travel(1, layerHome)
       } else if (previous) {
-        this.travel(0, this.overview || home, 0.79)
+        this.travel(0, this.overview || this.modelHome, 0.79)
       }
     } else if (mode === 'layer' && (nextToken || changedLayer)) {
       if (this.follow && this.open > 0.33 && !playing && !this.reduce) {
         // Selecting a neighboring sheet closes the previous block first.
         // The two pieces of motion meet in the exact same overview pose.
         this.transfer = { layer }
-        this.travel(0, home, 0.41)
+        this.travel(0, this.modelHome, 0.41)
       } else {
         if (this.transfer) {
           this.transfer = null
@@ -164,6 +247,7 @@ export class SceneView {
         this.activate(layer)
       }
     }
+    if (nextToken) this.tip.refresh()
     this.follow = false
   }
   mark(layer) {
@@ -506,7 +590,7 @@ export class SceneView {
         this.keyboardExploring = true
         this.inspect(this.hover || 'layer-' + current)
       } else if (this.keyboardExploring && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-        const next = clamp(current + (e.key === 'ArrowLeft' ? -1 : 1), 1, N)
+        const next = clamp(current + (e.key === 'ArrowLeft' ? -1 : 1), 1, this.model.visitCount)
         if (next !== this.layer && this.mode === 'layer' && this.isolated) this.inspect('layer-' + next)
         else this.showHover('layer-' + next, true)
       } else return
@@ -520,7 +604,7 @@ export class SceneView {
     canvas.addEventListener('webglcontextrestored', () => {
       this.renderer.clear()
       this.renderer.load(this.model, this.detail)
-      this.renderer.update(this.model, this.pass, this.layer)
+      if (this.pass) this.renderer.update(this.model, this.pass, this.layer)
       if (this.detail) this.renderer.update(this.detail, this.pass, this.focus)
       this.invalidateLayout()
       this.resize(true)

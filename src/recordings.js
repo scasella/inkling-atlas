@@ -1,55 +1,27 @@
 import { icon } from './icons.js'
 import { esc, installRecording, examples } from './model.js'
 
-export function liveKey() {
-  if (location.protocol !== 'http:' || location.hostname !== '127.0.0.1') return null
-  return document.querySelector('meta[name=local-recorder]')?.content
-}
-
-async function run(prompt, tokens, status, signal) {
-  const response = await fetch('/record', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Atlas-Session': liveKey() },
-    body: JSON.stringify({ prompt, tokens }),
-    signal,
-  })
-  if (!response.ok) throw new Error('The local recorder is unavailable. Reload the page and try again.')
-  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
-  let buffer = ''
-  for (;;) {
-    const { value, done } = await reader.read()
-    if (done) break
-    buffer += value
-    const records = buffer.split('\n')
-    buffer = records.pop()
-    for (const line of records) {
-      const event = JSON.parse(line)
-      if (event.error) throw new Error(event.error)
-      if (event.recording) return event.recording
-      status.textContent = `Recording the forward pass · ${event.done} of ${event.total} tokens`
-    }
-  }
-  throw new Error('The connection closed before recording finished.')
-}
+import { liveKey, surgery } from './surgery.js'
+export { liveKey }
 
 export function recordingPanel() {
-  const local = !!liveKey()
+  const local = surgery.live
   const ctrl = new AbortController()
   return {
     title: local ? 'Record your own prompt' : 'Local recordings',
-    kicker: 'Qwen4 · 4-bit',
+    kicker: surgery.webgpu ? surgery.label : 'Inkling-2-Mini · 3-bit',
     body: `${
       local
-        ? `<p>Run a short completion on this computer’s Qwen4 model. Use a plain text prefix of up to 32 tokens. The recorder uses greedy decoding and saves the same measurements as the built-in examples.</p>
+        ? `<p>Run a short completion on this computer’s Inkling-2-Mini model. Use a plain text prefix of a few tokens. The recorder uses greedy decoding and saves the same measurements as the built-in examples.</p>
       <form id="capture">
         <label for="prefix">Prompt</label>
         <textarea id="prefix" rows="3" maxlength="320" required placeholder="A rainbow appears when"></textarea>
         <div class="dialog-tools">
-          <label class="select-label">New tokens<select id="length">${[1, 2, 4, 6, 8, 12, 16].map(n => `<option ${n === 6 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+          <label class="select-label">New tokens<select id="length">${[0, 1, 2, 4, 6, 8, 12].map(n => `<option ${n === 0 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
           <button class="wide-action" type="submit">${icon('Activity', 16)}Record & play</button>
         </div>
       </form>`
-        : `<p>Open a <b>.qwen.json</b> recording from the Neural Atlas repository. The file stays on this device. It replaces the custom example for this session only.</p>`
+        : `<p>Open a <b>.inkling.json</b> recording from the Inkling Atlas repository. The file stays on this device. It replaces the custom example for this session only.</p>`
     }
       <div id="record-status" role="status"></div>
       <div class="record-tools">
@@ -60,8 +32,8 @@ export function recordingPanel() {
       ${examples.custom ? `<p class="fine">Custom example · ${esc(examples.custom.prompt)}</p>` : ''}
       ${
         local
-          ? '<p class="fine">Closing this dialog cancels a running recording. The prompt goes only to the local Python process. Save your recording here before closing the page.</p>'
-          : `<details><summary>How can I record a new prompt?</summary><p>The standalone viewer replays traces without loading the weights. With the repository and a local copy of the MLX 4-bit checkpoint, start the optional recorder using <code>npm run live</code>. Open its local address and choose Example → Record a prompt. See the repository README for setup.</p></details>`
+          ? '<p class="fine">Closing this dialog cancels a running recording. Inference stays on this device. Save your recording here before closing the page.</p>'
+          : `<details><summary>How can I record a new prompt?</summary><p>The standalone viewer replays traces without loading the weights. Choose the engine button to load WebGPU. With the repository and a local copy of the MLX 3-bit checkpoint, start the optional recorder using <code>npm run live</code>. Open its local address and choose Example → Record a prompt. See the repository README for setup.</p></details>`
       }`,
     mount(root, onReady) {
       const status = root.querySelector('#record-status')
@@ -79,9 +51,11 @@ export function recordingPanel() {
         ))
           control.disabled = flag
       }
-      function accept(data) {
+      function accept(data, live = false) {
         if (ctrl.signal.aborted) return
-        installRecording(data)
+        const ex = installRecording(data)
+        surgery.liveRecording = live ? ex : null
+        if (live) surgery.lastTokens = surgery.tokens = ex.steps.length - ex.count
         onReady()
       }
       load.onclick = () => file.click()
@@ -91,12 +65,14 @@ export function recordingPanel() {
         busy(true)
         report('Checking the recording…')
         try {
-          if (chosen.size > 30e6) throw new Error('This file exceeds the recording size limit of 30 MB.')
+          if (chosen.size > 200e6) throw new Error('This file exceeds the recording size limit of 200 MB.')
           const value = JSON.parse(await chosen.text())
           accept(value)
         } catch (err) {
           report(
-            err instanceof SyntaxError ? 'Choose a valid Neural Atlas .qwen.json recording.' : err.message,
+            err instanceof SyntaxError
+              ? 'Choose a valid Inkling Atlas .inkling.json recording.'
+              : err.message,
             true,
           )
           file.value = ''
@@ -110,7 +86,7 @@ export function recordingPanel() {
             new Blob([JSON.stringify(examples.custom)], { type: 'application/json' }),
           )
           const link = document.createElement('a')
-          link.download = 'recording.qwen.json'
+          link.download = 'recording.inkling.json'
           link.href = url
           link.click()
           setTimeout(() => URL.revokeObjectURL(url), 5000)
@@ -120,11 +96,16 @@ export function recordingPanel() {
           e.preventDefault()
           const prompt = root.querySelector('#prefix').value
           if (!prompt.trim()) return report('Enter a prompt first.', true)
-          report('Preparing local inference…')
+          report('Preparing inference…')
           busy(true)
           try {
-            const recorded = await run(prompt, +root.querySelector('#length').value, status, ctrl.signal)
-            accept(recorded)
+            const recorded = await surgery.recordLive(
+              prompt,
+              +root.querySelector('#length').value,
+              (done, total) => report(`Recording the forward pass · ${done} of ${total} tokens`),
+              ctrl.signal,
+            )
+            accept(recorded, true)
           } catch (err) {
             if (!ctrl.signal.aborted) report(err.message, true)
           } finally {

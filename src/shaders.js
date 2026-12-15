@@ -1,3 +1,15 @@
+import { diffStops } from './divergence.js'
+
+// Emit constant intervals from the same stops used by Canvas and the legend.
+const color = stop => 'vec3(' + stop.rgb.map(c => (c / 255).toFixed(7)).join(',') + ')'
+const ramp = diffStops
+  .slice(1)
+  .map((stop, i) => {
+    const previous = diffStops[i]
+    return `if (dNorm <= ${stop.at.toFixed(8)}) return mix(${color(previous)}, ${color(stop)}, (dNorm - ${previous.at.toFixed(8)}) / ${(stop.at - previous.at).toFixed(8)});`
+  })
+  .join('\n')
+
 // Deliberately work in display RGB throughout this unlit scene. Surface light,
 // travelling pulses and the three bloom scales are composed in the last pass.
 export const plateVertex = /* glsl */ `
@@ -14,6 +26,14 @@ export const plateVertex = /* glsl */ `
 export const plateFragment = /* glsl */ `
   uniform vec3 tint;
   uniform float intensity, highlight, energy, time, side;
+  uniform float edited;
+  uniform float divergence;
+  uniform float diffMode;
+  vec3 diffColor(float d) {
+    float dNorm = clamp(log(1.0 + d / 0.005) / log(1.0 + 0.35 / 0.005), 0.0, 1.0);
+    ${ramp}
+    return ${color(diffStops.at(-1))};
+  }
   uniform vec2 cells;
   uniform sampler2D grid;
   varying vec2 vUV;
@@ -24,10 +44,11 @@ export const plateFragment = /* glsl */ `
     vec2 edge = min(uv, 1. - uv) / max(fwidth(uv), vec2(.00001));
     float dist = min(edge.x, edge.y);
     float outline = 1. - smoothstep(.0, 1.25, dist);
+    vec3 hue = diffMode > .5 ? diffColor(divergence) : tint;
+    vec3 incision = vec3(255., 143., 87.) / 255.;
     if (side > .5) {
-      vec2 longEdge = abs(local.z) > .499 ? vec2(1., 0.) : vec2(0., 1.);
       float shine = (.44 + .42 * abs(normalView.y)) + .12 * sin(uv.y * 46.);
-      gl_FragColor = vec4(tint * (shine + energy * .47 + highlight * .5) + vec3(.1*outline),
+      gl_FragColor = vec4(hue * (shine + energy * .47 + highlight * .5) + vec3(.1*outline),
         min(.99, (.70 + .25*outline)*intensity + .15*highlight));
       return;
     }
@@ -50,13 +71,17 @@ export const plateFragment = /* glsl */ `
     float row = smoothstep(.48, .49, abs(f.y));
     float column = smoothstep(.47, .5, abs(f.x));
     float edgeLight = .16 * exp(-dist*.15);
-    vec3 c = tint * (.075 + .12*strength + .06*channel + .03*(column+row) + edgeLight);
-    c += tint * (speck + max(0., glow)) * light * 1.1;
+    vec3 c = hue * (.075 + .12*strength + .06*channel + .03*(column+row) + edgeLight);
+    c += hue * (speck + max(0., glow)) * light * 1.1;
     c += vec3(.5) * speck * hot * hot;
-    c += (tint + .18) * outline * .91;
-    c += (energy*.27 + highlight*.34) * (tint * (.44+speck) + vec3(.5*outline));
-    c += activeCell * (.32+speck) * vec3(1., .86, .54);
+    if (diffMode > .5) c = mix(c, hue * .85, .4);
+    c += (hue + .18) * outline * .91;
+    c += (energy*.27 + highlight*.34) * (hue * (.44+speck) + vec3(.5*outline));
+    c += (1. - diffMode) * activeCell * (.32+speck) * vec3(1., .86, .54);
     float alpha = (.7 + .14*strength + .16*outline) * intensity + .26 * highlight;
+    float border = edited * (1. - smoothstep(.65, 2.25, dist));
+    c = mix(c, incision, border);
+    alpha = max(alpha, border * min(1., intensity * 1.8));
     gl_FragColor = vec4(c, min(.99, alpha));
   }
 `
@@ -161,12 +186,14 @@ export const reduceFragment = /* glsl */ `
 `
 export const compositeFragment = /* glsl */ `
   varying vec2 coord;
+  uniform float diffMode;
   uniform sampler2D sharp, blur1, blur2, blur3;
   void main() {
     vec3 c = texture2D(sharp,coord).rgb;
-    vec3 glow = texture2D(blur1,coord).rgb*.36
-              + texture2D(blur2,coord).rgb*.54
-              + texture2D(blur3,coord).rgb*.77;
+    vec3 weights = mix(vec3(.36,.54,.77), vec3(.30,.44,.63), diffMode);
+    vec3 glow = texture2D(blur1,coord).rgb*weights.x
+              + texture2D(blur2,coord).rgb*weights.y
+              + texture2D(blur3,coord).rgb*weights.z;
     gl_FragColor = vec4(c + glow * (1.-.7*c), 1.);
   }
 `

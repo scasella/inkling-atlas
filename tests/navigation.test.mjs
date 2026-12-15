@@ -1,7 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { count, decodeHalf, examples, readPass, pct, clean, stats, N, sparse, sum } from '../src/model.js'
+import {
+  count,
+  decodeHalf,
+  examples,
+  readPass,
+  pct,
+  clean,
+  stats,
+  visitInfo,
+  N,
+  sparse,
+  sum,
+} from '../src/model.js'
 import { makeNetwork } from '../src/network.js'
 import { arrange, fitScale, pickSheet, prepare } from '../src/unfold.js'
 import { explain } from '../src/spatial-labels.js'
@@ -15,7 +27,7 @@ const closeXYZ = (a, b) => a.forEach((v, k) => near(v, b[k]))
 
 test('unfolding starts exactly on the selected face, with unchanged model connections', () => {
   const model = full()
-  for (const n of [1, 2, 13, 20, 39, 40]) {
+  for (const n of [1, 2, 13, 20, 24, 47, 48]) {
     const detail = inside(n)
     arrange(model, detail, n, 0, 0)
     const sheet = model.byId.get('layer-' + n)
@@ -45,7 +57,7 @@ test('all moving cables stay on their faces, including the two ends of the unfol
       assert.fail('Detached wire at ' + JSON.stringify({ point, pose }))
     }
   }
-  for (const n of [1, 2, 4, 17, 40]) {
+  for (const n of [1, 2, 4, 17, 24, 48]) {
     const detail = inside(n)
     const entrance = detail.byId.get('mix').pose,
       exit = detail.byId.get('collect').pose
@@ -75,11 +87,11 @@ test('all moving cables stay on their faces, including the two ends of the unfol
   }
 })
 
-test('the other 39 layers remain visible and ordered at every focus, then return after isolation', () => {
+test('the other 47 layers remain visible and ordered at every focus, then return after isolation', () => {
   const model = full()
-  const types = [inside(1), inside(2), inside(4)]
+
   for (let n = 1; n <= N; n++) {
-    const detail = types[n === 2 ? 1 : sparse(n) ? 2 : 0]
+    const detail = inside(n)
     const plan = arrange(model, detail, n, 1, 0)
     assert.equal(plan.before, n - 1)
     assert.equal(plan.after, N - n)
@@ -100,7 +112,7 @@ test('the other 39 layers remain visible and ordered at every focus, then return
     assert.ok(model.dots.every(d => d.pose.gain === 0))
     arrange(model, detail, n, 1, 0)
     assert.ok(model.visible && detail.visible)
-    assert.equal(model.plates.filter(p => p.layer && p.pose.opacity > 0).length, 39)
+    assert.equal(model.plates.filter(p => p.layer && p.pose.opacity > 0).length, N - 1)
   }
 })
 
@@ -113,7 +125,7 @@ test('overlapping layers have distinct pick targets and fit at phone, laptop and
     [1084, 510],
     [1472, 628],
   ]) {
-    for (const n of [0, 1, 2, 20, 30, 40]) {
+    for (const n of [0, 1, 2, 20, 30, 48]) {
       const open = n ? 1 : 0
       const detail = n ? inside(n) : null
       arrange(model, detail, n || 1, open, 0)
@@ -153,23 +165,18 @@ test('layer callouts reconcile every weight count and give measurements for the 
     for (let n = 1; n <= N; n++) {
       const info = pass.layers[n - 1]
       const card = explain('layer-' + n, pass, n, ex)
-      assert.ok(card.stat.includes('#' + info.ids[0]))
-      assert.ok(card.stat.includes(pct(info.scores[0])))
-      assert.ok(card.body.length < 210)
+      const rank = info.scores.indexOf(Math.max(...info.scores))
+      assert.ok(card.stat.includes('#' + info.ids[rank]))
+      assert.ok(card.stat.includes(pct(info.scores[rank])))
       assert.ok(!/undefined|NaN/.test(JSON.stringify(card)))
-      total += card.weights
-      if (n === 2) assert.ok(card.weights > 20e9)
-      if (i > 0 && sparse(n) && n < N) {
-        const head = info.memory.slice(0, i + 1)
-        const best = head.indexOf(Math.max(...head))
-        assert.ok(card.body.includes(clean(ex.steps[best].text)))
-        assert.ok(card.body.includes(pct(head[best])))
-      } else if (i > 0 && !sparse(n) && n > 2) {
-        assert.ok(card.body.includes(pct(sum(info.memory.slice(0, 32)) / 32)))
-      }
+      const v = visitInfo(n, ex)
+      assert.equal(card.weights, count('layers.' + v.phys + '.'))
+      if (v.passIdx < 2 || v.phase === 'coda') total += card.weights
+      assert.ok(card.body.includes(pct(sum(info.sinks) / 24)))
+      assert.equal(card.body.includes('Mid '), v.hasMessages)
     }
-    assert.equal(total + count('bookends'), stats.core + stats.ple)
-    for (const n of [1, 2, 4, 40])
+    assert.equal(total, count('layers.'))
+    for (const n of [1, 6, 24, 48])
       for (const node of makeNetwork('layer', n).nodes) {
         const card = explain(node.id, pass, n, ex)
         assert.ok(card.title && card.body && card.stat, node.id)

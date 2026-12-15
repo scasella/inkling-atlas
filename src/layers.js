@@ -1,167 +1,243 @@
-import { clamp, clean, esc, parts, pct, num, N, two, K, sparse, layerName, expertSamples } from './model.js'
-import { go, signed, miniStat, readout } from './probes.js'
+import foxRanking from '../data/fox-neurons.json' with { type: 'json' }
+import { examples, clean, esc, pct, two, visitInfo, expertSamples, sum, clamp } from './model.js'
+import { go, signed, tokenSelect } from './probes.js'
+import { context, scopeBar, visits, disabled, stepper, runButton } from './controls.js'
+import { mountNeurons } from './neurons.js'
+import { expertMap } from './inspect.js'
+import { surgery as s } from './surgery.js'
 
-export const layerChooser = cursor =>
-  `<label class="select-label">Layer<select data-select="layer">${Array.from({ length: N }, (_, i) => `<option value="${i + 1}" ${cursor === i + 1 ? 'selected' : ''}>${two(i + 1)} · ${layerName(i + 1)}</option>`).join('')}</select></label>`
-const context = (pass, layer) => `Layer ${two(layer)}  /  ${esc(clean(pass.text))}  /  ID ${pass.id}`
-const tabs = (layer, on) => `<div class="dialog-tools layer-tabs">${layerChooser(layer)}
-  <div class="segmented">${[
-    ['attention', 'Attention'],
-    ['experts', 'Experts'],
-    ['residual', 'Streams'],
-  ]
-    .map(([key, label]) => `<button data-replace="${key}" aria-pressed="${on === key}">${label}</button>`)
-    .join('')}</div></div>`
-
-export function attentionPanel({ pass, frame, ex, layer }, opt) {
-  const info = pass.layers[layer - 1]
-  const values = info.memory
-  const qsa = sparse(layer)
-  let chart = ''
-  if (qsa) {
-    const n = frame.index + 1
-    const chosen = clamp(opt.head ?? 0, 0, 15)
-    const head = values.subarray(chosen * n, (chosen + 1) * n)
-    const focus = head.indexOf(Math.max(...head))
-    const tokens = ex.steps.slice(0, n)
-    chart = `<p>Each query asks which earlier tokens matter here. Head ${chosen + 1} puts its largest weight on <b>${esc(clean(tokens[focus].text))}</b> (${pct(head[focus])}). The current token can attend to itself.</p>
-    <div class="heat-header"><span class="ins-title">16 query heads × ${n} position${n !== 1 ? 's' : ''}</span><span class="heat-tip">Choose a row</span></div>
-    <div class="attention-map" style="--tokens:${n}">
-    ${Array.from({ length: 16 }, (_, h) => `<button class="head-row" aria-pressed="${h === chosen}" data-head="${h}"><b>${two(h + 1)}</b>${tokens.map((s, j) => `<i style="--weight:${Math.sqrt(values[h * n + j])}" title="Head ${h + 1} · ${esc(parts(s.text))} · ${pct(values[h * n + j])}"></i>`).join('')}</button>`).join('')}</div>
-    <div class="attn-tokens">${tokens.map((t, i) => `<span class="${i === focus ? 'top-pos' : ''}">${esc(clean(t.text))} <b>${pct(head[i])}</b></span>`).join('')}</div>
-    <p>Each row sums to 100% before rounding. A weighted sum of the value vectors passes through an output gate and a 4,096 → 2,048 projection. These weights describe one step of computation. They cannot explain a whole prediction by themselves.</p>
-    <details><summary>How does this scale to a million tokens?</summary><p>Sixteen 256-value query heads share two sets of keys and values. Rotary encoding adjusts 64 coordinates per head for position. An indexer with four query heads and one key head scores groups of four positions. It can select up to 512 complete groups, plus a trailing partial group. This short recording fits the budget, so all visible positions are used.</p></details>`
-  } else {
-    const h = clamp(opt.head ?? 0, 0, 31)
-    chart = `<p>Each of 32 value heads keeps a 128 × 128 matrix of recent information. Every token updates that same matrix, keeping memory usage constant as the sequence grows.</p>
-      <div class="heat-header"><span class="ins-title">Memory gates by value head</span><span class="heat-tip">Choose a column</span></div>
-      <div class="gate-chart">${Array.from({ length: 32 }, (_, j) => `<button data-head="${j}" aria-label="Value head ${j + 1}" aria-pressed="${j === h}" title="Head ${j + 1} · keep ${pct(values[j])} · update ${pct(values[32 + j])}"><span><i style="height:${100 * values[j]}%"></i></span><span><i style="height:${100 * values[32 + j]}%"></i></span><b>${j + 1}</b></button>`).join('')}</div>
-      <div class="stat-grid three">${miniStat('Value head', two(h + 1))}${miniStat('Keep old state α', pct(values[h]), 'var(--teal)')}${miniStat('Write strength β', pct(values[h + 32]), 'var(--violet)')}</div>
-      <p>The first gate retains ${pct(values[h])} of the previous memory. The key reads a prediction from that decayed state. The second gate writes ${pct(values[32 + h])} of the error between the observed value and that prediction. These gates act independently.</p>
-      <details><summary>Follow the recurrent update</summary>
-      <p>A four-position depthwise convolution and SiLU transform the projected queries, keys and values. A pair of value heads shares each of the 16 query/key heads. With normalized key k and scaled query q, the update in one head is</p>
-      <div class="formula">S′ = αS<br>Δ = β(v − kᵀS′)<br>S ← S′ + kΔᵀ<br>read = qᵀS</div>
-      <p>The model normalizes the result, multiplies it by a sigmoid output gate and projects all 4,096 components back to 2,048.</p></details>`
-  }
+const word = t => (t.trim() ? esc(clean(t)) : 'Space')
+const bar = (value, label = '') => `<span class="meter"><i style="width:${value * 100}%"></i></span>${label}`
+const header = (ctx, opt) => {
+  const { pass, ex, layer, frame } = ctx,
+    v = visitInfo(layer, ex)
+  const scope = opt.scope ?? 'visits'
+  const edit = context(v, scope)
   return {
-    title: qsa ? 'Qwen Sparse Attention' : 'Gated DeltaNet',
-    kicker: context(pass, layer),
+    ...edit,
+    v,
+    info: pass.layers[v.idx],
+    kicker: `${v.phaseLabel} · ${v.physLabel} / ${word(pass.text)}`,
+    tools: `<div class="dialog-tools lab-tools">${tokenSelect(ex, frame.index)}<label class="select-label">Visit${visits(ex, layer)}</label>${scopeBar(v, scope)}${edit.reset}${!s.autoApply && s.live ? runButton() : ''}</div>`,
+  }
+}
+function residualBars(meta) {
+  return [
+    ['Attention', meta.attn_res_weights],
+    ['MoE', meta.mlp_res_weights],
+  ]
+    .map(
+      ([label, weights]) =>
+        `<div class="mix-row"><span>${label}</span>${weights.map((x, i) => `<div>${i === weights.length - 1 ? 'Partial' : 'Block ' + (i + 1)} · ${pct(x)}${bar(x)}</div>`).join('')}</div>`,
+    )
+    .join('')
+}
+
+export function attentionPanel(ctx, opt) {
+  const { pass, ex, frame } = ctx
+  const { info, v, kicker, tools, slider, h } = header(ctx, opt)
+  const t = frame.index + 1,
+    head = opt.head ?? 0
+  const tokens = ex.steps.slice(0, t)
+  const row = idx => info.attn_weights.slice(idx * t, (idx + 1) * t)
+  const sel = row(head),
+    best = sel.indexOf(Math.max(...sel))
+  const mode = v.isGlobal ? 'Global Learned-Sink + DynamicSConv4' : 'Local SWA-1024 + Static SConv4'
+  return {
+    title: 'Attention & learned sinks',
+    kicker,
     body:
-      tabs(layer, 'attention') +
-      chart +
-      `<div class="sub-actions">${layer === 2 ? go('ple', 'N-gram lookup') : ''}${go('matrices', 'Inspect weight matrices')}</div>`,
+      tools +
+      `<div class="lab-columns attention-layout"><section>
+ <div class="ins-line"><h3>${s.native?.num_attention_heads ?? 24} heads × ${t} tokens</h3><span class="note">Learned sink</span></div>
+ <div class="heads" style="--t:${t}"><div class="head-row"><span>Q</span><div>${tokens.map(a => `<span title="${word(a.text)}">${word(a.text)}</span>`).join('')}</div><span>Mass</span></div>
+ ${Array.from(info.sinks.slice(0, s.native?.num_attention_heads), (sink, i) => `<button class="head-row" data-head="${i}" aria-pressed="${head === i}"><span>${two(i + 1)}</span><div>${Array.from(row(i), (p, j) => `<i style="--a:${0.06 + 0.94 * Math.sqrt(p)}" title="${word(tokens[j].text)} · ${pct(p)}"></i>`).join('')}</div><span>${bar(sink)}<span class="sink-mass">${pct(sink)}</span></span></button>`).join('')}</div></section>
+ <section class="lab-card"><span class="eyebrow">${mode}</span><h3>Query head ${two(head + 1)}</h3>
+ <p>Strongest token <b>${word(tokens[best].text)} · ${pct(sel[best])}</b>. The sink absorbs <b>${pct(info.sinks[head])}</b> without returning token content.</p>
+ <button class="soft" data-group="${opt.scope ?? 'visits'}" data-id="${opt.scope === 'layers' ? v.phys : v.idx}" data-hook="head_scales" data-index="${head}" aria-pressed="${h.head_scales?.[head] === 0}" ${disabled()}>${h.head_scales?.[head] === 0 ? 'Unmute head' : 'Mute head'}</button>
+ ${slider('head_scales', 'Scale head', '', head)}${slider('sink_bias', 'Learned sink bias')}
+
+ <section class="sub-section"><h3>Block AttentionResidual</h3>${residualBars(info.meta)}</section>
+ <div class="sub-actions">${go('residual', 'Steer a coordinate')}${go('matrices', 'Query weights')}</div></section></div>`,
   }
 }
 
-export function expertPanel({ pass, layer }, opt) {
-  const info = pass.layers[layer - 1]
-  const rank = opt.rank ?? 0,
-    shared = rank === K
-  const id = info.ids[rank]
-  const scale = shared ? info.shared : info.scores[rank]
-  const samples = expertSamples(info, rank)
-  const bin = opt.channel ?? 0
-  const x = samples.gate[bin],
-    y = samples.up[bin]
-  const act = (x / (1 + Math.exp(-x))) * y
-  const weights = Array.from(info.scores)
-  const contribution = samples.down[0] * scale
-  const selected = Array.from(info.ids)
-  const lo = Math.min(...info.router),
-    hi = Math.max(...info.router)
-  const tile = (logit, i) => {
-    const r = selected.indexOf(i)
-    const intensity = (logit - lo) / Math.max(0.0001, hi - lo)
-    const title = `Expert ${i} · ${signed(logit, 3)}${r < 0 ? ' · inactive' : ' · ' + pct(weights[r])}`
-    const attrs = `style="--int:${intensity.toFixed(2)}" title="${title}" data-expert="${i}"`
-    return r >= 0
-      ? `<button ${attrs} data-rank="${r}" aria-label="${title}" aria-pressed="${r === rank}"></button>`
-      : `<i ${attrs}></i>`
-  }
+function offlineNeurons(sample, ranking) {
+  if (ranking)
+    return `<div class="lab-card recorded-neurons">
+    <div class="neuron-line"><h3>MLP Neuron Inspector</h3><label>Sort <select data-neuron-sort disabled><option value="contrib">Impact |h|·‖d‖</option></select></label></div>
+    <p class="fine">Recorded top 24 · Load WebGPU or run <code>npm run live</code> to score Δlogit and ablate a neuron.</p>
+    <div class="neuron-scroll"><table><thead><tr><th>Neuron</th><th>Hidden</th><th>‖Down‖</th><th>Impact</th></tr></thead>
+    <tbody>${ranking.map(([n, h, norm, impact]) => `<tr><td>#${n}</td><td>${signed(h, 3)}</td><td>${norm.toFixed(3)}</td><td>${impact.toFixed(3)}</td></tr>`).join('')}</tbody></table></div></div>`
+
+  return `
+ <div class="lab-card"><h3>Softcapped SwiGLU</h3><code>4 tanh(g/4) × σ(g) × 25 tanh(u/25)</code>
+ ${
+   sample
+     ? `<table><thead><tr><th>Dim</th><th>Gate</th><th>Up</th><th>Hidden</th><th>Down</th></tr></thead><tbody>${Array.from(
+         sample.gate,
+         (g, i) => {
+           const u = sample.up[i],
+             z = ((4 * Math.tanh(g / 4)) / (1 + Math.exp(-g))) * 25 * Math.tanh(u / 25)
+           return `<tr><td>${i}</td>${[g, u, z, sample.down[i]].map(x => `<td>${x.toFixed(3)}</td>`).join('')}</tr>`
+         },
+       ).join('')}</tbody></table>`
+     : '<p>Select a routed expert to see its first eight coordinates, or pin this expert and rerun.</p>'
+ }<p class="fine">Live mode unlocks all 1,152 ranked neurons and per-visit clamping.</p></div>`
+}
+
+export function expertPanel(ctx, opt) {
+  const { info, kicker, tools, slider, h, addr, v, id: scopeId } = header(ctx, opt)
+  const E = s.native?.n_routed_experts ?? 128,
+    K = s.native?.num_experts_per_tok ?? 8
+  const ids = info.ids.slice(0, K)
+  const id =
+    opt.expert < E ? opt.expert : (ids[opt.rank ?? info.scores.indexOf(Math.max(...info.scores))] ?? 0) % E
+  opt.expert = id
+  const rank = ids.indexOf(id)
+  const sample = s.live || rank < 0 ? null : expertSamples(info, rank)
+  const preview =
+    opt.sort === 'contrib' &&
+    ctx.ex === examples.fox &&
+    ctx.frame.index === ctx.ex.count - 1 &&
+    v.visit === 24
+      ? foxRanking[id]
+      : null
+  const button = (key, label) =>
+    `<button class="soft ${key}" ${addr} data-hook="${key}" data-index="${id}" aria-pressed="${!!h[key + '_experts']?.includes(id)}" ${disabled()}>${label}</button>`
   return {
-    title: 'Mixture of experts',
-    kicker: context(pass, layer),
+    title: 'Expert routing',
+    kicker,
     body:
-      tabs(layer, 'experts') +
-      `<p>A 256 × 2,048 router scores the token. The top eight experts share 100% of the routed weight. A separate sigmoid gate controls one shared expert.</p>
-    <div class="expert-board">
-      <div class="route-grid">${Array.from(info.router, tile).join('')}</div>
-      <div class="ranks">
-      ${selected.map((k, i) => `<button class="rank" data-rank="${i}" aria-pressed="${i === rank}"><span>#${k}</span><i><b style="width:${(100 * weights[i]) / weights[0]}%"></b></i><strong>${pct(weights[i])}</strong></button>`).join('')}
-      <button class="rank" data-rank="8" aria-pressed="${shared}"><span>Shared</span><small>Gate</small><strong>${pct(info.shared)}</strong></button>
-      </div>
-    </div>
-    <span class="fine" id="expert-readout">${shared ? 'The shared expert is always active.' : `Expert ${id} · router logit ${signed(info.router[id], 4)}`} · IDs start at zero</span>
-    <section class="sub-section">
-      <h3>${shared ? 'Shared expert' : 'Expert ' + id} <span class="muted">· 3,145,728 weights</span></h3>
-      <p>Two 2,048 → 512 projections produce a gate and an “up” vector. The gate passes through SiLU and multiplies the up vector element by element. A third matrix maps those 512 products back to 2,048 values.</p>
-      <div class="sample-tabs">
-        <span>First eight hidden coordinates</span><div class="segmented">${Array.from({ length: 8 }, (_, i) => `<button data-coordinate="${i}" aria-pressed="${bin === i}">${i}</button>`).join('')}</div>
-      </div>
-      <div class="formula">SiLU(${signed(x, 4)}) × ${signed(y, 4)} ≈ ${signed(act, 5)}</div>
-      <p>For output coordinate 0, this expert contributes ${signed(samples.down[0], 5)} × ${scale.toFixed(4)} ≈ <b>${signed(contribution, 5)}</b>. Adding all nine contributions gives <b>${signed(info.moeUpdate, 5)}</b> before the residual update.</p>
-    </section>
-    <div class="sub-actions">${go('residual', 'Where the sum goes')}${go('matrices', 'Explore matrices')}</div>`,
-    mount(root) {
-      function describe(target) {
-        if (target.dataset.expert) root.querySelector('#expert-readout').textContent = target.title
-      }
-      root.querySelector('.route-grid').onpointerover = e => describe(e.target)
-      root.querySelector('.route-grid').onpointerdown = e => describe(e.target)
+      tools +
+      `<div class="ins-line"><h3>${E} experts · ${K} routed</h3><span class="note">Sigmoid router · ${K}× route scale</span></div>
+ ${expertMap(info, v, id)}
+ <div class="routes">${Array.from(ids, (n, i) => `<button data-expert="${n}" aria-pressed="${id === n}">#${n} <b>${pct(info.scores[i])}</b></button>`).join('')}</div>
+ <div class="lab-columns expert-layout"><div class="lab-card"><h3>Expert #${id} · ${rank < 0 ? 'idle' : 'active'}</h3><p>Router score ${pct(info.router[id])}${rank < 0 ? '' : ' · routing share ' + pct(info.scores[rank])}</p>
+ ${s.live ? `<div class="expert-score"><span>Expert Δlogit <b data-expert-dla>…</b></span><button class="quiet" data-score-experts disabled>Score ${K} experts</button></div>` : ''}
+ <div class="row">${button('ban', 'Ban (−∞)')}${button('pin', 'Pin (+Force)')}</div>
+ ${slider('expert_scales', 'Output scale', '', id)}
+ <div class="expert-links">${['gate', 'down'].map(proj => `<button class="inline-button" data-matrix="mlp.switch_mlp.${proj}_proj" data-bank="${id}" data-phys="${v.phys}">Inspect ${proj} weights ↗</button>`).join('')}</div></div>
+ ${
+   s.live
+     ? '<div class="lab-card neuron-card">Reading neuron activations…</div>'
+     : offlineNeurons(sample, preview)
+ }</div>`,
+    mount(root, ready, render) {
+      const card = root.querySelector('.neuron-card')
+      if (card)
+        mountNeurons(card, ctx, opt, scopeId, render).catch(error => {
+          if (card.isConnected) card.textContent = error.message
+        })
     },
   }
 }
 
-export function residualPanel({ pass, layer }, opt) {
-  const info = pass.layers[layer - 1]
-  const r = opt.stream ?? 0
-  const one = i => info.initial[i] + info.attnUpdate * info.injectA[i]
-  const twoUpdates = i => one(i) + info.moeUpdate * info.injectM[i]
+export function residualPanel(ctx, opt) {
+  const { info, kicker, tools, addr, h } = header(ctx, opt)
   return {
-    title: 'Four residual streams',
-    kicker: context(pass, layer),
+    title: 'Block AttentionResidual',
+    kicker,
     body:
-      tabs(layer, 'residual') +
-      `<p>The token starts with four copies of its embedding. Each block reads a gated mixture of the streams, then writes a different amount of its result back to each one.</p>
-    <div class="stream-table">
-      <div><span>Stream</span><span>Input</span><span>After attention</span><span>After experts</span></div>
-      ${Array.from({ length: 4 }, (_, i) => `<button data-stream="${i}" aria-pressed="${r === i}"><strong>${two(i + 1)}</strong><span>${signed(info.initial[i], 4)}</span><span>${signed(one(i), 4)}</span><span>${signed(twoUpdates(i), 4)}</span></button>`).join('')}
-    </div>
-    <p class="fine">Coordinate 0 of each 2,048-value stream. Values after each update are reconstructed from rounded measurements.</p>
-    <section class="sub-section"><h3>Stream ${r + 1}</h3>
-      <p>The attention result adds one scaled update. The combined expert output adds another. Both injection factors range from 0 to 2.</p>
-      <div class="formula">${signed(info.initial[r], 5)} + ${info.injectA[r].toFixed(4)} × (${signed(info.attnUpdate, 5)}) ≈ ${signed(one(r), 5)}<br>${signed(one(r), 5)} + ${info.injectM[r].toFixed(4)} × (${signed(info.moeUpdate, 5)}) ≈ ${signed(twoUpdates(r), 5)}</div>
-    </section>
-    <details><summary>How is a mixed input formed?</summary><p>Normalize each stream by its root mean square, then apply learned scales. Concatenate 4 × 2,048 values. One projection compresses these to 256, and another expands them into 8,192 sigmoid gates. Gate each coordinate, then average across four streams. The result is the input vector shown by the inspector.</p><p>In the MLX checkpoint the first projection also produces four injection coefficients, giving it 260 rows. The final mixer has no injection and uses just 256 rows.</p></details>
-    <div class="sub-actions">${go('vector', 'Explore the vector')}${go('matrices', 'Inspect mixer weights')}</div>`,
+      tools +
+      `<p>Each six-layer block saves a state. Learned queries mix normalized saved states with the current partial residual before attention and again before the MoE.</p>
+ ${residualBars(info.meta)}
+ <section class="sub-section"><h3>Sparse steering</h3>
+ <form class="row" id="steer" ${addr}><label>Dimension # <input name="dim" type="number" min="0" max="${(s.native?.hidden_size ?? 2304) - 1}" required value="42"></label><label>Δ <input name="delta" type="number" step="any" required value="1"></label><button class="soft" ${disabled()}>Add Δ to dim</button></form>
+ <p class="fine">Set Δ to zero to remove a local offset. ${Object.entries(h.steering_coords ?? {})
+   .map(([i, x]) => '#' + Number(i) + ' ' + signed(x, 3))
+   .join(' · ')}</p></section>
+ <div class="sub-actions">${go('vector', 'Trace dimensions')}${go('flow', 'Matrix flow')}</div>`,
   }
 }
 
-export function plePanel({ pass, ex, frame }) {
-  const prefixes = ['⟨start⟩', '⟨start⟩', ...ex.steps.slice(0, frame.index + 1).map(s => esc(parts(s.text)))]
+export function jaccard(pass) {
+  const ids = pass.layers.map(l => (l.scores ? l.ids.filter((_, i) => l.scores[i] > 0) : l.ids))
+  return Array.from({ length: pass.loop_passes }, (_, i) =>
+    Array.from({ length: pass.loop_passes }, (_, j) => {
+      let total = 0
+      for (let p = 6; p < 18; p++) {
+        const common = ids[p + 12 * i].filter(n => ids[p + 12 * j].includes(n)).length
+        const union = ids[p + 12 * i].length + ids[p + 12 * j].length - common
+        total += union ? common / union : 1
+      }
+      return total / 12
+    }),
+  )
+}
+export function loopPanel({ pass, layer, ex, frame }, opt) {
+  const current = visitInfo(layer, ex),
+    l = pass.loop_passes
+  const phys = opt.phys ?? (current.isCore ? current.phys : 11)
+  const p = clamp(opt.pass ?? current.passIdx, 2, l)
+  const v = visitInfo(phys + 1 + 12 * (p - 1), ex),
+    m = pass.visit_meta[v.idx]
+  const scope = opt.scope ?? 'visits'
+  const { slider, reset } = context(v, scope, m)
+  const overlap = jaccard(pass)
+  const norms = Array.from(
+    { length: l - 1 },
+    (_, i) => sum(pass.visit_meta[phys + 12 * (i + 1)].msg_norms ?? []) / 4,
+  )
+  const name = i => (i === 0 ? 'Prelude' : i === l + 1 ? 'Coda' : 'Pass ' + i)
+  const select = (key, values, n, label) =>
+    `<select aria-label="${key}" data-option="${key}">${values.map(i => `<option value="${i}" ${i === n ? 'selected' : ''}>${label(i)}</option>`).join('')}</select>`
   return {
-    title: 'An extra lookup at layer 2',
-    kicker: 'N-gram embeddings',
-    body: `<p>Short token patterns have their own learned table. Just before layer 2’s attention mixer, the current token and its two neighbors select 16 rows from more than 20 billion weights.</p>
-    <div class="gram-tables">
-      ${[2, 3]
-        .map(
-          (n, k) => `<div><h3>${k === 0 ? 'Bigram' : 'Trigram'}</h3>
-        <div class="gram-tokens">${prefixes
-          .slice(-n)
-          .map(t => `<b>${t}</b>`)
-          .join('')}</div>
-        <div class="axis"><span>Table</span><span>Selected row</span></div>
-        ${pass.rows
-          .slice(k * 8, k * 8 + 8)
-          .map((row, i) => readout(two(k * 8 + i), num(row)))
-          .join('')}</div>`,
-        )
-        .join('')}
-    </div>
-    <p>Each table uses a different prime row count. Hashing the same pattern into several tables gives it several representations. Row IDs are zero-based. Positions before the sequence use the end-of-text ID.</p>
-    <div class="formula">16 rows × 128 values = 2,048 values read</div>
-    <p>The 16 vectors join into one. Projections create a shared value and a key for each stream. The keys control how much to add, and a short convolution mixes in earlier positions.</p>
-    <div class="sub-actions">${go('ngramVector', 'See lookup vector')}${go('matrices', 'Explore weight tables')}</div>`,
+    title: 'Loop & message recurrence',
+    kicker: 'Loop Lab · ' + word(pass.text),
+    body: `<div class="row depth"><button class="inline-button" data-open="patching">Causal Patching ↗</button><strong>Loop depth</strong>${stepper()}<span class="note">${12 + 12 * s.loopPasses} visits</span>${tokenSelect(ex, frame.index)}${!s.autoApply && s.live ? runButton() : ''}</div>
+ <div class="lab-columns loop-layout"><section><h3>Router Jaccard</h3><span class="fine">Mean top-8 Jaccard · 12 layers · 0.0 → 1.0 overlap</span>
+ <div class="jaccard${l >= 8 ? ' dense' : ''}" style="--l:${l}"><span></span>${overlap.map((_, i) => '<span>P' + (i + 1) + '</span>').join('')}${overlap.map((row, i) => `<span>P${i + 1}</span>${row.map((x, j) => `<b class="${x > 0.52 ? 'bright' : ''}" style="--a:${x}" title="P${i + 1} ↔ P${j + 1} · ${pct(x)}">${x === 1 ? '1.00' : x.toFixed(2).slice(1)}</b>`).join('')}`).join('')}</div></section>
+ <section><h3>Pass logit lens</h3><span class="fine">Top three predictions · H (entropy) and KL (vs prev) in nats</span>
+ <table class="lens-table"><thead><tr><th>Phase</th><th>First</th><th>Second</th><th>Third</th><th>H</th><th>KL</th></tr></thead><tbody>${pass.pass_lens
+   .map(
+     a =>
+       `<tr data-jump="${Number(a.visit) + 1}"><td><button>${name(a.pass_idx)}</button></td>${a.choices
+         .slice(0, 3)
+         .map(([, t, x]) => `<td title="${esc(t)} · ${pct(x)}">${word(t)}<small>${pct(x)}</small></td>`)
+         .join(
+           '',
+         )}<td>${Number(a.entropy).toFixed(2)}</td><td>${a.kl_from_prev == null ? '—' : Number(a.kl_from_prev).toFixed(2)}</td></tr>`,
+   )
+   .join('')}</tbody></table></section></div>
+ <section class="sub-section"><div class="row"><h3>Message bank</h3><span class="bank-legend"><b>Teal: Mid L12</b> · <b>Violet: End L18</b></span>${
+   l > 1
+     ? select(
+         'pass',
+         norms.map((_, i) => i + 2),
+         p,
+         name,
+       ) +
+       select(
+         'phys',
+         Array.from({ length: 12 }, (_, i) => i + 6),
+         phys,
+         i => 'L' + two(i + 1),
+       ) +
+       scopeBar(v, scope, true) +
+       reset
+     : ''
+ }</div>
+ ${
+   l === 1
+     ? '<p>Choose two or more passes to read the previous pass’s midpoint and endpoint.</p>'
+     : m.msg_bank_weights
+       ? `<div class="lab-columns"><div><table class="bank-table"><thead><tr><th>Path</th><th>Mid L12 ↔ End L18</th><th>Forget</th><th>Gain</th></tr></thead><tbody>${[
+           'Attn',
+           'K',
+           'V',
+           'MLP',
+         ]
+           .map((c, i) => {
+             const [mid, end] = m.msg_bank_weights[i]
+             return `<tr><td>${c}</td><td>${bar(mid)}${pct(mid)} · ${pct(end)}</td><td>${signed(m.msg_forget[i], 3)}</td><td>${signed(m.msg_gain[i], 3)}</td></tr>`
+           })
+           .join('')}</tbody></table>
+ <span class="fine">Signed means · forget = tanh(W_f z) · gain = tanh(W_m z)</span></div>
+ <div><span class="fine">Message norm ‖m‖ · mean across four paths</span>
+ <div class="norms">${norms.map((x, i) => `<button data-pass="${i + 2}" aria-pressed="${p === i + 2}">P${i + 2} ${bar(x / Math.max(...norms, 0.001))}${x.toFixed(1)}</button>`).join('')}</div>
+ ${slider('forget_scale', 'Forget scale')}${slider('gain_scale', 'Gain scale')}${slider('msg_scale', 'Msg scale', 'Block')}${slider('msg_bank_mid_weight', 'Mid L12 share', 'Auto')}</div></div>`
+       : '<p>No message data for this visit.</p>'
+ }</section>`,
   }
 }

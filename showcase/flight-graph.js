@@ -33,7 +33,7 @@ export function operation(t) {
   const names = [
     'Input mix',
     'Projections',
-    sparse(i) ? 'Attention' : 'Gated DeltaNet',
+    sparse(i) ? 'Attention' : 'Local SWA',
     'Output projection',
     'Expert input',
     'Router',
@@ -45,7 +45,7 @@ export function operation(t) {
 }
 
 function sheet(id, x, t, color) {
-  return { id, src: id, x, y: 0, z: 0, t, h: 5, d: 3, w: 0.15, rows: 64, cols: 32, color, opacity: 1 }
+  return { id, src: id, x, y: 0, z: 0, t, h: 5, d: 3, w: 0.15, rows: 48, cols: 48, color, opacity: 1 }
 }
 function point(id, x, t, color) {
   return { id, x, y: 0, z: 0, t, color, w: 0, h: 0, d: 0 }
@@ -80,7 +80,7 @@ function connect(graph, source, target, count, lookup = false) {
   }
 }
 
-// All forty blocks are fully unfolded in the same world. Only the blocks
+// All visits are fully unfolded in the same world. Only the blocks
 // intersecting the camera need geometry and textures on the GPU.
 export function makeBlock(i, lanes = []) {
   let graph
@@ -111,8 +111,8 @@ export function makeBlock(i, lanes = []) {
       p.x += shift
       p.t = i + p.t * 0.84
       if (p.id === 'mix') {
-        p.rows = 64
-        p.cols = 32
+        p.rows = 48
+        p.cols = 48
       }
     }
     for (const w of graph.cables) {
@@ -155,9 +155,10 @@ export function bindRoutes(graph, pass, team = [], gain = 1) {
     if (w.source.id === 'router' && w.target.expert != null) {
       const info = agent.layers[graph.index - 1]
       const id = info.ids[w.target.expert]
-      // The router texture is 16 by 16, ordered from the bottom left.
-      w.pose.a[1] = w.pose.b[1] = w.source.h * ((Math.floor(id / 16) + 0.5) / 16 - 0.5)
-      w.pose.a[2] = w.pose.b[2] = w.source.d * (0.5 - ((id % 16) + 0.5) / 16)
+      // Use the current router texture dimensions, ordered from the bottom left.
+      const { rows, cols } = w.source
+      w.pose.a[1] = w.pose.b[1] = w.source.h * ((Math.floor(id / cols) + 0.5) / rows - 0.5)
+      w.pose.a[2] = w.pose.b[2] = w.source.d * (0.5 - ((id % cols) + 0.5) / cols)
       w.pose.gain = gain * (0.65 + info.scores[w.target.expert] * 3)
     }
     if (w.lookup) w.pose.a[2] = w.pose.b[2] = w.pose.c[2] = w.pose.d[2] = 0

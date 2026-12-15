@@ -20,6 +20,7 @@ export function curve(c, t) {
   const u = 1 - t
   return c.a.map((x, i) => u ** 3 * x + 3 * u * u * t * c.b[i] + 3 * u * t * t * c.c[i] + t ** 3 * c.d[i])
 }
+const segments = c => (c.loopArc || c.message ? 48 : Math.abs(c.d[0] - c.a[0]) > 0.7 ? 22 : 5)
 function makeWires(graph, uniforms) {
   const vertices = [],
     colors = [],
@@ -33,7 +34,7 @@ function makeWires(graph, uniforms) {
   for (const c of graph.cables) {
     const start = rgb(c.from),
       end = rgb(c.to)
-    const n = Math.abs(c.d[0] - c.a[0]) > 0.7 ? 22 : 5
+    const n = segments(c)
     let prev = c.a
     for (let i = 1; i <= n; i++) {
       const next = curve(c, i / n)
@@ -108,7 +109,8 @@ function updateCurves({ wires, lights, graph }) {
     j = 0
   for (const w of graph.cables) {
     const { a, b, c, d, gain } = w.pose
-    const n = Math.abs(w.d[0] - w.a[0]) > 0.7 ? 22 : 5
+    const n = segments(w)
+    const color = w.loopArc || w.message ? rgb(w.from) : null
     for (let v = 0; v < n * 2; v++, i++) {
       const t = ((v + 1) >> 1) / n,
         u = 1 - t
@@ -117,6 +119,7 @@ function updateCurves({ wires, lights, graph }) {
         cc = 3 * u * t * t,
         dd = t * t * t
       for (let k = 0; k < 3; k++) pos[i * 3 + k] = aa * a[k] + bb * b[k] + cc * c[k] + dd * d[k]
+      if (color) lines.color.setXYZ(i, ...color)
       colors[i * 4 + 3] = w.alpha * gain
     }
     if (!w.spark) continue
@@ -125,7 +128,11 @@ function updateCurves({ wires, lights, graph }) {
       particles.control1.setXYZ(j, ...b)
       particles.control2.setXYZ(j, ...c)
       particles.end.setXYZ(j, ...d)
-      particles.color.setW(j, (0.68 + 1.8 * w.alpha) * (halo ? 0.26 : 1) * Math.min(1, gain))
+      if (color) {
+        particles.color.setXYZ(j, ...color)
+        particles.finish.setXYZ(j, ...color)
+      }
+      particles.color.setW(j, w.blocked ? 0 : (0.68 + 1.8 * w.alpha) * (halo ? 0.26 : 1) * Math.min(1, gain))
     }
   }
   for (const d of graph.dots) {
@@ -134,7 +141,7 @@ function updateCurves({ wires, lights, graph }) {
     j++
   }
   lines.position.needsUpdate = lines.color.needsUpdate = true
-  for (const field of ['position', 'control1', 'control2', 'end', 'color'])
+  for (const field of ['position', 'control1', 'control2', 'end', 'color', 'finish'])
     particles[field].needsUpdate = true
 }
 
@@ -146,6 +153,9 @@ function makePlate(p, clock) {
     tint: uniform(new THREE.Vector3(...rgb(p.color))),
     intensity: uniform(p.opacity),
     cells: uniform(new THREE.Vector2(p.cols, p.rows)),
+    edited: uniform(0),
+    divergence: uniform(0),
+    diffMode: uniform(0),
     highlight: uniform(0),
     energy: uniform(0),
     time: clock,
@@ -170,6 +180,12 @@ function makePlate(p, clock) {
   mesh.position.set(p.x, p.y, p.z)
   mesh.userData.part = p
   return { p, mesh, texture, uniforms }
+}
+
+function surgeryUniforms(p, uniforms) {
+  uniforms.edited.value = Number(p.edited)
+  uniforms.divergence.value = p.divergence
+  uniforms.diffMode.value = Number(p.diffMode)
 }
 
 export function textureBytes(p, pass, layer, target) {
@@ -219,7 +235,10 @@ export class Renderer {
     const maps = Object.fromEntries(
       ['sharp', 'blur1', 'blur2', 'blur3'].map((key, i) => [key, uniform(this.targets[i].texture)]),
     )
-    this.finish = makeShader(shaders.screenVertex, shaders.compositeFragment, maps)
+    this.finish = makeShader(shaders.screenVertex, shaders.compositeFragment, {
+      ...maps,
+      diffMode: uniform(0),
+    })
     this.screen = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.finish)
     this.screen.frustumCulled = false
     this.postScene.add(this.screen)
@@ -236,6 +255,8 @@ export class Renderer {
   clear() {
     for (const graph of this.resources.keys()) this.release(graph)
     this.scene.clear()
+    this.groups = []
+    this.meshes = []
   }
   load(...graphs) {
     this.scene.clear()
@@ -280,13 +301,15 @@ export class Renderer {
       .find(hit => hit.object.visible && hit.object.userData.part.pose.opacity > 0.15)?.object.userData.part
   }
   update(graph, pass, layer, subset) {
-    for (const { p, texture } of this.resources.get(graph).plates) {
+    for (const { p, texture, uniforms } of this.resources.get(graph).plates) {
+      surgeryUniforms(p, uniforms)
       if (subset && !subset.includes(p.layer)) continue
       textureBytes(p, pass, layer, texture.image.data)
       texture.needsUpdate = true
     }
   }
   draw(camera, state) {
+    this.finish.uniforms.diffMode.value = Number(this.groups.some(({ graph }) => graph.diffMode))
     this.shared.time.value = state.time
     this.shared.phase.value = state.phase
     this.shared.playing.value = state.playing ? 1 : 0
@@ -303,13 +326,14 @@ export class Renderer {
       }
       for (const { p, uniforms, mesh } of plates) {
         const { x, y, z, w, h, d, opacity } = p.pose
+        surgeryUniforms(p, uniforms)
         mesh.visible = graph.visible && opacity > 0.001
         if (!mesh.visible) continue
         const hover = state.hover === p.id
         mesh.position.set(x, y, z)
         mesh.scale.set(w, h, d)
         const glow = outer ? p.layer === state.current : state.current && Math.abs(p.t - state.phase) < 0.1
-        mesh.renderOrder = hover ? 3 : outer && glow ? 1 : 0
+        mesh.renderOrder = hover ? 5 : p.edited ? 4 : outer && glow ? 1 : 0
         uniforms.intensity.value = (hover ? 1 : p.opacity) * opacity
         uniforms.highlight.value = (hover ? 1 : glow ? 0.82 : 0) * opacity
         uniforms.energy.value =

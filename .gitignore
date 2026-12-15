@@ -1,8 +1,10 @@
 node_modules/
 .cache/
+.ruff_cache/
 .venv/
 __pycache__/
 artifacts/
+dist/
 .DS_Store
 *.zip
 *.qwen.json

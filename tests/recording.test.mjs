@@ -4,14 +4,16 @@ import assert from 'node:assert/strict'
 import { installRecording, readPass, examples, decodeHalf } from '../src/model.js'
 
 test('portable replay accepts real traces and refuses malformed replacements', () => {
-  const binary = readFileSync('data/sky.bin')
-  const json = JSON.parse(readFileSync('data/sky.json'))
-  const valid = { ...json, format: 'qwen-atlas-v1', values: binary.toString('base64') }
+  const binary = readFileSync('data/fox.bin')
+  const json = JSON.parse(readFileSync('data/fox.json'))
+  const valid = { ...json, format: 'inkling-atlas-v1', values: binary.toString('base64') }
   installRecording(valid)
-  assert.deepEqual(readPass('custom', 4), readPass('sky', 4, decodeHalf(binary)))
-  assert.equal(examples.custom.prompt, examples.sky.prompt)
+  assert.deepEqual(readPass('custom', 4), readPass('fox', 4, decodeHalf(binary)))
+  assert.equal(examples.custom.prompt, examples.fox.prompt)
   const rejected = candidate => assert.throws(() => installRecording(candidate), /compatible/)
   rejected(null)
+  rejected({ ...valid, loop_passes: 9 })
+  rejected({ ...valid, layer_indices: valid.layer_indices.toReversed() })
   rejected({ ...valid, steps: [] })
   rejected({ ...valid, count: -1 })
   rejected({ ...valid, format: 'unknown' })
@@ -22,5 +24,5 @@ test('portable replay accepts real traces and refuses malformed replacements', (
   const wrong = Buffer.from(binary)
   wrong.writeUInt16LE(0x7e00, 0)
   rejected({ ...valid, values: wrong.toString('base64') })
-  assert.deepEqual(readPass('custom', 4), readPass('sky', 4, decodeHalf(binary)))
+  assert.deepEqual(readPass('custom', 4), readPass('fox', 4, decodeHalf(binary)))
 })

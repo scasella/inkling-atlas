@@ -1,13 +1,13 @@
 {
   "name": "qwen-atlas",
   "version": "1.0.0",
-  "description": "Explore a real Qwen4 inference trace in Three.js",
+  "description": "Explore Inkling-2-Mini traces and run local surgery experiments in Three.js",
   "type": "module",
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
-    "live": ".venv/bin/python scripts/live.py",
+    "live": "python3 scripts/live.py",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:zoom": "node tests/zoom.mjs",
@@ -17,7 +17,9 @@
     "test:dev": "node tests/dev.mjs",
     "format": "prettier --write src tests scripts/*.mjs",
     "format:check": "prettier --check src tests scripts/*.mjs",
-    "showcase": ".venv/bin/python showcase/server.py"
+    "showcase": ".venv/bin/python showcase/server.py",
+    "webgpu": "node scripts/webgpu-serve.mjs",
+    "test:webgpu": "node tests/webgpu.mjs"
   },
   "engines": {
     "node": ">=20.19"

@@ -1,5 +1,6 @@
 // Exercise the final file:// document, including offline interaction.
-import { chromium, webkit } from 'playwright'
+import { launchChrome } from '../scripts/chrome.mjs'
+import { webkit } from 'playwright'
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
 import { mkdir, readFile } from 'node:fs/promises'
@@ -8,7 +9,7 @@ const isWebkit = process.argv.includes('--webkit')
 const fallback = process.argv.includes('--fallback')
 const browser = isWebkit
   ? await webkit.launch({ executablePath: process.env.WEBKIT_PATH, timeout: 15000 })
-  : await chromium.launch({ args: [fallback ? '--disable-webgl' : '--enable-unsafe-swiftshader'] })
+  : await launchChrome(fallback)
 const errors = [],
   requests = []
 const filename = pathToFileURL('index.html').href
@@ -16,8 +17,11 @@ await mkdir('artifacts', { recursive: true })
 const context = await browser.newContext({
   viewport: { width: 1366, height: 768 },
   reducedMotion: 'reduce',
-  offline: true,
+  offline: !isWebkit,
 })
+// WebKit 26.5 treats file:// navigation and File.text() as offline failures.
+// Block network transport and keep the zero-request assertion on every browser.
+if (isWebkit) await context.route(/^https?:/, route => route.abort('internetdisconnected'))
 const page = await context.newPage()
 page.setDefaultTimeout(5500)
 page.on('pageerror', err => errors.push(err.message))
@@ -62,6 +66,9 @@ async function checkLayout(label) {
       if (s === '#inspector' && el.scrollHeight > el.clientHeight + 3)
         overflow.push([s, 'height', el.clientHeight, el.scrollHeight])
     }
+    const h = document.querySelector('#inspector').getBoundingClientRect().height
+    const budget = innerHeight === 768 ? 505 : innerHeight === 800 ? 540 : Infinity
+    if (h > budget) overflow.push(['#inspector', 'height budget', budget, h])
     return overflow
   })
   if (result.length) problems.push({ label, result })
@@ -72,259 +79,134 @@ try {
   await page.evaluate(() => document.fonts.ready)
   await find('#network[data-backend]').waitFor()
   assert.equal(await text('.focus-token'), 'fox')
-  assert.equal(await text('.chance:first-child b'), 'jumps')
-  assert.equal(await text('.chance:first-child span'), '51.3%')
-  const backend = await find('#network').getAttribute('data-backend')
-  console.log('Renderer', backend)
-  if (!isWebkit) assert.equal(backend, fallback ? 'canvas2d' : 'webgl2')
-  await checkLayout('initial')
+  assert.equal(await text('#engine'), 'Offline replay')
+  assert.equal(await find('#inspector [data-run]').isDisabled(), true)
+  assert.equal(await page.locator('.lens-strip button').count(), 5)
+  if (fallback) assert.equal(await find('#network').getAttribute('data-backend'), 'canvas2d')
+  await checkLayout('model1366')
   await action('grid')
-  const miniGrid = () => find('.wave canvas').evaluate(c => c.toDataURL())
-  const gridBefore = await miniGrid()
+  assert.equal(await find('.wave canvas').getAttribute('width'), '48')
   await action('next')
-  assert.notEqual(await miniGrid(), gridBefore)
-  await action('grid')
-  assert.equal(await text('.focus-token'), 'jumps')
-  assert.equal(await text('#sentence .gen'), 'jumps')
+  assert.equal(await text('.focus-token'), 'jump')
   await action('back')
-  await page.keyboard.press('ArrowRight')
-  assert.equal(await text('.focus-token'), 'jumps')
-  await action('restart')
-  assert.equal(await text('.focus-token'), 'The')
-  await popup('#unit', 'operation')
-  await action('next')
-  assert.equal(await text('#now-text'), 'L01 · Gated DeltaNet')
-  await action('next')
-  assert.match(await text('#now-text'), /Expert input/)
-  await popup('#unit', 'layer')
-  await action('next')
-  assert.match(await text('#now-text'), /^L02/)
-  await popup('#now', '7')
-  assert.match(await text('#now-text'), /L04 · Sparse attention/)
-  await popup('#unit', 'token')
-  await popup('[data-popup=examples]', 'sky')
-  assert.equal(await text('.focus-token'), 'because')
-  await popup('#unit', 'word')
-  await action('next')
-  await action('next')
-  assert.equal(await text('#sentence'), 'The sky is blue because of Rayleigh')
-  await action('back')
-  assert.equal(await text('#sentence'), 'The sky is blue because of')
-  await action('format')
-  assert.equal(await find('[data-action="format"]').getAttribute('aria-pressed'), 'false')
-  await popup('#unit', 'token')
-  await action('back')
-  await popup('#speed', '8')
-  await action('play')
-  await page.waitForFunction(() => document.querySelector('.focus-token')?.innerText === 'scattering', null, {
-    timeout: 16000,
-  })
-  await page.waitForFunction(() => document.querySelector('.play')?.getAttribute('aria-label') !== 'Pause')
-  assert.equal(await page.locator('#sentence .gen').count(), 4)
-  assert.equal(await text('#announce'), 'The sky is blue because of Rayleigh scattering')
-  assert.equal(await find('.play').getAttribute('aria-label'), 'Replay')
-  await action('format')
-  assert.equal(await text('#sentence'), 'The sky is blue because of Rayleigh scattering')
-  await action('format')
-  await popup('[data-popup=examples]', 'fox')
   await action('vector')
-  assert.equal(await text('#dialog-title'), 'Inside the token vector')
-  await checkLayout('vector')
-  await select('stage', 8)
-  await select('token', 4)
-  await find('#heat').focus()
-  await page.keyboard.press('ArrowDown')
-  assert.equal(await find('#dim').inputValue(), '64')
-  await find('#dim').fill('2047')
-  await find('#dim').press('Enter')
-  await find('#dim').blur()
-  assert.equal(await text('#coordinate'), '2047')
-  const download = page.waitForEvent('download')
-  await click('[data-do=csv]')
-  const file = await download
-  const rows = (await readFile(await file.path(), 'utf8')).trim().split('\n')
-  assert.equal(rows.length, 2049)
-  assert.equal(rows[0], 'dimension,value')
+  assert.equal(await find('#heat').getAttribute('aria-valuemax'), '2303')
+  await select('stage', 97)
+  await find('#dim').fill('2303')
+  await page.keyboard.press('Tab')
+  assert.equal(await text('#coordinate'), '2303')
   await dismiss()
   await action('probs')
-  const prob = await text('.score-row.best b')
-  await click('[data-temp="3"]')
-  assert.notEqual(await text('.score-row.best b'), prob)
-  await click('[data-open=math]')
-  await checkLayout('multiply')
-  assert.match(await text('#expression'), /Index/)
-  await click('[data-do=largest]')
-  await click('[data-do=animate-sum]')
-  await page.waitForFunction(() => +document.querySelector('#sum-scrub').value > 15)
-  await click('[data-do=animate-sum]')
-  assert.equal(await text('[data-do=animate-sum]'), 'Resume')
-  await find('#sum-scrub').press('End')
-  assert.match(await text('#running-value'), /2,048 \/ 2,048/)
-  for (const mode of ['router', 'shared', 'query', 'output']) {
-    await select('product', mode)
-    await checkLayout('running sum ' + mode)
-    assert.match(await text('#running-value'), /Σ/)
+  await click('[data-temp="2"]')
+  assert.equal(await page.locator('.score-row:not(.score-header,.other)').count(), 10)
+  await dismiss()
+  await click('.lens-strip [data-visit="30"]')
+  await find('#inspector [data-select=layer]').selectOption('24')
+  assert.match(await text('#layer-name'), /Pass 2 · L12 · Global Sink/)
+  await click('#inspector [data-visit="12"]')
+  assert.equal(await page.locator('#inspector [data-hook=msg_scale]').count(), 0)
+  await click('#inspector [data-visit="24"]')
+  await click('#inspector [data-expert="127"]')
+  assert.match(await text('#modal'), /Expert #127/)
+  await dismiss()
+  for (const [key, selector, count] of [
+    ['attention', '[data-head]', 24],
+    ['loop', '.jaccard b', 9],
+    ['matrices', '#weights', 1],
+    ['flow', '.flow-path section', 8],
+    ['residual', '.mix-row', 2],
+    ['guide', '.tour section', 3],
+    ['settings', '[data-toggle]', 2],
+  ]) {
+    await action(key)
+    await find('#modal ' + selector).waitFor()
+    assert.equal(await page.locator('#modal ' + selector).count(), count)
+    if (key === 'attention') {
+      await click('#modal [data-head="23"]')
+      await click('#modal [data-open=matrices]')
+      await find('#weights').waitFor()
+      assert.equal(await find('[name=Head]').inputValue(), '24')
+      assert.match(await text('#head-range'), /Head 24 · rows 2944–3071/)
+      await click('#modal [data-do=back]')
+    }
+    if (key === 'matrices') {
+      assert.match(await text('#scope-preview'), /7,077,888 weights · affects all 3 visits of L12/)
+      for (const region of ['row', 'window', 'head', 'cell', 'matrix']) {
+        await find('[name=region]').selectOption(region)
+        assert.equal(await find('#weight-map').getAttribute('data-region'), region)
+      }
+      await find('#tensor').selectOption('layers.11.mlp.switch_mlp.up_proj')
+      assert.ok(await find('#expert-id').isDisabled())
+      await click('[data-weight-tab="2"]')
+      await click('#preset')
+      assert.ok(await find('[name=Positive]').inputValue())
+    }
+    await checkLayout(key)
+    await dismiss()
   }
-  await click('[data-do=back]')
-  await page.keyboard.press('Escape')
-  assert.ok(!(await find('#modal').isVisible()))
-  await click('[data-part=embed]')
-  assert.equal(await text('#dialog-title'), 'Token embedding')
-  await select('matrix', 'self_attn.q_proj')
-  assert.equal(await text('#dialog-title'), 'Query and output gate')
-  await select('layer', 1)
-  await select('matrix', 'linear_attn.norm')
-  assert.equal(await text('#dialog-title'), 'Readout normalization')
-  await dismiss()
-  console.log('Playback, heatmaps, CSV and logit probes passed')
-  await click('[data-view=layer]')
-  await action('nextLayer')
-  await checkLayout('layer 2')
-  await action('flow')
-  await checkLayout('matrix flow')
-  assert.equal(await page.locator('[data-matrix^="ple.ple_embedding"]').count(), 16)
-  await click('[data-matrix="ple.ple_embedding.ngram_embedding.11"]')
-  assert.equal(await text('#dialog-title'), 'Trigram table 04')
-  await click('[data-do=back]')
-  await click('[data-follow="3"]')
-  await click('[data-matrix="linear_attn.dt_bias"]')
-  assert.equal(await text('#dialog-title'), 'Decay bias')
-  assert.equal(await text('.sample-copy h3'), 'All 32 values')
-  await click('[data-do=back]')
-  await select('layer', 40)
-  await click('[data-matrix="lm_head"]')
-  assert.equal(await text('.matrix-stats .stat:last-child strong'), '1.02 GB')
-  await select('layer', 2)
-  await dismiss()
-  await action('ple')
-  assert.equal(await page.locator('.gram-tables .readout').count(), 16)
-  await click('[data-open=ngramVector]')
-  assert.ok(await find('#heat').isVisible())
-  await dismiss()
-  await action('attention')
-  assert.equal(await page.locator('.gate-chart button').count(), 32)
-  await click('[data-head="11"]')
-  await select('layer', 4)
-  assert.equal(await page.locator('.head-row').count(), 16)
-  await click('[data-head="3"]')
-  await click('[data-replace=experts]')
-  assert.equal(await page.locator('.route-grid > *').count(), 256)
-  assert.equal(await page.locator('.route-grid button').count(), 8)
-  await click('.ranks [data-rank="8"]')
-  await click('[data-coordinate="5"]')
-  await click('[data-replace=residual]')
-  await click('[data-stream="3"]')
-  assert.match(await text('.dialog-body h3'), /Stream 4/)
-  await dismiss()
-  await action('matrices')
-  await checkLayout('matrices')
-  await select('matrix', 'mlp.gate')
-  assert.equal(await text('#dialog-title'), 'Expert router')
-  await click('[data-product="router"]')
-  assert.match(await text('.equation'), /Expert #0/)
-  await click('[data-do=back]')
-  await dismiss()
   await click('[data-view=scale]')
-  assert.equal(await page.locator('.layer-tile').count(), 40)
-  assert.equal(await text('.map-top h2'), '35,016,578,176')
-  await click('[data-size=full]')
-  assert.equal(await text('.map-top h2'), '55,964,573,296')
-  await click('[data-bits="4"]')
-  assert.equal(await text('.storage h2'), '27.98 GB')
-  await click('[data-highlight]')
-  await find('#scale-token').selectOption('3')
-  await click('.groups [data-category=ple]')
-  await click('[data-more]')
-  assert.match(await text('#dialog-title'), /Bigram/)
+  assert.equal(await page.locator('.bits [data-weight]').count(), 192)
+  await click('[data-phys="11"]')
+  assert.equal(await page.locator('.bits .selected-layer').count(), 8)
+  await click('[data-log="1"]')
+  assert.equal(await find('[data-log="1"]').getAttribute('aria-pressed'), 'true')
+  await click('[data-weight="layers.11.self_attn.q_proj"]')
+  await find('#weights').waitFor()
   await dismiss()
-  await click('[data-level="32"]')
-  assert.match(await text('#layer-name'), /32 · Sparse/)
   await click('[data-view=model]')
-  await action('panel')
-  assert.ok(!(await find('#inspector').isVisible()))
-  await action('panel')
-  await action('guide')
-  await click('[data-tab="2"]')
-  assert.equal(await page.locator('.glossary dt').count(), 12)
-  await dismiss()
-  await action('settings')
-  await click('[data-toggle=labels]')
-  await dismiss()
-  assert.ok(!(await find('.labels').isVisible()))
-  await page.keyboard.press('l')
-  assert.ok(await find('.labels').isVisible())
-  await action('about')
-  assert.equal(await page.locator('.source-links a').count(), 5)
-  await dismiss()
-  console.log('Layer, parameter and guide interactions passed')
-  await find('#scrub').evaluate(el => {
-    el.value = 410
-    el.dispatchEvent(new Event('input', { bubbles: true }))
+  for (const id of ['nhop', 'math', 'drift', 'fox']) await popup('[data-popup=examples]', id)
+  await popup('[data-popup=examples]', 'local-record')
+  await find('#record-file').setInputFiles({
+    name: 'test.inkling.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        ...JSON.parse(await readFile('data/fox.json')),
+        values: (await readFile('data/fox.bin')).toString('base64'),
+      }),
+    ),
   })
-  assert.equal(await text('.focus-token'), 'over')
-  await page.keyboard.press('End')
-  assert.equal(await text('#announce'), 'The quick brown fox jumps over the lazy dog.')
-  await page.keyboard.press('Home')
-  await action('plus')
-  await action('minus')
-  await action('resetView')
-  const rect = await find('#network').boundingBox()
-  const cx = rect.x + rect.width * 0.5,
-    cy = rect.y + rect.height * 0.5
-  await page.mouse.move(cx, cy)
-  await page.mouse.down()
-  await page.mouse.move(cx + 83, cy + 30, { steps: 6 })
-  await page.mouse.up()
-  await action('resetView')
-  await page.waitForTimeout(180)
-  await page.mouse.click(cx, cy)
-  assert.ok(await find('#layer-title').isVisible())
-  await click('[data-view=model]')
+  await find('#modal').waitFor({ state: 'hidden' })
+  await action('play')
   for (const [width, height] of [
-    [1920, 1080],
     [1440, 900],
-    [1280, 720],
+    [1280, 800],
     [1024, 768],
-    [900, 700],
-    [810, 1080],
-    [667, 375],
+    [768, 920],
     [390, 844],
-    [320, 620],
+    [320, 680],
   ]) {
     await page.setViewportSize({ width, height })
-    await page.waitForTimeout(100)
-    await checkLayout('model ' + width)
-    await click('[data-view=layer]')
-    await checkLayout('layer ' + width)
-    await click('[data-view=model]')
-  }
-  await page.setViewportSize({ width: 390, height: 844 })
-  for (const view of ['model', 'layer', 'scale']) {
-    await click('[data-view=' + view + ']')
-    await checkLayout('mobile ' + view)
-    for (const name of {
-      model: ['guide', 'about', 'probs', 'vector', 'settings'],
-      layer: ['flow', 'experts', 'matrices', 'attention'],
-      scale: [],
-    }[view]) {
-      await action(name)
-      await checkLayout('mobile ' + name)
-      if (name === 'probs') {
-        await click('[data-open=math]')
-        await checkLayout('mobile running sum')
+    for (const view of ['model', 'layer', 'scale']) {
+      await click('[data-view=' + view + ']')
+      if (view === 'layer') await find('#inspector [data-select=layer]').selectOption('24')
+      await page.waitForTimeout(150)
+      await checkLayout(view + width)
+      if (view === 'layer') {
+        assert.equal(await page.locator('#inspector .adjust').count(), 4)
+        await action('loop')
+        await checkLayout('loop over layer ' + width)
+        await dismiss()
       }
-      await dismiss()
+      if (view === 'scale' && width >= 1024)
+        assert.deepEqual(
+          await page
+            .locator('.bits button')
+            .evaluateAll(buttons => buttons.filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.title)),
+          [],
+        )
     }
+    await action('loop')
+    await checkLayout('loop' + width)
+    await dismiss()
   }
-  console.log('Layout issues', JSON.stringify(problems))
   assert.deepEqual(errors, [])
   assert.deepEqual(requests, [])
   assert.deepEqual(problems, [])
-  console.log('All offline browser checks passed')
-} catch (err) {
-  console.error('Errors', errors, 'Layout issues', JSON.stringify(problems))
-  await grab('failed-test').catch(() => {})
-  throw err
+  console.log('Offline explorer passed')
+} catch (error) {
+  await grab('browser-failure')
+  throw error
 } finally {
   await browser.close()
 }

@@ -1,1 +1,3832 @@
-{"lm_head":[0,16,16],"embed_tokens":[256,16,16],"hyper_connection_mixer.hc_norm":[512,16,16],"hyper_connection_mixer.input_mix_weight_down":[768,16,16],"hyper_connection_mixer.input_mix_weight_up":[1024,16,16],"layers.0.attn_hyper_connection.hc_norm":[1280,16,16],"layers.0.attn_hyper_connection.input_mix_weight_down":[1536,16,16],"layers.0.attn_hyper_connection.input_mix_weight_up":[1792,16,16],"layers.0.linear_attn.A_log":[2048,2,16],"layers.0.linear_attn.conv1d":[2080,16,4],"layers.0.linear_attn.dt_bias":[2144,2,16],"layers.0.linear_attn.in_proj_a":[2176,16,16],"layers.0.linear_attn.in_proj_b":[2432,16,16],"layers.0.linear_attn.in_proj_qkv":[2688,16,16],"layers.0.linear_attn.in_proj_qkv[0]":[2944,1,2048],"layers.0.linear_attn.in_proj_z":[4992,16,16],"layers.0.linear_attn.norm":[5248,8,16],"layers.0.linear_attn.out_proj":[5376,16,16],"layers.0.mlp.gate":[5632,16,16],"layers.0.mlp.gate[0]":[5888,1,2048],"layers.0.mlp.shared_expert.down_proj":[7936,16,16],"layers.0.mlp.shared_expert.gate_proj":[8192,16,16],"layers.0.mlp.shared_expert.up_proj":[8448,16,16],"layers.0.mlp.shared_expert_gate":[8704,1,16],"layers.0.mlp.shared_expert_gate[0]":[8720,1,2048],"layers.0.mlp.switch_mlp.down_proj":[10768,16,16],"layers.0.mlp.switch_mlp.gate_proj":[11024,16,16],"layers.0.mlp.switch_mlp.up_proj":[11280,16,16],"layers.0.mlp_hyper_connection.hc_norm":[11536,16,16],"layers.0.mlp_hyper_connection.input_mix_weight_down":[11792,16,16],"layers.0.mlp_hyper_connection.input_mix_weight_up":[12048,16,16],"layers.1.attn_hyper_connection.hc_norm":[12304,16,16],"layers.1.attn_hyper_connection.input_mix_weight_down":[12560,16,16],"layers.1.attn_hyper_connection.input_mix_weight_up":[12816,16,16],"layers.1.linear_attn.A_log":[13072,2,16],"layers.1.linear_attn.conv1d":[13104,16,4],"layers.1.linear_attn.dt_bias":[13168,2,16],"layers.1.linear_attn.in_proj_a":[13200,16,16],"layers.1.linear_attn.in_proj_b":[13456,16,16],"layers.1.linear_attn.in_proj_qkv":[13712,16,16],"layers.1.linear_attn.in_proj_qkv[0]":[13968,1,2048],"layers.1.linear_attn.in_proj_z":[16016,16,16],"layers.1.linear_attn.norm":[16272,8,16],"layers.1.linear_attn.out_proj":[16400,16,16],"layers.1.mlp.gate":[16656,16,16],"layers.1.mlp.gate[0]":[16912,1,2048],"layers.1.mlp.shared_expert.down_proj":[18960,16,16],"layers.1.mlp.shared_expert.gate_proj":[19216,16,16],"layers.1.mlp.shared_expert.up_proj":[19472,16,16],"layers.1.mlp.shared_expert_gate":[19728,1,16],"layers.1.mlp.shared_expert_gate[0]":[19744,1,2048],"layers.1.mlp.switch_mlp.down_proj":[21792,16,16],"layers.1.mlp.switch_mlp.gate_proj":[22048,16,16],"layers.1.mlp.switch_mlp.up_proj":[22304,16,16],"layers.1.mlp_hyper_connection.hc_norm":[22560,16,16],"layers.1.mlp_hyper_connection.input_mix_weight_down":[22816,16,16],"layers.1.mlp_hyper_connection.input_mix_weight_up":[23072,16,16],"layers.1.ple.conv1d":[23328,16,4],"layers.1.ple.key_proj":[23392,16,16],"layers.1.ple.norm_conv":[23648,16,16],"layers.1.ple.norm_key":[23904,16,16],"layers.1.ple.norm_query":[24160,16,16],"layers.1.ple.ple_embedding.ngram_embedding.0":[24416,16,16],"layers.1.ple.ple_embedding.ngram_embedding.1":[24672,16,16],"layers.1.ple.ple_embedding.ngram_embedding.10":[24928,16,16],"layers.1.ple.ple_embedding.ngram_embedding.11":[25184,16,16],"layers.1.ple.ple_embedding.ngram_embedding.12":[25440,16,16],"layers.1.ple.ple_embedding.ngram_embedding.13":[25696,16,16],"layers.1.ple.ple_embedding.ngram_embedding.14":[25952,16,16],"layers.1.ple.ple_embedding.ngram_embedding.15":[26208,16,16],"layers.1.ple.ple_embedding.ngram_embedding.2":[26464,16,16],"layers.1.ple.ple_embedding.ngram_embedding.3":[26720,16,16],"layers.1.ple.ple_embedding.ngram_embedding.4":[26976,16,16],"layers.1.ple.ple_embedding.ngram_embedding.5":[27232,16,16],"layers.1.ple.ple_embedding.ngram_embedding.6":[27488,16,16],"layers.1.ple.ple_embedding.ngram_embedding.7":[27744,16,16],"layers.1.ple.ple_embedding.ngram_embedding.8":[28000,16,16],"layers.1.ple.ple_embedding.ngram_embedding.9":[28256,16,16],"layers.1.ple.value_proj":[28512,16,16],"layers.10.attn_hyper_connection.hc_norm":[28768,16,16],"layers.10.attn_hyper_connection.input_mix_weight_down":[29024,16,16],"layers.10.attn_hyper_connection.input_mix_weight_up":[29280,16,16],"layers.10.linear_attn.A_log":[29536,2,16],"layers.10.linear_attn.conv1d":[29568,16,4],"layers.10.linear_attn.dt_bias":[29632,2,16],"layers.10.linear_attn.in_proj_a":[29664,16,16],"layers.10.linear_attn.in_proj_b":[29920,16,16],"layers.10.linear_attn.in_proj_qkv":[30176,16,16],"layers.10.linear_attn.in_proj_qkv[0]":[30432,1,2048],"layers.10.linear_attn.in_proj_z":[32480,16,16],"layers.10.linear_attn.norm":[32736,8,16],"layers.10.linear_attn.out_proj":[32864,16,16],"layers.10.mlp.gate":[33120,16,16],"layers.10.mlp.gate[0]":[33376,1,2048],"layers.10.mlp.shared_expert.down_proj":[35424,16,16],"layers.10.mlp.shared_expert.gate_proj":[35680,16,16],"layers.10.mlp.shared_expert.up_proj":[35936,16,16],"layers.10.mlp.shared_expert_gate":[36192,1,16],"layers.10.mlp.shared_expert_gate[0]":[36208,1,2048],"layers.10.mlp.switch_mlp.down_proj":[38256,16,16],"layers.10.mlp.switch_mlp.gate_proj":[38512,16,16],"layers.10.mlp.switch_mlp.up_proj":[38768,16,16],"layers.10.mlp_hyper_connection.hc_norm":[39024,16,16],"layers.10.mlp_hyper_connection.input_mix_weight_down":[39280,16,16],"layers.10.mlp_hyper_connection.input_mix_weight_up":[39536,16,16],"layers.11.attn_hyper_connection.hc_norm":[39792,16,16],"layers.11.attn_hyper_connection.input_mix_weight_down":[40048,16,16],"layers.11.attn_hyper_connection.input_mix_weight_up":[40304,16,16],"layers.11.mlp.gate":[40560,16,16],"layers.11.mlp.gate[0]":[40816,1,2048],"layers.11.mlp.shared_expert.down_proj":[42864,16,16],"layers.11.mlp.shared_expert.gate_proj":[43120,16,16],"layers.11.mlp.shared_expert.up_proj":[43376,16,16],"layers.11.mlp.shared_expert_gate":[43632,1,16],"layers.11.mlp.shared_expert_gate[0]":[43648,1,2048],"layers.11.mlp.switch_mlp.down_proj":[45696,16,16],"layers.11.mlp.switch_mlp.gate_proj":[45952,16,16],"layers.11.mlp.switch_mlp.up_proj":[46208,16,16],"layers.11.mlp_hyper_connection.hc_norm":[46464,16,16],"layers.11.mlp_hyper_connection.input_mix_weight_down":[46720,16,16],"layers.11.mlp_hyper_connection.input_mix_weight_up":[46976,16,16],"layers.11.self_attn.indexer.index_qk_proj":[47232,16,16],"layers.11.self_attn.indexer.k_layernorm":[47488,8,16],"layers.11.self_attn.indexer.q_layernorm":[47616,8,16],"layers.11.self_attn.k_norm":[47744,16,16],"layers.11.self_attn.k_proj":[48000,16,16],"layers.11.self_attn.o_proj":[48256,16,16],"layers.11.self_attn.q_norm":[48512,16,16],"layers.11.self_attn.q_proj":[48768,16,16],"layers.11.self_attn.q_proj[0]":[49024,1,2048],"layers.11.self_attn.v_proj":[51072,16,16],"layers.12.attn_hyper_connection.hc_norm":[51328,16,16],"layers.12.attn_hyper_connection.input_mix_weight_down":[51584,16,16],"layers.12.attn_hyper_connection.input_mix_weight_up":[51840,16,16],"layers.12.linear_attn.A_log":[52096,2,16],"layers.12.linear_attn.conv1d":[52128,16,4],"layers.12.linear_attn.dt_bias":[52192,2,16],"layers.12.linear_attn.in_proj_a":[52224,16,16],"layers.12.linear_attn.in_proj_b":[52480,16,16],"layers.12.linear_attn.in_proj_qkv":[52736,16,16],"layers.12.linear_attn.in_proj_qkv[0]":[52992,1,2048],"layers.12.linear_attn.in_proj_z":[55040,16,16],"layers.12.linear_attn.norm":[55296,8,16],"layers.12.linear_attn.out_proj":[55424,16,16],"layers.12.mlp.gate":[55680,16,16],"layers.12.mlp.gate[0]":[55936,1,2048],"layers.12.mlp.shared_expert.down_proj":[57984,16,16],"layers.12.mlp.shared_expert.gate_proj":[58240,16,16],"layers.12.mlp.shared_expert.up_proj":[58496,16,16],"layers.12.mlp.shared_expert_gate":[58752,1,16],"layers.12.mlp.shared_expert_gate[0]":[58768,1,2048],"layers.12.mlp.switch_mlp.down_proj":[60816,16,16],"layers.12.mlp.switch_mlp.gate_proj":[61072,16,16],"layers.12.mlp.switch_mlp.up_proj":[61328,16,16],"layers.12.mlp_hyper_connection.hc_norm":[61584,16,16],"layers.12.mlp_hyper_connection.input_mix_weight_down":[61840,16,16],"layers.12.mlp_hyper_connection.input_mix_weight_up":[62096,16,16],"layers.13.attn_hyper_connection.hc_norm":[62352,16,16],"layers.13.attn_hyper_connection.input_mix_weight_down":[62608,16,16],"layers.13.attn_hyper_connection.input_mix_weight_up":[62864,16,16],"layers.13.linear_attn.A_log":[63120,2,16],"layers.13.linear_attn.conv1d":[63152,16,4],"layers.13.linear_attn.dt_bias":[63216,2,16],"layers.13.linear_attn.in_proj_a":[63248,16,16],"layers.13.linear_attn.in_proj_b":[63504,16,16],"layers.13.linear_attn.in_proj_qkv":[63760,16,16],"layers.13.linear_attn.in_proj_qkv[0]":[64016,1,2048],"layers.13.linear_attn.in_proj_z":[66064,16,16],"layers.13.linear_attn.norm":[66320,8,16],"layers.13.linear_attn.out_proj":[66448,16,16],"layers.13.mlp.gate":[66704,16,16],"layers.13.mlp.gate[0]":[66960,1,2048],"layers.13.mlp.shared_expert.down_proj":[69008,16,16],"layers.13.mlp.shared_expert.gate_proj":[69264,16,16],"layers.13.mlp.shared_expert.up_proj":[69520,16,16],"layers.13.mlp.shared_expert_gate":[69776,1,16],"layers.13.mlp.shared_expert_gate[0]":[69792,1,2048],"layers.13.mlp.switch_mlp.down_proj":[71840,16,16],"layers.13.mlp.switch_mlp.gate_proj":[72096,16,16],"layers.13.mlp.switch_mlp.up_proj":[72352,16,16],"layers.13.mlp_hyper_connection.hc_norm":[72608,16,16],"layers.13.mlp_hyper_connection.input_mix_weight_down":[72864,16,16],"layers.13.mlp_hyper_connection.input_mix_weight_up":[73120,16,16],"layers.14.attn_hyper_connection.hc_norm":[73376,16,16],"layers.14.attn_hyper_connection.input_mix_weight_down":[73632,16,16],"layers.14.attn_hyper_connection.input_mix_weight_up":[73888,16,16],"layers.14.linear_attn.A_log":[74144,2,16],"layers.14.linear_attn.conv1d":[74176,16,4],"layers.14.linear_attn.dt_bias":[74240,2,16],"layers.14.linear_attn.in_proj_a":[74272,16,16],"layers.14.linear_attn.in_proj_b":[74528,16,16],"layers.14.linear_attn.in_proj_qkv":[74784,16,16],"layers.14.linear_attn.in_proj_qkv[0]":[75040,1,2048],"layers.14.linear_attn.in_proj_z":[77088,16,16],"layers.14.linear_attn.norm":[77344,8,16],"layers.14.linear_attn.out_proj":[77472,16,16],"layers.14.mlp.gate":[77728,16,16],"layers.14.mlp.gate[0]":[77984,1,2048],"layers.14.mlp.shared_expert.down_proj":[80032,16,16],"layers.14.mlp.shared_expert.gate_proj":[80288,16,16],"layers.14.mlp.shared_expert.up_proj":[80544,16,16],"layers.14.mlp.shared_expert_gate":[80800,1,16],"layers.14.mlp.shared_expert_gate[0]":[80816,1,2048],"layers.14.mlp.switch_mlp.down_proj":[82864,16,16],"layers.14.mlp.switch_mlp.gate_proj":[83120,16,16],"layers.14.mlp.switch_mlp.up_proj":[83376,16,16],"layers.14.mlp_hyper_connection.hc_norm":[83632,16,16],"layers.14.mlp_hyper_connection.input_mix_weight_down":[83888,16,16],"layers.14.mlp_hyper_connection.input_mix_weight_up":[84144,16,16],"layers.15.attn_hyper_connection.hc_norm":[84400,16,16],"layers.15.attn_hyper_connection.input_mix_weight_down":[84656,16,16],"layers.15.attn_hyper_connection.input_mix_weight_up":[84912,16,16],"layers.15.mlp.gate":[85168,16,16],"layers.15.mlp.gate[0]":[85424,1,2048],"layers.15.mlp.shared_expert.down_proj":[87472,16,16],"layers.15.mlp.shared_expert.gate_proj":[87728,16,16],"layers.15.mlp.shared_expert.up_proj":[87984,16,16],"layers.15.mlp.shared_expert_gate":[88240,1,16],"layers.15.mlp.shared_expert_gate[0]":[88256,1,2048],"layers.15.mlp.switch_mlp.down_proj":[90304,16,16],"layers.15.mlp.switch_mlp.gate_proj":[90560,16,16],"layers.15.mlp.switch_mlp.up_proj":[90816,16,16],"layers.15.mlp_hyper_connection.hc_norm":[91072,16,16],"layers.15.mlp_hyper_connection.input_mix_weight_down":[91328,16,16],"layers.15.mlp_hyper_connection.input_mix_weight_up":[91584,16,16],"layers.15.self_attn.indexer.index_qk_proj":[91840,16,16],"layers.15.self_attn.indexer.k_layernorm":[92096,8,16],"layers.15.self_attn.indexer.q_layernorm":[92224,8,16],"layers.15.self_attn.k_norm":[92352,16,16],"layers.15.self_attn.k_proj":[92608,16,16],"layers.15.self_attn.o_proj":[92864,16,16],"layers.15.self_attn.q_norm":[93120,16,16],"layers.15.self_attn.q_proj":[93376,16,16],"layers.15.self_attn.q_proj[0]":[93632,1,2048],"layers.15.self_attn.v_proj":[95680,16,16],"layers.16.attn_hyper_connection.hc_norm":[95936,16,16],"layers.16.attn_hyper_connection.input_mix_weight_down":[96192,16,16],"layers.16.attn_hyper_connection.input_mix_weight_up":[96448,16,16],"layers.16.linear_attn.A_log":[96704,2,16],"layers.16.linear_attn.conv1d":[96736,16,4],"layers.16.linear_attn.dt_bias":[96800,2,16],"layers.16.linear_attn.in_proj_a":[96832,16,16],"layers.16.linear_attn.in_proj_b":[97088,16,16],"layers.16.linear_attn.in_proj_qkv":[97344,16,16],"layers.16.linear_attn.in_proj_qkv[0]":[97600,1,2048],"layers.16.linear_attn.in_proj_z":[99648,16,16],"layers.16.linear_attn.norm":[99904,8,16],"layers.16.linear_attn.out_proj":[100032,16,16],"layers.16.mlp.gate":[100288,16,16],"layers.16.mlp.gate[0]":[100544,1,2048],"layers.16.mlp.shared_expert.down_proj":[102592,16,16],"layers.16.mlp.shared_expert.gate_proj":[102848,16,16],"layers.16.mlp.shared_expert.up_proj":[103104,16,16],"layers.16.mlp.shared_expert_gate":[103360,1,16],"layers.16.mlp.shared_expert_gate[0]":[103376,1,2048],"layers.16.mlp.switch_mlp.down_proj":[105424,16,16],"layers.16.mlp.switch_mlp.gate_proj":[105680,16,16],"layers.16.mlp.switch_mlp.up_proj":[105936,16,16],"layers.16.mlp_hyper_connection.hc_norm":[106192,16,16],"layers.16.mlp_hyper_connection.input_mix_weight_down":[106448,16,16],"layers.16.mlp_hyper_connection.input_mix_weight_up":[106704,16,16],"layers.17.attn_hyper_connection.hc_norm":[106960,16,16],"layers.17.attn_hyper_connection.input_mix_weight_down":[107216,16,16],"layers.17.attn_hyper_connection.input_mix_weight_up":[107472,16,16],"layers.17.linear_attn.A_log":[107728,2,16],"layers.17.linear_attn.conv1d":[107760,16,4],"layers.17.linear_attn.dt_bias":[107824,2,16],"layers.17.linear_attn.in_proj_a":[107856,16,16],"layers.17.linear_attn.in_proj_b":[108112,16,16],"layers.17.linear_attn.in_proj_qkv":[108368,16,16],"layers.17.linear_attn.in_proj_qkv[0]":[108624,1,2048],"layers.17.linear_attn.in_proj_z":[110672,16,16],"layers.17.linear_attn.norm":[110928,8,16],"layers.17.linear_attn.out_proj":[111056,16,16],"layers.17.mlp.gate":[111312,16,16],"layers.17.mlp.gate[0]":[111568,1,2048],"layers.17.mlp.shared_expert.down_proj":[113616,16,16],"layers.17.mlp.shared_expert.gate_proj":[113872,16,16],"layers.17.mlp.shared_expert.up_proj":[114128,16,16],"layers.17.mlp.shared_expert_gate":[114384,1,16],"layers.17.mlp.shared_expert_gate[0]":[114400,1,2048],"layers.17.mlp.switch_mlp.down_proj":[116448,16,16],"layers.17.mlp.switch_mlp.gate_proj":[116704,16,16],"layers.17.mlp.switch_mlp.up_proj":[116960,16,16],"layers.17.mlp_hyper_connection.hc_norm":[117216,16,16],"layers.17.mlp_hyper_connection.input_mix_weight_down":[117472,16,16],"layers.17.mlp_hyper_connection.input_mix_weight_up":[117728,16,16],"layers.18.attn_hyper_connection.hc_norm":[117984,16,16],"layers.18.attn_hyper_connection.input_mix_weight_down":[118240,16,16],"layers.18.attn_hyper_connection.input_mix_weight_up":[118496,16,16],"layers.18.linear_attn.A_log":[118752,2,16],"layers.18.linear_attn.conv1d":[118784,16,4],"layers.18.linear_attn.dt_bias":[118848,2,16],"layers.18.linear_attn.in_proj_a":[118880,16,16],"layers.18.linear_attn.in_proj_b":[119136,16,16],"layers.18.linear_attn.in_proj_qkv":[119392,16,16],"layers.18.linear_attn.in_proj_qkv[0]":[119648,1,2048],"layers.18.linear_attn.in_proj_z":[121696,16,16],"layers.18.linear_attn.norm":[121952,8,16],"layers.18.linear_attn.out_proj":[122080,16,16],"layers.18.mlp.gate":[122336,16,16],"layers.18.mlp.gate[0]":[122592,1,2048],"layers.18.mlp.shared_expert.down_proj":[124640,16,16],"layers.18.mlp.shared_expert.gate_proj":[124896,16,16],"layers.18.mlp.shared_expert.up_proj":[125152,16,16],"layers.18.mlp.shared_expert_gate":[125408,1,16],"layers.18.mlp.shared_expert_gate[0]":[125424,1,2048],"layers.18.mlp.switch_mlp.down_proj":[127472,16,16],"layers.18.mlp.switch_mlp.gate_proj":[127728,16,16],"layers.18.mlp.switch_mlp.up_proj":[127984,16,16],"layers.18.mlp_hyper_connection.hc_norm":[128240,16,16],"layers.18.mlp_hyper_connection.input_mix_weight_down":[128496,16,16],"layers.18.mlp_hyper_connection.input_mix_weight_up":[128752,16,16],"layers.19.attn_hyper_connection.hc_norm":[129008,16,16],"layers.19.attn_hyper_connection.input_mix_weight_down":[129264,16,16],"layers.19.attn_hyper_connection.input_mix_weight_up":[129520,16,16],"layers.19.mlp.gate":[129776,16,16],"layers.19.mlp.gate[0]":[130032,1,2048],"layers.19.mlp.shared_expert.down_proj":[132080,16,16],"layers.19.mlp.shared_expert.gate_proj":[132336,16,16],"layers.19.mlp.shared_expert.up_proj":[132592,16,16],"layers.19.mlp.shared_expert_gate":[132848,1,16],"layers.19.mlp.shared_expert_gate[0]":[132864,1,2048],"layers.19.mlp.switch_mlp.down_proj":[134912,16,16],"layers.19.mlp.switch_mlp.gate_proj":[135168,16,16],"layers.19.mlp.switch_mlp.up_proj":[135424,16,16],"layers.19.mlp_hyper_connection.hc_norm":[135680,16,16],"layers.19.mlp_hyper_connection.input_mix_weight_down":[135936,16,16],"layers.19.mlp_hyper_connection.input_mix_weight_up":[136192,16,16],"layers.19.self_attn.indexer.index_qk_proj":[136448,16,16],"layers.19.self_attn.indexer.k_layernorm":[136704,8,16],"layers.19.self_attn.indexer.q_layernorm":[136832,8,16],"layers.19.self_attn.k_norm":[136960,16,16],"layers.19.self_attn.k_proj":[137216,16,16],"layers.19.self_attn.o_proj":[137472,16,16],"layers.19.self_attn.q_norm":[137728,16,16],"layers.19.self_attn.q_proj":[137984,16,16],"layers.19.self_attn.q_proj[0]":[138240,1,2048],"layers.19.self_attn.v_proj":[140288,16,16],"layers.2.attn_hyper_connection.hc_norm":[140544,16,16],"layers.2.attn_hyper_connection.input_mix_weight_down":[140800,16,16],"layers.2.attn_hyper_connection.input_mix_weight_up":[141056,16,16],"layers.2.linear_attn.A_log":[141312,2,16],"layers.2.linear_attn.conv1d":[141344,16,4],"layers.2.linear_attn.dt_bias":[141408,2,16],"layers.2.linear_attn.in_proj_a":[141440,16,16],"layers.2.linear_attn.in_proj_b":[141696,16,16],"layers.2.linear_attn.in_proj_qkv":[141952,16,16],"layers.2.linear_attn.in_proj_qkv[0]":[142208,1,2048],"layers.2.linear_attn.in_proj_z":[144256,16,16],"layers.2.linear_attn.norm":[144512,8,16],"layers.2.linear_attn.out_proj":[144640,16,16],"layers.2.mlp.gate":[144896,16,16],"layers.2.mlp.gate[0]":[145152,1,2048],"layers.2.mlp.shared_expert.down_proj":[147200,16,16],"layers.2.mlp.shared_expert.gate_proj":[147456,16,16],"layers.2.mlp.shared_expert.up_proj":[147712,16,16],"layers.2.mlp.shared_expert_gate":[147968,1,16],"layers.2.mlp.shared_expert_gate[0]":[147984,1,2048],"layers.2.mlp.switch_mlp.down_proj":[150032,16,16],"layers.2.mlp.switch_mlp.gate_proj":[150288,16,16],"layers.2.mlp.switch_mlp.up_proj":[150544,16,16],"layers.2.mlp_hyper_connection.hc_norm":[150800,16,16],"layers.2.mlp_hyper_connection.input_mix_weight_down":[151056,16,16],"layers.2.mlp_hyper_connection.input_mix_weight_up":[151312,16,16],"layers.20.attn_hyper_connection.hc_norm":[151568,16,16],"layers.20.attn_hyper_connection.input_mix_weight_down":[151824,16,16],"layers.20.attn_hyper_connection.input_mix_weight_up":[152080,16,16],"layers.20.linear_attn.A_log":[152336,2,16],"layers.20.linear_attn.conv1d":[152368,16,4],"layers.20.linear_attn.dt_bias":[152432,2,16],"layers.20.linear_attn.in_proj_a":[152464,16,16],"layers.20.linear_attn.in_proj_b":[152720,16,16],"layers.20.linear_attn.in_proj_qkv":[152976,16,16],"layers.20.linear_attn.in_proj_qkv[0]":[153232,1,2048],"layers.20.linear_attn.in_proj_z":[155280,16,16],"layers.20.linear_attn.norm":[155536,8,16],"layers.20.linear_attn.out_proj":[155664,16,16],"layers.20.mlp.gate":[155920,16,16],"layers.20.mlp.gate[0]":[156176,1,2048],"layers.20.mlp.shared_expert.down_proj":[158224,16,16],"layers.20.mlp.shared_expert.gate_proj":[158480,16,16],"layers.20.mlp.shared_expert.up_proj":[158736,16,16],"layers.20.mlp.shared_expert_gate":[158992,1,16],"layers.20.mlp.shared_expert_gate[0]":[159008,1,2048],"layers.20.mlp.switch_mlp.down_proj":[161056,16,16],"layers.20.mlp.switch_mlp.gate_proj":[161312,16,16],"layers.20.mlp.switch_mlp.up_proj":[161568,16,16],"layers.20.mlp_hyper_connection.hc_norm":[161824,16,16],"layers.20.mlp_hyper_connection.input_mix_weight_down":[162080,16,16],"layers.20.mlp_hyper_connection.input_mix_weight_up":[162336,16,16],"layers.21.attn_hyper_connection.hc_norm":[162592,16,16],"layers.21.attn_hyper_connection.input_mix_weight_down":[162848,16,16],"layers.21.attn_hyper_connection.input_mix_weight_up":[163104,16,16],"layers.21.linear_attn.A_log":[163360,2,16],"layers.21.linear_attn.conv1d":[163392,16,4],"layers.21.linear_attn.dt_bias":[163456,2,16],"layers.21.linear_attn.in_proj_a":[163488,16,16],"layers.21.linear_attn.in_proj_b":[163744,16,16],"layers.21.linear_attn.in_proj_qkv":[164000,16,16],"layers.21.linear_attn.in_proj_qkv[0]":[164256,1,2048],"layers.21.linear_attn.in_proj_z":[166304,16,16],"layers.21.linear_attn.norm":[166560,8,16],"layers.21.linear_attn.out_proj":[166688,16,16],"layers.21.mlp.gate":[166944,16,16],"layers.21.mlp.gate[0]":[167200,1,2048],"layers.21.mlp.shared_expert.down_proj":[169248,16,16],"layers.21.mlp.shared_expert.gate_proj":[169504,16,16],"layers.21.mlp.shared_expert.up_proj":[169760,16,16],"layers.21.mlp.shared_expert_gate":[170016,1,16],"layers.21.mlp.shared_expert_gate[0]":[170032,1,2048],"layers.21.mlp.switch_mlp.down_proj":[172080,16,16],"layers.21.mlp.switch_mlp.gate_proj":[172336,16,16],"layers.21.mlp.switch_mlp.up_proj":[172592,16,16],"layers.21.mlp_hyper_connection.hc_norm":[172848,16,16],"layers.21.mlp_hyper_connection.input_mix_weight_down":[173104,16,16],"layers.21.mlp_hyper_connection.input_mix_weight_up":[173360,16,16],"layers.22.attn_hyper_connection.hc_norm":[173616,16,16],"layers.22.attn_hyper_connection.input_mix_weight_down":[173872,16,16],"layers.22.attn_hyper_connection.input_mix_weight_up":[174128,16,16],"layers.22.linear_attn.A_log":[174384,2,16],"layers.22.linear_attn.conv1d":[174416,16,4],"layers.22.linear_attn.dt_bias":[174480,2,16],"layers.22.linear_attn.in_proj_a":[174512,16,16],"layers.22.linear_attn.in_proj_b":[174768,16,16],"layers.22.linear_attn.in_proj_qkv":[175024,16,16],"layers.22.linear_attn.in_proj_qkv[0]":[175280,1,2048],"layers.22.linear_attn.in_proj_z":[177328,16,16],"layers.22.linear_attn.norm":[177584,8,16],"layers.22.linear_attn.out_proj":[177712,16,16],"layers.22.mlp.gate":[177968,16,16],"layers.22.mlp.gate[0]":[178224,1,2048],"layers.22.mlp.shared_expert.down_proj":[180272,16,16],"layers.22.mlp.shared_expert.gate_proj":[180528,16,16],"layers.22.mlp.shared_expert.up_proj":[180784,16,16],"layers.22.mlp.shared_expert_gate":[181040,1,16],"layers.22.mlp.shared_expert_gate[0]":[181056,1,2048],"layers.22.mlp.switch_mlp.down_proj":[183104,16,16],"layers.22.mlp.switch_mlp.gate_proj":[183360,16,16],"layers.22.mlp.switch_mlp.up_proj":[183616,16,16],"layers.22.mlp_hyper_connection.hc_norm":[183872,16,16],"layers.22.mlp_hyper_connection.input_mix_weight_down":[184128,16,16],"layers.22.mlp_hyper_connection.input_mix_weight_up":[184384,16,16],"layers.23.attn_hyper_connection.hc_norm":[184640,16,16],"layers.23.attn_hyper_connection.input_mix_weight_down":[184896,16,16],"layers.23.attn_hyper_connection.input_mix_weight_up":[185152,16,16],"layers.23.mlp.gate":[185408,16,16],"layers.23.mlp.gate[0]":[185664,1,2048],"layers.23.mlp.shared_expert.down_proj":[187712,16,16],"layers.23.mlp.shared_expert.gate_proj":[187968,16,16],"layers.23.mlp.shared_expert.up_proj":[188224,16,16],"layers.23.mlp.shared_expert_gate":[188480,1,16],"layers.23.mlp.shared_expert_gate[0]":[188496,1,2048],"layers.23.mlp.switch_mlp.down_proj":[190544,16,16],"layers.23.mlp.switch_mlp.gate_proj":[190800,16,16],"layers.23.mlp.switch_mlp.up_proj":[191056,16,16],"layers.23.mlp_hyper_connection.hc_norm":[191312,16,16],"layers.23.mlp_hyper_connection.input_mix_weight_down":[191568,16,16],"layers.23.mlp_hyper_connection.input_mix_weight_up":[191824,16,16],"layers.23.self_attn.indexer.index_qk_proj":[192080,16,16],"layers.23.self_attn.indexer.k_layernorm":[192336,8,16],"layers.23.self_attn.indexer.q_layernorm":[192464,8,16],"layers.23.self_attn.k_norm":[192592,16,16],"layers.23.self_attn.k_proj":[192848,16,16],"layers.23.self_attn.o_proj":[193104,16,16],"layers.23.self_attn.q_norm":[193360,16,16],"layers.23.self_attn.q_proj":[193616,16,16],"layers.23.self_attn.q_proj[0]":[193872,1,2048],"layers.23.self_attn.v_proj":[195920,16,16],"layers.24.attn_hyper_connection.hc_norm":[196176,16,16],"layers.24.attn_hyper_connection.input_mix_weight_down":[196432,16,16],"layers.24.attn_hyper_connection.input_mix_weight_up":[196688,16,16],"layers.24.linear_attn.A_log":[196944,2,16],"layers.24.linear_attn.conv1d":[196976,16,4],"layers.24.linear_attn.dt_bias":[197040,2,16],"layers.24.linear_attn.in_proj_a":[197072,16,16],"layers.24.linear_attn.in_proj_b":[197328,16,16],"layers.24.linear_attn.in_proj_qkv":[197584,16,16],"layers.24.linear_attn.in_proj_qkv[0]":[197840,1,2048],"layers.24.linear_attn.in_proj_z":[199888,16,16],"layers.24.linear_attn.norm":[200144,8,16],"layers.24.linear_attn.out_proj":[200272,16,16],"layers.24.mlp.gate":[200528,16,16],"layers.24.mlp.gate[0]":[200784,1,2048],"layers.24.mlp.shared_expert.down_proj":[202832,16,16],"layers.24.mlp.shared_expert.gate_proj":[203088,16,16],"layers.24.mlp.shared_expert.up_proj":[203344,16,16],"layers.24.mlp.shared_expert_gate":[203600,1,16],"layers.24.mlp.shared_expert_gate[0]":[203616,1,2048],"layers.24.mlp.switch_mlp.down_proj":[205664,16,16],"layers.24.mlp.switch_mlp.gate_proj":[205920,16,16],"layers.24.mlp.switch_mlp.up_proj":[206176,16,16],"layers.24.mlp_hyper_connection.hc_norm":[206432,16,16],"layers.24.mlp_hyper_connection.input_mix_weight_down":[206688,16,16],"layers.24.mlp_hyper_connection.input_mix_weight_up":[206944,16,16],"layers.25.attn_hyper_connection.hc_norm":[207200,16,16],"layers.25.attn_hyper_connection.input_mix_weight_down":[207456,16,16],"layers.25.attn_hyper_connection.input_mix_weight_up":[207712,16,16],"layers.25.linear_attn.A_log":[207968,2,16],"layers.25.linear_attn.conv1d":[208000,16,4],"layers.25.linear_attn.dt_bias":[208064,2,16],"layers.25.linear_attn.in_proj_a":[208096,16,16],"layers.25.linear_attn.in_proj_b":[208352,16,16],"layers.25.linear_attn.in_proj_qkv":[208608,16,16],"layers.25.linear_attn.in_proj_qkv[0]":[208864,1,2048],"layers.25.linear_attn.in_proj_z":[210912,16,16],"layers.25.linear_attn.norm":[211168,8,16],"layers.25.linear_attn.out_proj":[211296,16,16],"layers.25.mlp.gate":[211552,16,16],"layers.25.mlp.gate[0]":[211808,1,2048],"layers.25.mlp.shared_expert.down_proj":[213856,16,16],"layers.25.mlp.shared_expert.gate_proj":[214112,16,16],"layers.25.mlp.shared_expert.up_proj":[214368,16,16],"layers.25.mlp.shared_expert_gate":[214624,1,16],"layers.25.mlp.shared_expert_gate[0]":[214640,1,2048],"layers.25.mlp.switch_mlp.down_proj":[216688,16,16],"layers.25.mlp.switch_mlp.gate_proj":[216944,16,16],"layers.25.mlp.switch_mlp.up_proj":[217200,16,16],"layers.25.mlp_hyper_connection.hc_norm":[217456,16,16],"layers.25.mlp_hyper_connection.input_mix_weight_down":[217712,16,16],"layers.25.mlp_hyper_connection.input_mix_weight_up":[217968,16,16],"layers.26.attn_hyper_connection.hc_norm":[218224,16,16],"layers.26.attn_hyper_connection.input_mix_weight_down":[218480,16,16],"layers.26.attn_hyper_connection.input_mix_weight_up":[218736,16,16],"layers.26.linear_attn.A_log":[218992,2,16],"layers.26.linear_attn.conv1d":[219024,16,4],"layers.26.linear_attn.dt_bias":[219088,2,16],"layers.26.linear_attn.in_proj_a":[219120,16,16],"layers.26.linear_attn.in_proj_b":[219376,16,16],"layers.26.linear_attn.in_proj_qkv":[219632,16,16],"layers.26.linear_attn.in_proj_qkv[0]":[219888,1,2048],"layers.26.linear_attn.in_proj_z":[221936,16,16],"layers.26.linear_attn.norm":[222192,8,16],"layers.26.linear_attn.out_proj":[222320,16,16],"layers.26.mlp.gate":[222576,16,16],"layers.26.mlp.gate[0]":[222832,1,2048],"layers.26.mlp.shared_expert.down_proj":[224880,16,16],"layers.26.mlp.shared_expert.gate_proj":[225136,16,16],"layers.26.mlp.shared_expert.up_proj":[225392,16,16],"layers.26.mlp.shared_expert_gate":[225648,1,16],"layers.26.mlp.shared_expert_gate[0]":[225664,1,2048],"layers.26.mlp.switch_mlp.down_proj":[227712,16,16],"layers.26.mlp.switch_mlp.gate_proj":[227968,16,16],"layers.26.mlp.switch_mlp.up_proj":[228224,16,16],"layers.26.mlp_hyper_connection.hc_norm":[228480,16,16],"layers.26.mlp_hyper_connection.input_mix_weight_down":[228736,16,16],"layers.26.mlp_hyper_connection.input_mix_weight_up":[228992,16,16],"layers.27.attn_hyper_connection.hc_norm":[229248,16,16],"layers.27.attn_hyper_connection.input_mix_weight_down":[229504,16,16],"layers.27.attn_hyper_connection.input_mix_weight_up":[229760,16,16],"layers.27.mlp.gate":[230016,16,16],"layers.27.mlp.gate[0]":[230272,1,2048],"layers.27.mlp.shared_expert.down_proj":[232320,16,16],"layers.27.mlp.shared_expert.gate_proj":[232576,16,16],"layers.27.mlp.shared_expert.up_proj":[232832,16,16],"layers.27.mlp.shared_expert_gate":[233088,1,16],"layers.27.mlp.shared_expert_gate[0]":[233104,1,2048],"layers.27.mlp.switch_mlp.down_proj":[235152,16,16],"layers.27.mlp.switch_mlp.gate_proj":[235408,16,16],"layers.27.mlp.switch_mlp.up_proj":[235664,16,16],"layers.27.mlp_hyper_connection.hc_norm":[235920,16,16],"layers.27.mlp_hyper_connection.input_mix_weight_down":[236176,16,16],"layers.27.mlp_hyper_connection.input_mix_weight_up":[236432,16,16],"layers.27.self_attn.indexer.index_qk_proj":[236688,16,16],"layers.27.self_attn.indexer.k_layernorm":[236944,8,16],"layers.27.self_attn.indexer.q_layernorm":[237072,8,16],"layers.27.self_attn.k_norm":[237200,16,16],"layers.27.self_attn.k_proj":[237456,16,16],"layers.27.self_attn.o_proj":[237712,16,16],"layers.27.self_attn.q_norm":[237968,16,16],"layers.27.self_attn.q_proj":[238224,16,16],"layers.27.self_attn.q_proj[0]":[238480,1,2048],"layers.27.self_attn.v_proj":[240528,16,16],"layers.28.attn_hyper_connection.hc_norm":[240784,16,16],"layers.28.attn_hyper_connection.input_mix_weight_down":[241040,16,16],"layers.28.attn_hyper_connection.input_mix_weight_up":[241296,16,16],"layers.28.linear_attn.A_log":[241552,2,16],"layers.28.linear_attn.conv1d":[241584,16,4],"layers.28.linear_attn.dt_bias":[241648,2,16],"layers.28.linear_attn.in_proj_a":[241680,16,16],"layers.28.linear_attn.in_proj_b":[241936,16,16],"layers.28.linear_attn.in_proj_qkv":[242192,16,16],"layers.28.linear_attn.in_proj_qkv[0]":[242448,1,2048],"layers.28.linear_attn.in_proj_z":[244496,16,16],"layers.28.linear_attn.norm":[244752,8,16],"layers.28.linear_attn.out_proj":[244880,16,16],"layers.28.mlp.gate":[245136,16,16],"layers.28.mlp.gate[0]":[245392,1,2048],"layers.28.mlp.shared_expert.down_proj":[247440,16,16],"layers.28.mlp.shared_expert.gate_proj":[247696,16,16],"layers.28.mlp.shared_expert.up_proj":[247952,16,16],"layers.28.mlp.shared_expert_gate":[248208,1,16],"layers.28.mlp.shared_expert_gate[0]":[248224,1,2048],"layers.28.mlp.switch_mlp.down_proj":[250272,16,16],"layers.28.mlp.switch_mlp.gate_proj":[250528,16,16],"layers.28.mlp.switch_mlp.up_proj":[250784,16,16],"layers.28.mlp_hyper_connection.hc_norm":[251040,16,16],"layers.28.mlp_hyper_connection.input_mix_weight_down":[251296,16,16],"layers.28.mlp_hyper_connection.input_mix_weight_up":[251552,16,16],"layers.29.attn_hyper_connection.hc_norm":[251808,16,16],"layers.29.attn_hyper_connection.input_mix_weight_down":[252064,16,16],"layers.29.attn_hyper_connection.input_mix_weight_up":[252320,16,16],"layers.29.linear_attn.A_log":[252576,2,16],"layers.29.linear_attn.conv1d":[252608,16,4],"layers.29.linear_attn.dt_bias":[252672,2,16],"layers.29.linear_attn.in_proj_a":[252704,16,16],"layers.29.linear_attn.in_proj_b":[252960,16,16],"layers.29.linear_attn.in_proj_qkv":[253216,16,16],"layers.29.linear_attn.in_proj_qkv[0]":[253472,1,2048],"layers.29.linear_attn.in_proj_z":[255520,16,16],"layers.29.linear_attn.norm":[255776,8,16],"layers.29.linear_attn.out_proj":[255904,16,16],"layers.29.mlp.gate":[256160,16,16],"layers.29.mlp.gate[0]":[256416,1,2048],"layers.29.mlp.shared_expert.down_proj":[258464,16,16],"layers.29.mlp.shared_expert.gate_proj":[258720,16,16],"layers.29.mlp.shared_expert.up_proj":[258976,16,16],"layers.29.mlp.shared_expert_gate":[259232,1,16],"layers.29.mlp.shared_expert_gate[0]":[259248,1,2048],"layers.29.mlp.switch_mlp.down_proj":[261296,16,16],"layers.29.mlp.switch_mlp.gate_proj":[261552,16,16],"layers.29.mlp.switch_mlp.up_proj":[261808,16,16],"layers.29.mlp_hyper_connection.hc_norm":[262064,16,16],"layers.29.mlp_hyper_connection.input_mix_weight_down":[262320,16,16],"layers.29.mlp_hyper_connection.input_mix_weight_up":[262576,16,16],"layers.3.attn_hyper_connection.hc_norm":[262832,16,16],"layers.3.attn_hyper_connection.input_mix_weight_down":[263088,16,16],"layers.3.attn_hyper_connection.input_mix_weight_up":[263344,16,16],"layers.3.mlp.gate":[263600,16,16],"layers.3.mlp.gate[0]":[263856,1,2048],"layers.3.mlp.shared_expert.down_proj":[265904,16,16],"layers.3.mlp.shared_expert.gate_proj":[266160,16,16],"layers.3.mlp.shared_expert.up_proj":[266416,16,16],"layers.3.mlp.shared_expert_gate":[266672,1,16],"layers.3.mlp.shared_expert_gate[0]":[266688,1,2048],"layers.3.mlp.switch_mlp.down_proj":[268736,16,16],"layers.3.mlp.switch_mlp.gate_proj":[268992,16,16],"layers.3.mlp.switch_mlp.up_proj":[269248,16,16],"layers.3.mlp_hyper_connection.hc_norm":[269504,16,16],"layers.3.mlp_hyper_connection.input_mix_weight_down":[269760,16,16],"layers.3.mlp_hyper_connection.input_mix_weight_up":[270016,16,16],"layers.3.self_attn.indexer.index_qk_proj":[270272,16,16],"layers.3.self_attn.indexer.k_layernorm":[270528,8,16],"layers.3.self_attn.indexer.q_layernorm":[270656,8,16],"layers.3.self_attn.k_norm":[270784,16,16],"layers.3.self_attn.k_proj":[271040,16,16],"layers.3.self_attn.o_proj":[271296,16,16],"layers.3.self_attn.q_norm":[271552,16,16],"layers.3.self_attn.q_proj":[271808,16,16],"layers.3.self_attn.q_proj[0]":[272064,1,2048],"layers.3.self_attn.v_proj":[274112,16,16],"layers.30.attn_hyper_connection.hc_norm":[274368,16,16],"layers.30.attn_hyper_connection.input_mix_weight_down":[274624,16,16],"layers.30.attn_hyper_connection.input_mix_weight_up":[274880,16,16],"layers.30.linear_attn.A_log":[275136,2,16],"layers.30.linear_attn.conv1d":[275168,16,4],"layers.30.linear_attn.dt_bias":[275232,2,16],"layers.30.linear_attn.in_proj_a":[275264,16,16],"layers.30.linear_attn.in_proj_b":[275520,16,16],"layers.30.linear_attn.in_proj_qkv":[275776,16,16],"layers.30.linear_attn.in_proj_qkv[0]":[276032,1,2048],"layers.30.linear_attn.in_proj_z":[278080,16,16],"layers.30.linear_attn.norm":[278336,8,16],"layers.30.linear_attn.out_proj":[278464,16,16],"layers.30.mlp.gate":[278720,16,16],"layers.30.mlp.gate[0]":[278976,1,2048],"layers.30.mlp.shared_expert.down_proj":[281024,16,16],"layers.30.mlp.shared_expert.gate_proj":[281280,16,16],"layers.30.mlp.shared_expert.up_proj":[281536,16,16],"layers.30.mlp.shared_expert_gate":[281792,1,16],"layers.30.mlp.shared_expert_gate[0]":[281808,1,2048],"layers.30.mlp.switch_mlp.down_proj":[283856,16,16],"layers.30.mlp.switch_mlp.gate_proj":[284112,16,16],"layers.30.mlp.switch_mlp.up_proj":[284368,16,16],"layers.30.mlp_hyper_connection.hc_norm":[284624,16,16],"layers.30.mlp_hyper_connection.input_mix_weight_down":[284880,16,16],"layers.30.mlp_hyper_connection.input_mix_weight_up":[285136,16,16],"layers.31.attn_hyper_connection.hc_norm":[285392,16,16],"layers.31.attn_hyper_connection.input_mix_weight_down":[285648,16,16],"layers.31.attn_hyper_connection.input_mix_weight_up":[285904,16,16],"layers.31.mlp.gate":[286160,16,16],"layers.31.mlp.gate[0]":[286416,1,2048],"layers.31.mlp.shared_expert.down_proj":[288464,16,16],"layers.31.mlp.shared_expert.gate_proj":[288720,16,16],"layers.31.mlp.shared_expert.up_proj":[288976,16,16],"layers.31.mlp.shared_expert_gate":[289232,1,16],"layers.31.mlp.shared_expert_gate[0]":[289248,1,2048],"layers.31.mlp.switch_mlp.down_proj":[291296,16,16],"layers.31.mlp.switch_mlp.gate_proj":[291552,16,16],"layers.31.mlp.switch_mlp.up_proj":[291808,16,16],"layers.31.mlp_hyper_connection.hc_norm":[292064,16,16],"layers.31.mlp_hyper_connection.input_mix_weight_down":[292320,16,16],"layers.31.mlp_hyper_connection.input_mix_weight_up":[292576,16,16],"layers.31.self_attn.indexer.index_qk_proj":[292832,16,16],"layers.31.self_attn.indexer.k_layernorm":[293088,8,16],"layers.31.self_attn.indexer.q_layernorm":[293216,8,16],"layers.31.self_attn.k_norm":[293344,16,16],"layers.31.self_attn.k_proj":[293600,16,16],"layers.31.self_attn.o_proj":[293856,16,16],"layers.31.self_attn.q_norm":[294112,16,16],"layers.31.self_attn.q_proj":[294368,16,16],"layers.31.self_attn.q_proj[0]":[294624,1,2048],"layers.31.self_attn.v_proj":[296672,16,16],"layers.32.attn_hyper_connection.hc_norm":[296928,16,16],"layers.32.attn_hyper_connection.input_mix_weight_down":[297184,16,16],"layers.32.attn_hyper_connection.input_mix_weight_up":[297440,16,16],"layers.32.linear_attn.A_log":[297696,2,16],"layers.32.linear_attn.conv1d":[297728,16,4],"layers.32.linear_attn.dt_bias":[297792,2,16],"layers.32.linear_attn.in_proj_a":[297824,16,16],"layers.32.linear_attn.in_proj_b":[298080,16,16],"layers.32.linear_attn.in_proj_qkv":[298336,16,16],"layers.32.linear_attn.in_proj_qkv[0]":[298592,1,2048],"layers.32.linear_attn.in_proj_z":[300640,16,16],"layers.32.linear_attn.norm":[300896,8,16],"layers.32.linear_attn.out_proj":[301024,16,16],"layers.32.mlp.gate":[301280,16,16],"layers.32.mlp.gate[0]":[301536,1,2048],"layers.32.mlp.shared_expert.down_proj":[303584,16,16],"layers.32.mlp.shared_expert.gate_proj":[303840,16,16],"layers.32.mlp.shared_expert.up_proj":[304096,16,16],"layers.32.mlp.shared_expert_gate":[304352,1,16],"layers.32.mlp.shared_expert_gate[0]":[304368,1,2048],"layers.32.mlp.switch_mlp.down_proj":[306416,16,16],"layers.32.mlp.switch_mlp.gate_proj":[306672,16,16],"layers.32.mlp.switch_mlp.up_proj":[306928,16,16],"layers.32.mlp_hyper_connection.hc_norm":[307184,16,16],"layers.32.mlp_hyper_connection.input_mix_weight_down":[307440,16,16],"layers.32.mlp_hyper_connection.input_mix_weight_up":[307696,16,16],"layers.33.attn_hyper_connection.hc_norm":[307952,16,16],"layers.33.attn_hyper_connection.input_mix_weight_down":[308208,16,16],"layers.33.attn_hyper_connection.input_mix_weight_up":[308464,16,16],"layers.33.linear_attn.A_log":[308720,2,16],"layers.33.linear_attn.conv1d":[308752,16,4],"layers.33.linear_attn.dt_bias":[308816,2,16],"layers.33.linear_attn.in_proj_a":[308848,16,16],"layers.33.linear_attn.in_proj_b":[309104,16,16],"layers.33.linear_attn.in_proj_qkv":[309360,16,16],"layers.33.linear_attn.in_proj_qkv[0]":[309616,1,2048],"layers.33.linear_attn.in_proj_z":[311664,16,16],"layers.33.linear_attn.norm":[311920,8,16],"layers.33.linear_attn.out_proj":[312048,16,16],"layers.33.mlp.gate":[312304,16,16],"layers.33.mlp.gate[0]":[312560,1,2048],"layers.33.mlp.shared_expert.down_proj":[314608,16,16],"layers.33.mlp.shared_expert.gate_proj":[314864,16,16],"layers.33.mlp.shared_expert.up_proj":[315120,16,16],"layers.33.mlp.shared_expert_gate":[315376,1,16],"layers.33.mlp.shared_expert_gate[0]":[315392,1,2048],"layers.33.mlp.switch_mlp.down_proj":[317440,16,16],"layers.33.mlp.switch_mlp.gate_proj":[317696,16,16],"layers.33.mlp.switch_mlp.up_proj":[317952,16,16],"layers.33.mlp_hyper_connection.hc_norm":[318208,16,16],"layers.33.mlp_hyper_connection.input_mix_weight_down":[318464,16,16],"layers.33.mlp_hyper_connection.input_mix_weight_up":[318720,16,16],"layers.34.attn_hyper_connection.hc_norm":[318976,16,16],"layers.34.attn_hyper_connection.input_mix_weight_down":[319232,16,16],"layers.34.attn_hyper_connection.input_mix_weight_up":[319488,16,16],"layers.34.linear_attn.A_log":[319744,2,16],"layers.34.linear_attn.conv1d":[319776,16,4],"layers.34.linear_attn.dt_bias":[319840,2,16],"layers.34.linear_attn.in_proj_a":[319872,16,16],"layers.34.linear_attn.in_proj_b":[320128,16,16],"layers.34.linear_attn.in_proj_qkv":[320384,16,16],"layers.34.linear_attn.in_proj_qkv[0]":[320640,1,2048],"layers.34.linear_attn.in_proj_z":[322688,16,16],"layers.34.linear_attn.norm":[322944,8,16],"layers.34.linear_attn.out_proj":[323072,16,16],"layers.34.mlp.gate":[323328,16,16],"layers.34.mlp.gate[0]":[323584,1,2048],"layers.34.mlp.shared_expert.down_proj":[325632,16,16],"layers.34.mlp.shared_expert.gate_proj":[325888,16,16],"layers.34.mlp.shared_expert.up_proj":[326144,16,16],"layers.34.mlp.shared_expert_gate":[326400,1,16],"layers.34.mlp.shared_expert_gate[0]":[326416,1,2048],"layers.34.mlp.switch_mlp.down_proj":[328464,16,16],"layers.34.mlp.switch_mlp.gate_proj":[328720,16,16],"layers.34.mlp.switch_mlp.up_proj":[328976,16,16],"layers.34.mlp_hyper_connection.hc_norm":[329232,16,16],"layers.34.mlp_hyper_connection.input_mix_weight_down":[329488,16,16],"layers.34.mlp_hyper_connection.input_mix_weight_up":[329744,16,16],"layers.35.attn_hyper_connection.hc_norm":[330000,16,16],"layers.35.attn_hyper_connection.input_mix_weight_down":[330256,16,16],"layers.35.attn_hyper_connection.input_mix_weight_up":[330512,16,16],"layers.35.mlp.gate":[330768,16,16],"layers.35.mlp.gate[0]":[331024,1,2048],"layers.35.mlp.shared_expert.down_proj":[333072,16,16],"layers.35.mlp.shared_expert.gate_proj":[333328,16,16],"layers.35.mlp.shared_expert.up_proj":[333584,16,16],"layers.35.mlp.shared_expert_gate":[333840,1,16],"layers.35.mlp.shared_expert_gate[0]":[333856,1,2048],"layers.35.mlp.switch_mlp.down_proj":[335904,16,16],"layers.35.mlp.switch_mlp.gate_proj":[336160,16,16],"layers.35.mlp.switch_mlp.up_proj":[336416,16,16],"layers.35.mlp_hyper_connection.hc_norm":[336672,16,16],"layers.35.mlp_hyper_connection.input_mix_weight_down":[336928,16,16],"layers.35.mlp_hyper_connection.input_mix_weight_up":[337184,16,16],"layers.35.self_attn.indexer.index_qk_proj":[337440,16,16],"layers.35.self_attn.indexer.k_layernorm":[337696,8,16],"layers.35.self_attn.indexer.q_layernorm":[337824,8,16],"layers.35.self_attn.k_norm":[337952,16,16],"layers.35.self_attn.k_proj":[338208,16,16],"layers.35.self_attn.o_proj":[338464,16,16],"layers.35.self_attn.q_norm":[338720,16,16],"layers.35.self_attn.q_proj":[338976,16,16],"layers.35.self_attn.q_proj[0]":[339232,1,2048],"layers.35.self_attn.v_proj":[341280,16,16],"layers.36.attn_hyper_connection.hc_norm":[341536,16,16],"layers.36.attn_hyper_connection.input_mix_weight_down":[341792,16,16],"layers.36.attn_hyper_connection.input_mix_weight_up":[342048,16,16],"layers.36.linear_attn.A_log":[342304,2,16],"layers.36.linear_attn.conv1d":[342336,16,4],"layers.36.linear_attn.dt_bias":[342400,2,16],"layers.36.linear_attn.in_proj_a":[342432,16,16],"layers.36.linear_attn.in_proj_b":[342688,16,16],"layers.36.linear_attn.in_proj_qkv":[342944,16,16],"layers.36.linear_attn.in_proj_qkv[0]":[343200,1,2048],"layers.36.linear_attn.in_proj_z":[345248,16,16],"layers.36.linear_attn.norm":[345504,8,16],"layers.36.linear_attn.out_proj":[345632,16,16],"layers.36.mlp.gate":[345888,16,16],"layers.36.mlp.gate[0]":[346144,1,2048],"layers.36.mlp.shared_expert.down_proj":[348192,16,16],"layers.36.mlp.shared_expert.gate_proj":[348448,16,16],"layers.36.mlp.shared_expert.up_proj":[348704,16,16],"layers.36.mlp.shared_expert_gate":[348960,1,16],"layers.36.mlp.shared_expert_gate[0]":[348976,1,2048],"layers.36.mlp.switch_mlp.down_proj":[351024,16,16],"layers.36.mlp.switch_mlp.gate_proj":[351280,16,16],"layers.36.mlp.switch_mlp.up_proj":[351536,16,16],"layers.36.mlp_hyper_connection.hc_norm":[351792,16,16],"layers.36.mlp_hyper_connection.input_mix_weight_down":[352048,16,16],"layers.36.mlp_hyper_connection.input_mix_weight_up":[352304,16,16],"layers.37.attn_hyper_connection.hc_norm":[352560,16,16],"layers.37.attn_hyper_connection.input_mix_weight_down":[352816,16,16],"layers.37.attn_hyper_connection.input_mix_weight_up":[353072,16,16],"layers.37.linear_attn.A_log":[353328,2,16],"layers.37.linear_attn.conv1d":[353360,16,4],"layers.37.linear_attn.dt_bias":[353424,2,16],"layers.37.linear_attn.in_proj_a":[353456,16,16],"layers.37.linear_attn.in_proj_b":[353712,16,16],"layers.37.linear_attn.in_proj_qkv":[353968,16,16],"layers.37.linear_attn.in_proj_qkv[0]":[354224,1,2048],"layers.37.linear_attn.in_proj_z":[356272,16,16],"layers.37.linear_attn.norm":[356528,8,16],"layers.37.linear_attn.out_proj":[356656,16,16],"layers.37.mlp.gate":[356912,16,16],"layers.37.mlp.gate[0]":[357168,1,2048],"layers.37.mlp.shared_expert.down_proj":[359216,16,16],"layers.37.mlp.shared_expert.gate_proj":[359472,16,16],"layers.37.mlp.shared_expert.up_proj":[359728,16,16],"layers.37.mlp.shared_expert_gate":[359984,1,16],"layers.37.mlp.shared_expert_gate[0]":[360000,1,2048],"layers.37.mlp.switch_mlp.down_proj":[362048,16,16],"layers.37.mlp.switch_mlp.gate_proj":[362304,16,16],"layers.37.mlp.switch_mlp.up_proj":[362560,16,16],"layers.37.mlp_hyper_connection.hc_norm":[362816,16,16],"layers.37.mlp_hyper_connection.input_mix_weight_down":[363072,16,16],"layers.37.mlp_hyper_connection.input_mix_weight_up":[363328,16,16],"layers.38.attn_hyper_connection.hc_norm":[363584,16,16],"layers.38.attn_hyper_connection.input_mix_weight_down":[363840,16,16],"layers.38.attn_hyper_connection.input_mix_weight_up":[364096,16,16],"layers.38.linear_attn.A_log":[364352,2,16],"layers.38.linear_attn.conv1d":[364384,16,4],"layers.38.linear_attn.dt_bias":[364448,2,16],"layers.38.linear_attn.in_proj_a":[364480,16,16],"layers.38.linear_attn.in_proj_b":[364736,16,16],"layers.38.linear_attn.in_proj_qkv":[364992,16,16],"layers.38.linear_attn.in_proj_qkv[0]":[365248,1,2048],"layers.38.linear_attn.in_proj_z":[367296,16,16],"layers.38.linear_attn.norm":[367552,8,16],"layers.38.linear_attn.out_proj":[367680,16,16],"layers.38.mlp.gate":[367936,16,16],"layers.38.mlp.gate[0]":[368192,1,2048],"layers.38.mlp.shared_expert.down_proj":[370240,16,16],"layers.38.mlp.shared_expert.gate_proj":[370496,16,16],"layers.38.mlp.shared_expert.up_proj":[370752,16,16],"layers.38.mlp.shared_expert_gate":[371008,1,16],"layers.38.mlp.shared_expert_gate[0]":[371024,1,2048],"layers.38.mlp.switch_mlp.down_proj":[373072,16,16],"layers.38.mlp.switch_mlp.gate_proj":[373328,16,16],"layers.38.mlp.switch_mlp.up_proj":[373584,16,16],"layers.38.mlp_hyper_connection.hc_norm":[373840,16,16],"layers.38.mlp_hyper_connection.input_mix_weight_down":[374096,16,16],"layers.38.mlp_hyper_connection.input_mix_weight_up":[374352,16,16],"layers.39.attn_hyper_connection.hc_norm":[374608,16,16],"layers.39.attn_hyper_connection.input_mix_weight_down":[374864,16,16],"layers.39.attn_hyper_connection.input_mix_weight_up":[375120,16,16],"layers.39.mlp.gate":[375376,16,16],"layers.39.mlp.gate[0]":[375632,1,2048],"layers.39.mlp.shared_expert.down_proj":[377680,16,16],"layers.39.mlp.shared_expert.gate_proj":[377936,16,16],"layers.39.mlp.shared_expert.up_proj":[378192,16,16],"layers.39.mlp.shared_expert_gate":[378448,1,16],"layers.39.mlp.shared_expert_gate[0]":[378464,1,2048],"layers.39.mlp.switch_mlp.down_proj":[380512,16,16],"layers.39.mlp.switch_mlp.gate_proj":[380768,16,16],"layers.39.mlp.switch_mlp.up_proj":[381024,16,16],"layers.39.mlp_hyper_connection.hc_norm":[381280,16,16],"layers.39.mlp_hyper_connection.input_mix_weight_down":[381536,16,16],"layers.39.mlp_hyper_connection.input_mix_weight_up":[381792,16,16],"layers.39.self_attn.indexer.index_qk_proj":[382048,16,16],"layers.39.self_attn.indexer.k_layernorm":[382304,8,16],"layers.39.self_attn.indexer.q_layernorm":[382432,8,16],"layers.39.self_attn.k_norm":[382560,16,16],"layers.39.self_attn.k_proj":[382816,16,16],"layers.39.self_attn.o_proj":[383072,16,16],"layers.39.self_attn.q_norm":[383328,16,16],"layers.39.self_attn.q_proj":[383584,16,16],"layers.39.self_attn.q_proj[0]":[383840,1,2048],"layers.39.self_attn.v_proj":[385888,16,16],"layers.4.attn_hyper_connection.hc_norm":[386144,16,16],"layers.4.attn_hyper_connection.input_mix_weight_down":[386400,16,16],"layers.4.attn_hyper_connection.input_mix_weight_up":[386656,16,16],"layers.4.linear_attn.A_log":[386912,2,16],"layers.4.linear_attn.conv1d":[386944,16,4],"layers.4.linear_attn.dt_bias":[387008,2,16],"layers.4.linear_attn.in_proj_a":[387040,16,16],"layers.4.linear_attn.in_proj_b":[387296,16,16],"layers.4.linear_attn.in_proj_qkv":[387552,16,16],"layers.4.linear_attn.in_proj_qkv[0]":[387808,1,2048],"layers.4.linear_attn.in_proj_z":[389856,16,16],"layers.4.linear_attn.norm":[390112,8,16],"layers.4.linear_attn.out_proj":[390240,16,16],"layers.4.mlp.gate":[390496,16,16],"layers.4.mlp.gate[0]":[390752,1,2048],"layers.4.mlp.shared_expert.down_proj":[392800,16,16],"layers.4.mlp.shared_expert.gate_proj":[393056,16,16],"layers.4.mlp.shared_expert.up_proj":[393312,16,16],"layers.4.mlp.shared_expert_gate":[393568,1,16],"layers.4.mlp.shared_expert_gate[0]":[393584,1,2048],"layers.4.mlp.switch_mlp.down_proj":[395632,16,16],"layers.4.mlp.switch_mlp.gate_proj":[395888,16,16],"layers.4.mlp.switch_mlp.up_proj":[396144,16,16],"layers.4.mlp_hyper_connection.hc_norm":[396400,16,16],"layers.4.mlp_hyper_connection.input_mix_weight_down":[396656,16,16],"layers.4.mlp_hyper_connection.input_mix_weight_up":[396912,16,16],"layers.5.attn_hyper_connection.hc_norm":[397168,16,16],"layers.5.attn_hyper_connection.input_mix_weight_down":[397424,16,16],"layers.5.attn_hyper_connection.input_mix_weight_up":[397680,16,16],"layers.5.linear_attn.A_log":[397936,2,16],"layers.5.linear_attn.conv1d":[397968,16,4],"layers.5.linear_attn.dt_bias":[398032,2,16],"layers.5.linear_attn.in_proj_a":[398064,16,16],"layers.5.linear_attn.in_proj_b":[398320,16,16],"layers.5.linear_attn.in_proj_qkv":[398576,16,16],"layers.5.linear_attn.in_proj_qkv[0]":[398832,1,2048],"layers.5.linear_attn.in_proj_z":[400880,16,16],"layers.5.linear_attn.norm":[401136,8,16],"layers.5.linear_attn.out_proj":[401264,16,16],"layers.5.mlp.gate":[401520,16,16],"layers.5.mlp.gate[0]":[401776,1,2048],"layers.5.mlp.shared_expert.down_proj":[403824,16,16],"layers.5.mlp.shared_expert.gate_proj":[404080,16,16],"layers.5.mlp.shared_expert.up_proj":[404336,16,16],"layers.5.mlp.shared_expert_gate":[404592,1,16],"layers.5.mlp.shared_expert_gate[0]":[404608,1,2048],"layers.5.mlp.switch_mlp.down_proj":[406656,16,16],"layers.5.mlp.switch_mlp.gate_proj":[406912,16,16],"layers.5.mlp.switch_mlp.up_proj":[407168,16,16],"layers.5.mlp_hyper_connection.hc_norm":[407424,16,16],"layers.5.mlp_hyper_connection.input_mix_weight_down":[407680,16,16],"layers.5.mlp_hyper_connection.input_mix_weight_up":[407936,16,16],"layers.6.attn_hyper_connection.hc_norm":[408192,16,16],"layers.6.attn_hyper_connection.input_mix_weight_down":[408448,16,16],"layers.6.attn_hyper_connection.input_mix_weight_up":[408704,16,16],"layers.6.linear_attn.A_log":[408960,2,16],"layers.6.linear_attn.conv1d":[408992,16,4],"layers.6.linear_attn.dt_bias":[409056,2,16],"layers.6.linear_attn.in_proj_a":[409088,16,16],"layers.6.linear_attn.in_proj_b":[409344,16,16],"layers.6.linear_attn.in_proj_qkv":[409600,16,16],"layers.6.linear_attn.in_proj_qkv[0]":[409856,1,2048],"layers.6.linear_attn.in_proj_z":[411904,16,16],"layers.6.linear_attn.norm":[412160,8,16],"layers.6.linear_attn.out_proj":[412288,16,16],"layers.6.mlp.gate":[412544,16,16],"layers.6.mlp.gate[0]":[412800,1,2048],"layers.6.mlp.shared_expert.down_proj":[414848,16,16],"layers.6.mlp.shared_expert.gate_proj":[415104,16,16],"layers.6.mlp.shared_expert.up_proj":[415360,16,16],"layers.6.mlp.shared_expert_gate":[415616,1,16],"layers.6.mlp.shared_expert_gate[0]":[415632,1,2048],"layers.6.mlp.switch_mlp.down_proj":[417680,16,16],"layers.6.mlp.switch_mlp.gate_proj":[417936,16,16],"layers.6.mlp.switch_mlp.up_proj":[418192,16,16],"layers.6.mlp_hyper_connection.hc_norm":[418448,16,16],"layers.6.mlp_hyper_connection.input_mix_weight_down":[418704,16,16],"layers.6.mlp_hyper_connection.input_mix_weight_up":[418960,16,16],"layers.7.attn_hyper_connection.hc_norm":[419216,16,16],"layers.7.attn_hyper_connection.input_mix_weight_down":[419472,16,16],"layers.7.attn_hyper_connection.input_mix_weight_up":[419728,16,16],"layers.7.mlp.gate":[419984,16,16],"layers.7.mlp.gate[0]":[420240,1,2048],"layers.7.mlp.shared_expert.down_proj":[422288,16,16],"layers.7.mlp.shared_expert.gate_proj":[422544,16,16],"layers.7.mlp.shared_expert.up_proj":[422800,16,16],"layers.7.mlp.shared_expert_gate":[423056,1,16],"layers.7.mlp.shared_expert_gate[0]":[423072,1,2048],"layers.7.mlp.switch_mlp.down_proj":[425120,16,16],"layers.7.mlp.switch_mlp.gate_proj":[425376,16,16],"layers.7.mlp.switch_mlp.up_proj":[425632,16,16],"layers.7.mlp_hyper_connection.hc_norm":[425888,16,16],"layers.7.mlp_hyper_connection.input_mix_weight_down":[426144,16,16],"layers.7.mlp_hyper_connection.input_mix_weight_up":[426400,16,16],"layers.7.self_attn.indexer.index_qk_proj":[426656,16,16],"layers.7.self_attn.indexer.k_layernorm":[426912,8,16],"layers.7.self_attn.indexer.q_layernorm":[427040,8,16],"layers.7.self_attn.k_norm":[427168,16,16],"layers.7.self_attn.k_proj":[427424,16,16],"layers.7.self_attn.o_proj":[427680,16,16],"layers.7.self_attn.q_norm":[427936,16,16],"layers.7.self_attn.q_proj":[428192,16,16],"layers.7.self_attn.q_proj[0]":[428448,1,2048],"layers.7.self_attn.v_proj":[430496,16,16],"layers.8.attn_hyper_connection.hc_norm":[430752,16,16],"layers.8.attn_hyper_connection.input_mix_weight_down":[431008,16,16],"layers.8.attn_hyper_connection.input_mix_weight_up":[431264,16,16],"layers.8.linear_attn.A_log":[431520,2,16],"layers.8.linear_attn.conv1d":[431552,16,4],"layers.8.linear_attn.dt_bias":[431616,2,16],"layers.8.linear_attn.in_proj_a":[431648,16,16],"layers.8.linear_attn.in_proj_b":[431904,16,16],"layers.8.linear_attn.in_proj_qkv":[432160,16,16],"layers.8.linear_attn.in_proj_qkv[0]":[432416,1,2048],"layers.8.linear_attn.in_proj_z":[434464,16,16],"layers.8.linear_attn.norm":[434720,8,16],"layers.8.linear_attn.out_proj":[434848,16,16],"layers.8.mlp.gate":[435104,16,16],"layers.8.mlp.gate[0]":[435360,1,2048],"layers.8.mlp.shared_expert.down_proj":[437408,16,16],"layers.8.mlp.shared_expert.gate_proj":[437664,16,16],"layers.8.mlp.shared_expert.up_proj":[437920,16,16],"layers.8.mlp.shared_expert_gate":[438176,1,16],"layers.8.mlp.shared_expert_gate[0]":[438192,1,2048],"layers.8.mlp.switch_mlp.down_proj":[440240,16,16],"layers.8.mlp.switch_mlp.gate_proj":[440496,16,16],"layers.8.mlp.switch_mlp.up_proj":[440752,16,16],"layers.8.mlp_hyper_connection.hc_norm":[441008,16,16],"layers.8.mlp_hyper_connection.input_mix_weight_down":[441264,16,16],"layers.8.mlp_hyper_connection.input_mix_weight_up":[441520,16,16],"layers.9.attn_hyper_connection.hc_norm":[441776,16,16],"layers.9.attn_hyper_connection.input_mix_weight_down":[442032,16,16],"layers.9.attn_hyper_connection.input_mix_weight_up":[442288,16,16],"layers.9.linear_attn.A_log":[442544,2,16],"layers.9.linear_attn.conv1d":[442576,16,4],"layers.9.linear_attn.dt_bias":[442640,2,16],"layers.9.linear_attn.in_proj_a":[442672,16,16],"layers.9.linear_attn.in_proj_b":[442928,16,16],"layers.9.linear_attn.in_proj_qkv":[443184,16,16],"layers.9.linear_attn.in_proj_qkv[0]":[443440,1,2048],"layers.9.linear_attn.in_proj_z":[445488,16,16],"layers.9.linear_attn.norm":[445744,8,16],"layers.9.linear_attn.out_proj":[445872,16,16],"layers.9.mlp.gate":[446128,16,16],"layers.9.mlp.gate[0]":[446384,1,2048],"layers.9.mlp.shared_expert.down_proj":[448432,16,16],"layers.9.mlp.shared_expert.gate_proj":[448688,16,16],"layers.9.mlp.shared_expert.up_proj":[448944,16,16],"layers.9.mlp.shared_expert_gate":[449200,1,16],"layers.9.mlp.shared_expert_gate[0]":[449216,1,2048],"layers.9.mlp.switch_mlp.down_proj":[451264,16,16],"layers.9.mlp.switch_mlp.gate_proj":[451520,16,16],"layers.9.mlp.switch_mlp.up_proj":[451776,16,16],"layers.9.mlp_hyper_connection.hc_norm":[452032,16,16],"layers.9.mlp_hyper_connection.input_mix_weight_down":[452288,16,16],"layers.9.mlp_hyper_connection.input_mix_weight_up":[452544,16,16]}
+{
+  "embed_tokens": [
+    0,
+    16,
+    16
+  ],
+  "embed_norm": [
+    256,
+    16,
+    16
+  ],
+  "layers.0.mlp_input.query": [
+    512,
+    16,
+    16
+  ],
+  "layers.0.self_attn.q_proj": [
+    768,
+    16,
+    16
+  ],
+  "layers.0.self_attn.q_proj[0]": [
+    1024,
+    1,
+    2304
+  ],
+  "layers.0.self_attn.k_proj": [
+    3328,
+    16,
+    16
+  ],
+  "layers.0.self_attn.v_proj": [
+    3584,
+    16,
+    16
+  ],
+  "layers.0.self_attn.r_proj": [
+    3840,
+    16,
+    16
+  ],
+  "layers.0.self_attn.o_proj": [
+    4096,
+    16,
+    16
+  ],
+  "layers.0.self_attn.gate_proj": [
+    4352,
+    16,
+    16
+  ],
+  "layers.0.self_attn.sink_proj": [
+    4608,
+    16,
+    16
+  ],
+  "layers.0.self_attn.q_scale": [
+    4864,
+    16,
+    16
+  ],
+  "layers.0.self_attn.rel_scale": [
+    5120,
+    16,
+    16
+  ],
+  "layers.0.self_attn.rel_proj": [
+    5376,
+    16,
+    16
+  ],
+  "layers.0.self_attn.k_sconv": [
+    5632,
+    16,
+    4
+  ],
+  "layers.0.self_attn.v_sconv": [
+    5696,
+    16,
+    4
+  ],
+  "layers.0.mlp.gate_weight": [
+    5760,
+    16,
+    16
+  ],
+  "layers.0.mlp.gate_weight[0]": [
+    6016,
+    1,
+    2304
+  ],
+  "layers.0.mlp.e_score_correction_bias": [
+    8320,
+    8,
+    16
+  ],
+  "layers.0.mlp.switch_mlp.gate_proj": [
+    8448,
+    16,
+    16
+  ],
+  "layers.0.mlp.switch_mlp.up_proj": [
+    8704,
+    16,
+    16
+  ],
+  "layers.0.mlp.switch_mlp.down_proj": [
+    8960,
+    16,
+    16
+  ],
+  "layers.0.input_layernorm": [
+    9216,
+    16,
+    16
+  ],
+  "layers.0.post_attention_layernorm": [
+    9472,
+    16,
+    16
+  ],
+  "layers.0.attn_sconv": [
+    9728,
+    16,
+    4
+  ],
+  "layers.0.mlp_sconv": [
+    9792,
+    16,
+    4
+  ],
+  "layers.1.attention_input.query": [
+    9856,
+    16,
+    16
+  ],
+  "layers.1.mlp_input.query": [
+    10112,
+    16,
+    16
+  ],
+  "layers.1.self_attn.q_proj": [
+    10368,
+    16,
+    16
+  ],
+  "layers.1.self_attn.q_proj[0]": [
+    10624,
+    1,
+    2304
+  ],
+  "layers.1.self_attn.k_proj": [
+    12928,
+    16,
+    16
+  ],
+  "layers.1.self_attn.v_proj": [
+    13184,
+    16,
+    16
+  ],
+  "layers.1.self_attn.r_proj": [
+    13440,
+    16,
+    16
+  ],
+  "layers.1.self_attn.o_proj": [
+    13696,
+    16,
+    16
+  ],
+  "layers.1.self_attn.gate_proj": [
+    13952,
+    16,
+    16
+  ],
+  "layers.1.self_attn.sink_proj": [
+    14208,
+    16,
+    16
+  ],
+  "layers.1.self_attn.q_scale": [
+    14464,
+    16,
+    16
+  ],
+  "layers.1.self_attn.rel_scale": [
+    14720,
+    16,
+    16
+  ],
+  "layers.1.self_attn.rel_proj": [
+    14976,
+    16,
+    16
+  ],
+  "layers.1.self_attn.k_sconv": [
+    15232,
+    16,
+    4
+  ],
+  "layers.1.self_attn.v_sconv": [
+    15296,
+    16,
+    4
+  ],
+  "layers.1.mlp.gate_weight": [
+    15360,
+    16,
+    16
+  ],
+  "layers.1.mlp.gate_weight[0]": [
+    15616,
+    1,
+    2304
+  ],
+  "layers.1.mlp.e_score_correction_bias": [
+    17920,
+    8,
+    16
+  ],
+  "layers.1.mlp.switch_mlp.gate_proj": [
+    18048,
+    16,
+    16
+  ],
+  "layers.1.mlp.switch_mlp.up_proj": [
+    18304,
+    16,
+    16
+  ],
+  "layers.1.mlp.switch_mlp.down_proj": [
+    18560,
+    16,
+    16
+  ],
+  "layers.1.input_layernorm": [
+    18816,
+    16,
+    16
+  ],
+  "layers.1.post_attention_layernorm": [
+    19072,
+    16,
+    16
+  ],
+  "layers.1.attn_sconv": [
+    19328,
+    16,
+    4
+  ],
+  "layers.1.mlp_sconv": [
+    19392,
+    16,
+    4
+  ],
+  "layers.2.attention_input.query": [
+    19456,
+    16,
+    16
+  ],
+  "layers.2.mlp_input.query": [
+    19712,
+    16,
+    16
+  ],
+  "layers.2.self_attn.q_proj": [
+    19968,
+    16,
+    16
+  ],
+  "layers.2.self_attn.q_proj[0]": [
+    20224,
+    1,
+    2304
+  ],
+  "layers.2.self_attn.k_proj": [
+    22528,
+    16,
+    16
+  ],
+  "layers.2.self_attn.v_proj": [
+    22784,
+    16,
+    16
+  ],
+  "layers.2.self_attn.r_proj": [
+    23040,
+    16,
+    16
+  ],
+  "layers.2.self_attn.o_proj": [
+    23296,
+    16,
+    16
+  ],
+  "layers.2.self_attn.gate_proj": [
+    23552,
+    16,
+    16
+  ],
+  "layers.2.self_attn.sink_proj": [
+    23808,
+    16,
+    16
+  ],
+  "layers.2.self_attn.q_scale": [
+    24064,
+    16,
+    16
+  ],
+  "layers.2.self_attn.rel_scale": [
+    24320,
+    16,
+    16
+  ],
+  "layers.2.self_attn.rel_proj": [
+    24576,
+    16,
+    16
+  ],
+  "layers.2.self_attn.k_sconv": [
+    24832,
+    16,
+    4
+  ],
+  "layers.2.self_attn.v_sconv": [
+    24896,
+    16,
+    4
+  ],
+  "layers.2.mlp.gate_weight": [
+    24960,
+    16,
+    16
+  ],
+  "layers.2.mlp.gate_weight[0]": [
+    25216,
+    1,
+    2304
+  ],
+  "layers.2.mlp.e_score_correction_bias": [
+    27520,
+    8,
+    16
+  ],
+  "layers.2.mlp.switch_mlp.gate_proj": [
+    27648,
+    16,
+    16
+  ],
+  "layers.2.mlp.switch_mlp.up_proj": [
+    27904,
+    16,
+    16
+  ],
+  "layers.2.mlp.switch_mlp.down_proj": [
+    28160,
+    16,
+    16
+  ],
+  "layers.2.input_layernorm": [
+    28416,
+    16,
+    16
+  ],
+  "layers.2.post_attention_layernorm": [
+    28672,
+    16,
+    16
+  ],
+  "layers.2.attn_sconv": [
+    28928,
+    16,
+    4
+  ],
+  "layers.2.mlp_sconv": [
+    28992,
+    16,
+    4
+  ],
+  "layers.3.attention_input.query": [
+    29056,
+    16,
+    16
+  ],
+  "layers.3.mlp_input.query": [
+    29312,
+    16,
+    16
+  ],
+  "layers.3.self_attn.q_proj": [
+    29568,
+    16,
+    16
+  ],
+  "layers.3.self_attn.q_proj[0]": [
+    29824,
+    1,
+    2304
+  ],
+  "layers.3.self_attn.k_proj": [
+    32128,
+    16,
+    16
+  ],
+  "layers.3.self_attn.v_proj": [
+    32384,
+    16,
+    16
+  ],
+  "layers.3.self_attn.r_proj": [
+    32640,
+    16,
+    16
+  ],
+  "layers.3.self_attn.o_proj": [
+    32896,
+    16,
+    16
+  ],
+  "layers.3.self_attn.gate_proj": [
+    33152,
+    16,
+    16
+  ],
+  "layers.3.self_attn.sink_proj": [
+    33408,
+    16,
+    16
+  ],
+  "layers.3.self_attn.q_scale": [
+    33664,
+    16,
+    16
+  ],
+  "layers.3.self_attn.rel_scale": [
+    33920,
+    16,
+    16
+  ],
+  "layers.3.self_attn.rel_proj": [
+    34176,
+    16,
+    16
+  ],
+  "layers.3.self_attn.k_sconv": [
+    34432,
+    16,
+    4
+  ],
+  "layers.3.self_attn.v_sconv": [
+    34496,
+    16,
+    4
+  ],
+  "layers.3.mlp.gate_weight": [
+    34560,
+    16,
+    16
+  ],
+  "layers.3.mlp.gate_weight[0]": [
+    34816,
+    1,
+    2304
+  ],
+  "layers.3.mlp.e_score_correction_bias": [
+    37120,
+    8,
+    16
+  ],
+  "layers.3.mlp.switch_mlp.gate_proj": [
+    37248,
+    16,
+    16
+  ],
+  "layers.3.mlp.switch_mlp.up_proj": [
+    37504,
+    16,
+    16
+  ],
+  "layers.3.mlp.switch_mlp.down_proj": [
+    37760,
+    16,
+    16
+  ],
+  "layers.3.input_layernorm": [
+    38016,
+    16,
+    16
+  ],
+  "layers.3.post_attention_layernorm": [
+    38272,
+    16,
+    16
+  ],
+  "layers.3.attn_sconv": [
+    38528,
+    16,
+    4
+  ],
+  "layers.3.mlp_sconv": [
+    38592,
+    16,
+    4
+  ],
+  "layers.4.attention_input.query": [
+    38656,
+    16,
+    16
+  ],
+  "layers.4.mlp_input.query": [
+    38912,
+    16,
+    16
+  ],
+  "layers.4.self_attn.q_proj": [
+    39168,
+    16,
+    16
+  ],
+  "layers.4.self_attn.q_proj[0]": [
+    39424,
+    1,
+    2304
+  ],
+  "layers.4.self_attn.k_proj": [
+    41728,
+    16,
+    16
+  ],
+  "layers.4.self_attn.v_proj": [
+    41984,
+    16,
+    16
+  ],
+  "layers.4.self_attn.r_proj": [
+    42240,
+    16,
+    16
+  ],
+  "layers.4.self_attn.o_proj": [
+    42496,
+    16,
+    16
+  ],
+  "layers.4.self_attn.gate_proj": [
+    42752,
+    16,
+    16
+  ],
+  "layers.4.self_attn.sink_proj": [
+    43008,
+    16,
+    16
+  ],
+  "layers.4.self_attn.q_scale": [
+    43264,
+    16,
+    16
+  ],
+  "layers.4.self_attn.rel_scale": [
+    43520,
+    16,
+    16
+  ],
+  "layers.4.self_attn.rel_proj": [
+    43776,
+    16,
+    16
+  ],
+  "layers.4.self_attn.k_sconv": [
+    44032,
+    16,
+    4
+  ],
+  "layers.4.self_attn.v_sconv": [
+    44096,
+    16,
+    4
+  ],
+  "layers.4.mlp.gate_weight": [
+    44160,
+    16,
+    16
+  ],
+  "layers.4.mlp.gate_weight[0]": [
+    44416,
+    1,
+    2304
+  ],
+  "layers.4.mlp.e_score_correction_bias": [
+    46720,
+    8,
+    16
+  ],
+  "layers.4.mlp.switch_mlp.gate_proj": [
+    46848,
+    16,
+    16
+  ],
+  "layers.4.mlp.switch_mlp.up_proj": [
+    47104,
+    16,
+    16
+  ],
+  "layers.4.mlp.switch_mlp.down_proj": [
+    47360,
+    16,
+    16
+  ],
+  "layers.4.input_layernorm": [
+    47616,
+    16,
+    16
+  ],
+  "layers.4.post_attention_layernorm": [
+    47872,
+    16,
+    16
+  ],
+  "layers.4.attn_sconv": [
+    48128,
+    16,
+    4
+  ],
+  "layers.4.mlp_sconv": [
+    48192,
+    16,
+    4
+  ],
+  "layers.5.attention_input.query": [
+    48256,
+    3,
+    16
+  ],
+  "layers.5.mlp_input.query": [
+    48304,
+    16,
+    16
+  ],
+  "layers.5.self_attn.q_proj": [
+    48560,
+    16,
+    16
+  ],
+  "layers.5.self_attn.q_proj[0]": [
+    48816,
+    1,
+    2304
+  ],
+  "layers.5.self_attn.k_proj": [
+    51120,
+    16,
+    16
+  ],
+  "layers.5.self_attn.v_proj": [
+    51376,
+    16,
+    16
+  ],
+  "layers.5.self_attn.r_proj": [
+    51632,
+    16,
+    16
+  ],
+  "layers.5.self_attn.o_proj": [
+    51888,
+    16,
+    16
+  ],
+  "layers.5.self_attn.gate_proj": [
+    52144,
+    16,
+    16
+  ],
+  "layers.5.self_attn.sink_proj": [
+    52400,
+    16,
+    16
+  ],
+  "layers.5.self_attn.q_scale": [
+    52656,
+    16,
+    16
+  ],
+  "layers.5.self_attn.rel_scale": [
+    52912,
+    16,
+    16
+  ],
+  "layers.5.self_attn.rel_proj": [
+    53168,
+    16,
+    16
+  ],
+  "layers.5.self_attn.k_sconv.static_weight": [
+    53424,
+    4,
+    16
+  ],
+  "layers.5.self_attn.k_sconv.weight_proj": [
+    53488,
+    16,
+    16
+  ],
+  "layers.5.self_attn.v_sconv.static_weight": [
+    53744,
+    4,
+    16
+  ],
+  "layers.5.self_attn.v_sconv.weight_proj": [
+    53808,
+    16,
+    16
+  ],
+  "layers.5.mlp.gate_weight": [
+    54064,
+    16,
+    16
+  ],
+  "layers.5.mlp.gate_weight[0]": [
+    54320,
+    1,
+    2304
+  ],
+  "layers.5.mlp.e_score_correction_bias": [
+    56624,
+    8,
+    16
+  ],
+  "layers.5.mlp.switch_mlp.gate_proj": [
+    56752,
+    16,
+    16
+  ],
+  "layers.5.mlp.switch_mlp.up_proj": [
+    57008,
+    16,
+    16
+  ],
+  "layers.5.mlp.switch_mlp.down_proj": [
+    57264,
+    16,
+    16
+  ],
+  "layers.5.q_input_layernorm": [
+    57520,
+    16,
+    16
+  ],
+  "layers.5.k_input_layernorm": [
+    57776,
+    16,
+    16
+  ],
+  "layers.5.v_input_layernorm": [
+    58032,
+    16,
+    16
+  ],
+  "layers.5.post_attention_layernorm": [
+    58288,
+    16,
+    16
+  ],
+  "layers.5.attn_sconv": [
+    58544,
+    16,
+    4
+  ],
+  "layers.5.mlp_sconv": [
+    58608,
+    16,
+    4
+  ],
+  "layers.6.attention_input.query": [
+    58672,
+    16,
+    16
+  ],
+  "layers.6.mlp_input.query": [
+    58928,
+    16,
+    16
+  ],
+  "layers.6.self_attn.q_proj": [
+    59184,
+    16,
+    16
+  ],
+  "layers.6.self_attn.q_proj[0]": [
+    59440,
+    1,
+    2304
+  ],
+  "layers.6.self_attn.k_proj": [
+    61744,
+    16,
+    16
+  ],
+  "layers.6.self_attn.v_proj": [
+    62000,
+    16,
+    16
+  ],
+  "layers.6.self_attn.r_proj": [
+    62256,
+    16,
+    16
+  ],
+  "layers.6.self_attn.o_proj": [
+    62512,
+    16,
+    16
+  ],
+  "layers.6.self_attn.gate_proj": [
+    62768,
+    16,
+    16
+  ],
+  "layers.6.self_attn.sink_proj": [
+    63024,
+    16,
+    16
+  ],
+  "layers.6.self_attn.q_scale": [
+    63280,
+    16,
+    16
+  ],
+  "layers.6.self_attn.rel_scale": [
+    63536,
+    16,
+    16
+  ],
+  "layers.6.self_attn.rel_proj": [
+    63792,
+    16,
+    16
+  ],
+  "layers.6.self_attn.k_sconv": [
+    64048,
+    16,
+    4
+  ],
+  "layers.6.self_attn.v_sconv": [
+    64112,
+    16,
+    4
+  ],
+  "layers.6.mlp.gate_weight": [
+    64176,
+    16,
+    16
+  ],
+  "layers.6.mlp.gate_weight[0]": [
+    64432,
+    1,
+    2304
+  ],
+  "layers.6.mlp.e_score_correction_bias": [
+    66736,
+    8,
+    16
+  ],
+  "layers.6.mlp.switch_mlp.gate_proj": [
+    66864,
+    16,
+    16
+  ],
+  "layers.6.mlp.switch_mlp.up_proj": [
+    67120,
+    16,
+    16
+  ],
+  "layers.6.mlp.switch_mlp.down_proj": [
+    67376,
+    16,
+    16
+  ],
+  "layers.6.input_layernorm": [
+    67632,
+    16,
+    16
+  ],
+  "layers.6.post_attention_layernorm": [
+    67888,
+    16,
+    16
+  ],
+  "layers.6.attn_sconv": [
+    68144,
+    16,
+    4
+  ],
+  "layers.6.mlp_sconv": [
+    68208,
+    16,
+    4
+  ],
+  "layers.6.controllers.attn.down_weight": [
+    68272,
+    16,
+    16
+  ],
+  "layers.6.controllers.attn.forget_weight": [
+    68528,
+    16,
+    16
+  ],
+  "layers.6.controllers.attn.gain_weight": [
+    68784,
+    16,
+    16
+  ],
+  "layers.6.controllers.k.down_weight": [
+    69040,
+    16,
+    16
+  ],
+  "layers.6.controllers.k.forget_weight": [
+    69296,
+    16,
+    16
+  ],
+  "layers.6.controllers.k.gain_weight": [
+    69552,
+    16,
+    16
+  ],
+  "layers.6.controllers.v.down_weight": [
+    69808,
+    16,
+    16
+  ],
+  "layers.6.controllers.v.forget_weight": [
+    70064,
+    16,
+    16
+  ],
+  "layers.6.controllers.v.gain_weight": [
+    70320,
+    16,
+    16
+  ],
+  "layers.6.controllers.mlp.down_weight": [
+    70576,
+    16,
+    16
+  ],
+  "layers.6.controllers.mlp.forget_weight": [
+    70832,
+    16,
+    16
+  ],
+  "layers.6.controllers.mlp.gain_weight": [
+    71088,
+    16,
+    16
+  ],
+  "layers.7.attention_input.query": [
+    71344,
+    16,
+    16
+  ],
+  "layers.7.mlp_input.query": [
+    71600,
+    16,
+    16
+  ],
+  "layers.7.self_attn.q_proj": [
+    71856,
+    16,
+    16
+  ],
+  "layers.7.self_attn.q_proj[0]": [
+    72112,
+    1,
+    2304
+  ],
+  "layers.7.self_attn.k_proj": [
+    74416,
+    16,
+    16
+  ],
+  "layers.7.self_attn.v_proj": [
+    74672,
+    16,
+    16
+  ],
+  "layers.7.self_attn.r_proj": [
+    74928,
+    16,
+    16
+  ],
+  "layers.7.self_attn.o_proj": [
+    75184,
+    16,
+    16
+  ],
+  "layers.7.self_attn.gate_proj": [
+    75440,
+    16,
+    16
+  ],
+  "layers.7.self_attn.sink_proj": [
+    75696,
+    16,
+    16
+  ],
+  "layers.7.self_attn.q_scale": [
+    75952,
+    16,
+    16
+  ],
+  "layers.7.self_attn.rel_scale": [
+    76208,
+    16,
+    16
+  ],
+  "layers.7.self_attn.rel_proj": [
+    76464,
+    16,
+    16
+  ],
+  "layers.7.self_attn.k_sconv": [
+    76720,
+    16,
+    4
+  ],
+  "layers.7.self_attn.v_sconv": [
+    76784,
+    16,
+    4
+  ],
+  "layers.7.mlp.gate_weight": [
+    76848,
+    16,
+    16
+  ],
+  "layers.7.mlp.gate_weight[0]": [
+    77104,
+    1,
+    2304
+  ],
+  "layers.7.mlp.e_score_correction_bias": [
+    79408,
+    8,
+    16
+  ],
+  "layers.7.mlp.switch_mlp.gate_proj": [
+    79536,
+    16,
+    16
+  ],
+  "layers.7.mlp.switch_mlp.up_proj": [
+    79792,
+    16,
+    16
+  ],
+  "layers.7.mlp.switch_mlp.down_proj": [
+    80048,
+    16,
+    16
+  ],
+  "layers.7.input_layernorm": [
+    80304,
+    16,
+    16
+  ],
+  "layers.7.post_attention_layernorm": [
+    80560,
+    16,
+    16
+  ],
+  "layers.7.attn_sconv": [
+    80816,
+    16,
+    4
+  ],
+  "layers.7.mlp_sconv": [
+    80880,
+    16,
+    4
+  ],
+  "layers.7.controllers.attn.down_weight": [
+    80944,
+    16,
+    16
+  ],
+  "layers.7.controllers.attn.forget_weight": [
+    81200,
+    16,
+    16
+  ],
+  "layers.7.controllers.attn.gain_weight": [
+    81456,
+    16,
+    16
+  ],
+  "layers.7.controllers.k.down_weight": [
+    81712,
+    16,
+    16
+  ],
+  "layers.7.controllers.k.forget_weight": [
+    81968,
+    16,
+    16
+  ],
+  "layers.7.controllers.k.gain_weight": [
+    82224,
+    16,
+    16
+  ],
+  "layers.7.controllers.v.down_weight": [
+    82480,
+    16,
+    16
+  ],
+  "layers.7.controllers.v.forget_weight": [
+    82736,
+    16,
+    16
+  ],
+  "layers.7.controllers.v.gain_weight": [
+    82992,
+    16,
+    16
+  ],
+  "layers.7.controllers.mlp.down_weight": [
+    83248,
+    16,
+    16
+  ],
+  "layers.7.controllers.mlp.forget_weight": [
+    83504,
+    16,
+    16
+  ],
+  "layers.7.controllers.mlp.gain_weight": [
+    83760,
+    16,
+    16
+  ],
+  "layers.8.attention_input.query": [
+    84016,
+    16,
+    16
+  ],
+  "layers.8.mlp_input.query": [
+    84272,
+    16,
+    16
+  ],
+  "layers.8.self_attn.q_proj": [
+    84528,
+    16,
+    16
+  ],
+  "layers.8.self_attn.q_proj[0]": [
+    84784,
+    1,
+    2304
+  ],
+  "layers.8.self_attn.k_proj": [
+    87088,
+    16,
+    16
+  ],
+  "layers.8.self_attn.v_proj": [
+    87344,
+    16,
+    16
+  ],
+  "layers.8.self_attn.r_proj": [
+    87600,
+    16,
+    16
+  ],
+  "layers.8.self_attn.o_proj": [
+    87856,
+    16,
+    16
+  ],
+  "layers.8.self_attn.gate_proj": [
+    88112,
+    16,
+    16
+  ],
+  "layers.8.self_attn.sink_proj": [
+    88368,
+    16,
+    16
+  ],
+  "layers.8.self_attn.q_scale": [
+    88624,
+    16,
+    16
+  ],
+  "layers.8.self_attn.rel_scale": [
+    88880,
+    16,
+    16
+  ],
+  "layers.8.self_attn.rel_proj": [
+    89136,
+    16,
+    16
+  ],
+  "layers.8.self_attn.k_sconv": [
+    89392,
+    16,
+    4
+  ],
+  "layers.8.self_attn.v_sconv": [
+    89456,
+    16,
+    4
+  ],
+  "layers.8.mlp.gate_weight": [
+    89520,
+    16,
+    16
+  ],
+  "layers.8.mlp.gate_weight[0]": [
+    89776,
+    1,
+    2304
+  ],
+  "layers.8.mlp.e_score_correction_bias": [
+    92080,
+    8,
+    16
+  ],
+  "layers.8.mlp.switch_mlp.gate_proj": [
+    92208,
+    16,
+    16
+  ],
+  "layers.8.mlp.switch_mlp.up_proj": [
+    92464,
+    16,
+    16
+  ],
+  "layers.8.mlp.switch_mlp.down_proj": [
+    92720,
+    16,
+    16
+  ],
+  "layers.8.input_layernorm": [
+    92976,
+    16,
+    16
+  ],
+  "layers.8.post_attention_layernorm": [
+    93232,
+    16,
+    16
+  ],
+  "layers.8.attn_sconv": [
+    93488,
+    16,
+    4
+  ],
+  "layers.8.mlp_sconv": [
+    93552,
+    16,
+    4
+  ],
+  "layers.8.controllers.attn.down_weight": [
+    93616,
+    16,
+    16
+  ],
+  "layers.8.controllers.attn.forget_weight": [
+    93872,
+    16,
+    16
+  ],
+  "layers.8.controllers.attn.gain_weight": [
+    94128,
+    16,
+    16
+  ],
+  "layers.8.controllers.k.down_weight": [
+    94384,
+    16,
+    16
+  ],
+  "layers.8.controllers.k.forget_weight": [
+    94640,
+    16,
+    16
+  ],
+  "layers.8.controllers.k.gain_weight": [
+    94896,
+    16,
+    16
+  ],
+  "layers.8.controllers.v.down_weight": [
+    95152,
+    16,
+    16
+  ],
+  "layers.8.controllers.v.forget_weight": [
+    95408,
+    16,
+    16
+  ],
+  "layers.8.controllers.v.gain_weight": [
+    95664,
+    16,
+    16
+  ],
+  "layers.8.controllers.mlp.down_weight": [
+    95920,
+    16,
+    16
+  ],
+  "layers.8.controllers.mlp.forget_weight": [
+    96176,
+    16,
+    16
+  ],
+  "layers.8.controllers.mlp.gain_weight": [
+    96432,
+    16,
+    16
+  ],
+  "layers.9.attention_input.query": [
+    96688,
+    16,
+    16
+  ],
+  "layers.9.mlp_input.query": [
+    96944,
+    16,
+    16
+  ],
+  "layers.9.self_attn.q_proj": [
+    97200,
+    16,
+    16
+  ],
+  "layers.9.self_attn.q_proj[0]": [
+    97456,
+    1,
+    2304
+  ],
+  "layers.9.self_attn.k_proj": [
+    99760,
+    16,
+    16
+  ],
+  "layers.9.self_attn.v_proj": [
+    100016,
+    16,
+    16
+  ],
+  "layers.9.self_attn.r_proj": [
+    100272,
+    16,
+    16
+  ],
+  "layers.9.self_attn.o_proj": [
+    100528,
+    16,
+    16
+  ],
+  "layers.9.self_attn.gate_proj": [
+    100784,
+    16,
+    16
+  ],
+  "layers.9.self_attn.sink_proj": [
+    101040,
+    16,
+    16
+  ],
+  "layers.9.self_attn.q_scale": [
+    101296,
+    16,
+    16
+  ],
+  "layers.9.self_attn.rel_scale": [
+    101552,
+    16,
+    16
+  ],
+  "layers.9.self_attn.rel_proj": [
+    101808,
+    16,
+    16
+  ],
+  "layers.9.self_attn.k_sconv": [
+    102064,
+    16,
+    4
+  ],
+  "layers.9.self_attn.v_sconv": [
+    102128,
+    16,
+    4
+  ],
+  "layers.9.mlp.gate_weight": [
+    102192,
+    16,
+    16
+  ],
+  "layers.9.mlp.gate_weight[0]": [
+    102448,
+    1,
+    2304
+  ],
+  "layers.9.mlp.e_score_correction_bias": [
+    104752,
+    8,
+    16
+  ],
+  "layers.9.mlp.switch_mlp.gate_proj": [
+    104880,
+    16,
+    16
+  ],
+  "layers.9.mlp.switch_mlp.up_proj": [
+    105136,
+    16,
+    16
+  ],
+  "layers.9.mlp.switch_mlp.down_proj": [
+    105392,
+    16,
+    16
+  ],
+  "layers.9.input_layernorm": [
+    105648,
+    16,
+    16
+  ],
+  "layers.9.post_attention_layernorm": [
+    105904,
+    16,
+    16
+  ],
+  "layers.9.attn_sconv": [
+    106160,
+    16,
+    4
+  ],
+  "layers.9.mlp_sconv": [
+    106224,
+    16,
+    4
+  ],
+  "layers.9.controllers.attn.down_weight": [
+    106288,
+    16,
+    16
+  ],
+  "layers.9.controllers.attn.forget_weight": [
+    106544,
+    16,
+    16
+  ],
+  "layers.9.controllers.attn.gain_weight": [
+    106800,
+    16,
+    16
+  ],
+  "layers.9.controllers.k.down_weight": [
+    107056,
+    16,
+    16
+  ],
+  "layers.9.controllers.k.forget_weight": [
+    107312,
+    16,
+    16
+  ],
+  "layers.9.controllers.k.gain_weight": [
+    107568,
+    16,
+    16
+  ],
+  "layers.9.controllers.v.down_weight": [
+    107824,
+    16,
+    16
+  ],
+  "layers.9.controllers.v.forget_weight": [
+    108080,
+    16,
+    16
+  ],
+  "layers.9.controllers.v.gain_weight": [
+    108336,
+    16,
+    16
+  ],
+  "layers.9.controllers.mlp.down_weight": [
+    108592,
+    16,
+    16
+  ],
+  "layers.9.controllers.mlp.forget_weight": [
+    108848,
+    16,
+    16
+  ],
+  "layers.9.controllers.mlp.gain_weight": [
+    109104,
+    16,
+    16
+  ],
+  "layers.10.attention_input.query": [
+    109360,
+    16,
+    16
+  ],
+  "layers.10.mlp_input.query": [
+    109616,
+    16,
+    16
+  ],
+  "layers.10.self_attn.q_proj": [
+    109872,
+    16,
+    16
+  ],
+  "layers.10.self_attn.q_proj[0]": [
+    110128,
+    1,
+    2304
+  ],
+  "layers.10.self_attn.k_proj": [
+    112432,
+    16,
+    16
+  ],
+  "layers.10.self_attn.v_proj": [
+    112688,
+    16,
+    16
+  ],
+  "layers.10.self_attn.r_proj": [
+    112944,
+    16,
+    16
+  ],
+  "layers.10.self_attn.o_proj": [
+    113200,
+    16,
+    16
+  ],
+  "layers.10.self_attn.gate_proj": [
+    113456,
+    16,
+    16
+  ],
+  "layers.10.self_attn.sink_proj": [
+    113712,
+    16,
+    16
+  ],
+  "layers.10.self_attn.q_scale": [
+    113968,
+    16,
+    16
+  ],
+  "layers.10.self_attn.rel_scale": [
+    114224,
+    16,
+    16
+  ],
+  "layers.10.self_attn.rel_proj": [
+    114480,
+    16,
+    16
+  ],
+  "layers.10.self_attn.k_sconv": [
+    114736,
+    16,
+    4
+  ],
+  "layers.10.self_attn.v_sconv": [
+    114800,
+    16,
+    4
+  ],
+  "layers.10.mlp.gate_weight": [
+    114864,
+    16,
+    16
+  ],
+  "layers.10.mlp.gate_weight[0]": [
+    115120,
+    1,
+    2304
+  ],
+  "layers.10.mlp.e_score_correction_bias": [
+    117424,
+    8,
+    16
+  ],
+  "layers.10.mlp.switch_mlp.gate_proj": [
+    117552,
+    16,
+    16
+  ],
+  "layers.10.mlp.switch_mlp.up_proj": [
+    117808,
+    16,
+    16
+  ],
+  "layers.10.mlp.switch_mlp.down_proj": [
+    118064,
+    16,
+    16
+  ],
+  "layers.10.input_layernorm": [
+    118320,
+    16,
+    16
+  ],
+  "layers.10.post_attention_layernorm": [
+    118576,
+    16,
+    16
+  ],
+  "layers.10.attn_sconv": [
+    118832,
+    16,
+    4
+  ],
+  "layers.10.mlp_sconv": [
+    118896,
+    16,
+    4
+  ],
+  "layers.10.controllers.attn.down_weight": [
+    118960,
+    16,
+    16
+  ],
+  "layers.10.controllers.attn.forget_weight": [
+    119216,
+    16,
+    16
+  ],
+  "layers.10.controllers.attn.gain_weight": [
+    119472,
+    16,
+    16
+  ],
+  "layers.10.controllers.k.down_weight": [
+    119728,
+    16,
+    16
+  ],
+  "layers.10.controllers.k.forget_weight": [
+    119984,
+    16,
+    16
+  ],
+  "layers.10.controllers.k.gain_weight": [
+    120240,
+    16,
+    16
+  ],
+  "layers.10.controllers.v.down_weight": [
+    120496,
+    16,
+    16
+  ],
+  "layers.10.controllers.v.forget_weight": [
+    120752,
+    16,
+    16
+  ],
+  "layers.10.controllers.v.gain_weight": [
+    121008,
+    16,
+    16
+  ],
+  "layers.10.controllers.mlp.down_weight": [
+    121264,
+    16,
+    16
+  ],
+  "layers.10.controllers.mlp.forget_weight": [
+    121520,
+    16,
+    16
+  ],
+  "layers.10.controllers.mlp.gain_weight": [
+    121776,
+    16,
+    16
+  ],
+  "layers.11.attention_input.query": [
+    122032,
+    3,
+    16
+  ],
+  "layers.11.mlp_input.query": [
+    122080,
+    16,
+    16
+  ],
+  "layers.11.self_attn.q_proj": [
+    122336,
+    16,
+    16
+  ],
+  "layers.11.self_attn.q_proj[0]": [
+    122592,
+    1,
+    2304
+  ],
+  "layers.11.self_attn.k_proj": [
+    124896,
+    16,
+    16
+  ],
+  "layers.11.self_attn.v_proj": [
+    125152,
+    16,
+    16
+  ],
+  "layers.11.self_attn.r_proj": [
+    125408,
+    16,
+    16
+  ],
+  "layers.11.self_attn.o_proj": [
+    125664,
+    16,
+    16
+  ],
+  "layers.11.self_attn.gate_proj": [
+    125920,
+    16,
+    16
+  ],
+  "layers.11.self_attn.sink_proj": [
+    126176,
+    16,
+    16
+  ],
+  "layers.11.self_attn.q_scale": [
+    126432,
+    16,
+    16
+  ],
+  "layers.11.self_attn.rel_scale": [
+    126688,
+    16,
+    16
+  ],
+  "layers.11.self_attn.rel_proj": [
+    126944,
+    16,
+    16
+  ],
+  "layers.11.self_attn.k_sconv.static_weight": [
+    127200,
+    4,
+    16
+  ],
+  "layers.11.self_attn.k_sconv.weight_proj": [
+    127264,
+    16,
+    16
+  ],
+  "layers.11.self_attn.v_sconv.static_weight": [
+    127520,
+    4,
+    16
+  ],
+  "layers.11.self_attn.v_sconv.weight_proj": [
+    127584,
+    16,
+    16
+  ],
+  "layers.11.mlp.gate_weight": [
+    127840,
+    16,
+    16
+  ],
+  "layers.11.mlp.gate_weight[0]": [
+    128096,
+    1,
+    2304
+  ],
+  "layers.11.mlp.e_score_correction_bias": [
+    130400,
+    8,
+    16
+  ],
+  "layers.11.mlp.switch_mlp.gate_proj": [
+    130528,
+    16,
+    16
+  ],
+  "layers.11.mlp.switch_mlp.up_proj": [
+    130784,
+    16,
+    16
+  ],
+  "layers.11.mlp.switch_mlp.down_proj": [
+    131040,
+    16,
+    16
+  ],
+  "layers.11.q_input_layernorm": [
+    131296,
+    16,
+    16
+  ],
+  "layers.11.k_input_layernorm": [
+    131552,
+    16,
+    16
+  ],
+  "layers.11.v_input_layernorm": [
+    131808,
+    16,
+    16
+  ],
+  "layers.11.post_attention_layernorm": [
+    132064,
+    16,
+    16
+  ],
+  "layers.11.attn_sconv": [
+    132320,
+    16,
+    4
+  ],
+  "layers.11.mlp_sconv": [
+    132384,
+    16,
+    4
+  ],
+  "layers.11.controllers.attn.down_weight": [
+    132448,
+    16,
+    16
+  ],
+  "layers.11.controllers.attn.forget_weight": [
+    132704,
+    16,
+    16
+  ],
+  "layers.11.controllers.attn.gain_weight": [
+    132960,
+    16,
+    16
+  ],
+  "layers.11.controllers.k.down_weight": [
+    133216,
+    16,
+    16
+  ],
+  "layers.11.controllers.k.forget_weight": [
+    133472,
+    16,
+    16
+  ],
+  "layers.11.controllers.k.gain_weight": [
+    133728,
+    16,
+    16
+  ],
+  "layers.11.controllers.v.down_weight": [
+    133984,
+    16,
+    16
+  ],
+  "layers.11.controllers.v.forget_weight": [
+    134240,
+    16,
+    16
+  ],
+  "layers.11.controllers.v.gain_weight": [
+    134496,
+    16,
+    16
+  ],
+  "layers.11.controllers.mlp.down_weight": [
+    134752,
+    16,
+    16
+  ],
+  "layers.11.controllers.mlp.forget_weight": [
+    135008,
+    16,
+    16
+  ],
+  "layers.11.controllers.mlp.gain_weight": [
+    135264,
+    16,
+    16
+  ],
+  "layers.12.attention_input.query": [
+    135520,
+    16,
+    16
+  ],
+  "layers.12.mlp_input.query": [
+    135776,
+    16,
+    16
+  ],
+  "layers.12.self_attn.q_proj": [
+    136032,
+    16,
+    16
+  ],
+  "layers.12.self_attn.q_proj[0]": [
+    136288,
+    1,
+    2304
+  ],
+  "layers.12.self_attn.k_proj": [
+    138592,
+    16,
+    16
+  ],
+  "layers.12.self_attn.v_proj": [
+    138848,
+    16,
+    16
+  ],
+  "layers.12.self_attn.r_proj": [
+    139104,
+    16,
+    16
+  ],
+  "layers.12.self_attn.o_proj": [
+    139360,
+    16,
+    16
+  ],
+  "layers.12.self_attn.gate_proj": [
+    139616,
+    16,
+    16
+  ],
+  "layers.12.self_attn.sink_proj": [
+    139872,
+    16,
+    16
+  ],
+  "layers.12.self_attn.q_scale": [
+    140128,
+    16,
+    16
+  ],
+  "layers.12.self_attn.rel_scale": [
+    140384,
+    16,
+    16
+  ],
+  "layers.12.self_attn.rel_proj": [
+    140640,
+    16,
+    16
+  ],
+  "layers.12.self_attn.k_sconv": [
+    140896,
+    16,
+    4
+  ],
+  "layers.12.self_attn.v_sconv": [
+    140960,
+    16,
+    4
+  ],
+  "layers.12.mlp.gate_weight": [
+    141024,
+    16,
+    16
+  ],
+  "layers.12.mlp.gate_weight[0]": [
+    141280,
+    1,
+    2304
+  ],
+  "layers.12.mlp.e_score_correction_bias": [
+    143584,
+    8,
+    16
+  ],
+  "layers.12.mlp.switch_mlp.gate_proj": [
+    143712,
+    16,
+    16
+  ],
+  "layers.12.mlp.switch_mlp.up_proj": [
+    143968,
+    16,
+    16
+  ],
+  "layers.12.mlp.switch_mlp.down_proj": [
+    144224,
+    16,
+    16
+  ],
+  "layers.12.input_layernorm": [
+    144480,
+    16,
+    16
+  ],
+  "layers.12.post_attention_layernorm": [
+    144736,
+    16,
+    16
+  ],
+  "layers.12.attn_sconv": [
+    144992,
+    16,
+    4
+  ],
+  "layers.12.mlp_sconv": [
+    145056,
+    16,
+    4
+  ],
+  "layers.12.controllers.attn.down_weight": [
+    145120,
+    16,
+    16
+  ],
+  "layers.12.controllers.attn.forget_weight": [
+    145376,
+    16,
+    16
+  ],
+  "layers.12.controllers.attn.gain_weight": [
+    145632,
+    16,
+    16
+  ],
+  "layers.12.controllers.k.down_weight": [
+    145888,
+    16,
+    16
+  ],
+  "layers.12.controllers.k.forget_weight": [
+    146144,
+    16,
+    16
+  ],
+  "layers.12.controllers.k.gain_weight": [
+    146400,
+    16,
+    16
+  ],
+  "layers.12.controllers.v.down_weight": [
+    146656,
+    16,
+    16
+  ],
+  "layers.12.controllers.v.forget_weight": [
+    146912,
+    16,
+    16
+  ],
+  "layers.12.controllers.v.gain_weight": [
+    147168,
+    16,
+    16
+  ],
+  "layers.12.controllers.mlp.down_weight": [
+    147424,
+    16,
+    16
+  ],
+  "layers.12.controllers.mlp.forget_weight": [
+    147680,
+    16,
+    16
+  ],
+  "layers.12.controllers.mlp.gain_weight": [
+    147936,
+    16,
+    16
+  ],
+  "layers.13.attention_input.query": [
+    148192,
+    16,
+    16
+  ],
+  "layers.13.mlp_input.query": [
+    148448,
+    16,
+    16
+  ],
+  "layers.13.self_attn.q_proj": [
+    148704,
+    16,
+    16
+  ],
+  "layers.13.self_attn.q_proj[0]": [
+    148960,
+    1,
+    2304
+  ],
+  "layers.13.self_attn.k_proj": [
+    151264,
+    16,
+    16
+  ],
+  "layers.13.self_attn.v_proj": [
+    151520,
+    16,
+    16
+  ],
+  "layers.13.self_attn.r_proj": [
+    151776,
+    16,
+    16
+  ],
+  "layers.13.self_attn.o_proj": [
+    152032,
+    16,
+    16
+  ],
+  "layers.13.self_attn.gate_proj": [
+    152288,
+    16,
+    16
+  ],
+  "layers.13.self_attn.sink_proj": [
+    152544,
+    16,
+    16
+  ],
+  "layers.13.self_attn.q_scale": [
+    152800,
+    16,
+    16
+  ],
+  "layers.13.self_attn.rel_scale": [
+    153056,
+    16,
+    16
+  ],
+  "layers.13.self_attn.rel_proj": [
+    153312,
+    16,
+    16
+  ],
+  "layers.13.self_attn.k_sconv": [
+    153568,
+    16,
+    4
+  ],
+  "layers.13.self_attn.v_sconv": [
+    153632,
+    16,
+    4
+  ],
+  "layers.13.mlp.gate_weight": [
+    153696,
+    16,
+    16
+  ],
+  "layers.13.mlp.gate_weight[0]": [
+    153952,
+    1,
+    2304
+  ],
+  "layers.13.mlp.e_score_correction_bias": [
+    156256,
+    8,
+    16
+  ],
+  "layers.13.mlp.switch_mlp.gate_proj": [
+    156384,
+    16,
+    16
+  ],
+  "layers.13.mlp.switch_mlp.up_proj": [
+    156640,
+    16,
+    16
+  ],
+  "layers.13.mlp.switch_mlp.down_proj": [
+    156896,
+    16,
+    16
+  ],
+  "layers.13.input_layernorm": [
+    157152,
+    16,
+    16
+  ],
+  "layers.13.post_attention_layernorm": [
+    157408,
+    16,
+    16
+  ],
+  "layers.13.attn_sconv": [
+    157664,
+    16,
+    4
+  ],
+  "layers.13.mlp_sconv": [
+    157728,
+    16,
+    4
+  ],
+  "layers.13.controllers.attn.down_weight": [
+    157792,
+    16,
+    16
+  ],
+  "layers.13.controllers.attn.forget_weight": [
+    158048,
+    16,
+    16
+  ],
+  "layers.13.controllers.attn.gain_weight": [
+    158304,
+    16,
+    16
+  ],
+  "layers.13.controllers.k.down_weight": [
+    158560,
+    16,
+    16
+  ],
+  "layers.13.controllers.k.forget_weight": [
+    158816,
+    16,
+    16
+  ],
+  "layers.13.controllers.k.gain_weight": [
+    159072,
+    16,
+    16
+  ],
+  "layers.13.controllers.v.down_weight": [
+    159328,
+    16,
+    16
+  ],
+  "layers.13.controllers.v.forget_weight": [
+    159584,
+    16,
+    16
+  ],
+  "layers.13.controllers.v.gain_weight": [
+    159840,
+    16,
+    16
+  ],
+  "layers.13.controllers.mlp.down_weight": [
+    160096,
+    16,
+    16
+  ],
+  "layers.13.controllers.mlp.forget_weight": [
+    160352,
+    16,
+    16
+  ],
+  "layers.13.controllers.mlp.gain_weight": [
+    160608,
+    16,
+    16
+  ],
+  "layers.14.attention_input.query": [
+    160864,
+    16,
+    16
+  ],
+  "layers.14.mlp_input.query": [
+    161120,
+    16,
+    16
+  ],
+  "layers.14.self_attn.q_proj": [
+    161376,
+    16,
+    16
+  ],
+  "layers.14.self_attn.q_proj[0]": [
+    161632,
+    1,
+    2304
+  ],
+  "layers.14.self_attn.k_proj": [
+    163936,
+    16,
+    16
+  ],
+  "layers.14.self_attn.v_proj": [
+    164192,
+    16,
+    16
+  ],
+  "layers.14.self_attn.r_proj": [
+    164448,
+    16,
+    16
+  ],
+  "layers.14.self_attn.o_proj": [
+    164704,
+    16,
+    16
+  ],
+  "layers.14.self_attn.gate_proj": [
+    164960,
+    16,
+    16
+  ],
+  "layers.14.self_attn.sink_proj": [
+    165216,
+    16,
+    16
+  ],
+  "layers.14.self_attn.q_scale": [
+    165472,
+    16,
+    16
+  ],
+  "layers.14.self_attn.rel_scale": [
+    165728,
+    16,
+    16
+  ],
+  "layers.14.self_attn.rel_proj": [
+    165984,
+    16,
+    16
+  ],
+  "layers.14.self_attn.k_sconv": [
+    166240,
+    16,
+    4
+  ],
+  "layers.14.self_attn.v_sconv": [
+    166304,
+    16,
+    4
+  ],
+  "layers.14.mlp.gate_weight": [
+    166368,
+    16,
+    16
+  ],
+  "layers.14.mlp.gate_weight[0]": [
+    166624,
+    1,
+    2304
+  ],
+  "layers.14.mlp.e_score_correction_bias": [
+    168928,
+    8,
+    16
+  ],
+  "layers.14.mlp.switch_mlp.gate_proj": [
+    169056,
+    16,
+    16
+  ],
+  "layers.14.mlp.switch_mlp.up_proj": [
+    169312,
+    16,
+    16
+  ],
+  "layers.14.mlp.switch_mlp.down_proj": [
+    169568,
+    16,
+    16
+  ],
+  "layers.14.input_layernorm": [
+    169824,
+    16,
+    16
+  ],
+  "layers.14.post_attention_layernorm": [
+    170080,
+    16,
+    16
+  ],
+  "layers.14.attn_sconv": [
+    170336,
+    16,
+    4
+  ],
+  "layers.14.mlp_sconv": [
+    170400,
+    16,
+    4
+  ],
+  "layers.14.controllers.attn.down_weight": [
+    170464,
+    16,
+    16
+  ],
+  "layers.14.controllers.attn.forget_weight": [
+    170720,
+    16,
+    16
+  ],
+  "layers.14.controllers.attn.gain_weight": [
+    170976,
+    16,
+    16
+  ],
+  "layers.14.controllers.k.down_weight": [
+    171232,
+    16,
+    16
+  ],
+  "layers.14.controllers.k.forget_weight": [
+    171488,
+    16,
+    16
+  ],
+  "layers.14.controllers.k.gain_weight": [
+    171744,
+    16,
+    16
+  ],
+  "layers.14.controllers.v.down_weight": [
+    172000,
+    16,
+    16
+  ],
+  "layers.14.controllers.v.forget_weight": [
+    172256,
+    16,
+    16
+  ],
+  "layers.14.controllers.v.gain_weight": [
+    172512,
+    16,
+    16
+  ],
+  "layers.14.controllers.mlp.down_weight": [
+    172768,
+    16,
+    16
+  ],
+  "layers.14.controllers.mlp.forget_weight": [
+    173024,
+    16,
+    16
+  ],
+  "layers.14.controllers.mlp.gain_weight": [
+    173280,
+    16,
+    16
+  ],
+  "layers.15.attention_input.query": [
+    173536,
+    16,
+    16
+  ],
+  "layers.15.mlp_input.query": [
+    173792,
+    16,
+    16
+  ],
+  "layers.15.self_attn.q_proj": [
+    174048,
+    16,
+    16
+  ],
+  "layers.15.self_attn.q_proj[0]": [
+    174304,
+    1,
+    2304
+  ],
+  "layers.15.self_attn.k_proj": [
+    176608,
+    16,
+    16
+  ],
+  "layers.15.self_attn.v_proj": [
+    176864,
+    16,
+    16
+  ],
+  "layers.15.self_attn.r_proj": [
+    177120,
+    16,
+    16
+  ],
+  "layers.15.self_attn.o_proj": [
+    177376,
+    16,
+    16
+  ],
+  "layers.15.self_attn.gate_proj": [
+    177632,
+    16,
+    16
+  ],
+  "layers.15.self_attn.sink_proj": [
+    177888,
+    16,
+    16
+  ],
+  "layers.15.self_attn.q_scale": [
+    178144,
+    16,
+    16
+  ],
+  "layers.15.self_attn.rel_scale": [
+    178400,
+    16,
+    16
+  ],
+  "layers.15.self_attn.rel_proj": [
+    178656,
+    16,
+    16
+  ],
+  "layers.15.self_attn.k_sconv": [
+    178912,
+    16,
+    4
+  ],
+  "layers.15.self_attn.v_sconv": [
+    178976,
+    16,
+    4
+  ],
+  "layers.15.mlp.gate_weight": [
+    179040,
+    16,
+    16
+  ],
+  "layers.15.mlp.gate_weight[0]": [
+    179296,
+    1,
+    2304
+  ],
+  "layers.15.mlp.e_score_correction_bias": [
+    181600,
+    8,
+    16
+  ],
+  "layers.15.mlp.switch_mlp.gate_proj": [
+    181728,
+    16,
+    16
+  ],
+  "layers.15.mlp.switch_mlp.up_proj": [
+    181984,
+    16,
+    16
+  ],
+  "layers.15.mlp.switch_mlp.down_proj": [
+    182240,
+    16,
+    16
+  ],
+  "layers.15.input_layernorm": [
+    182496,
+    16,
+    16
+  ],
+  "layers.15.post_attention_layernorm": [
+    182752,
+    16,
+    16
+  ],
+  "layers.15.attn_sconv": [
+    183008,
+    16,
+    4
+  ],
+  "layers.15.mlp_sconv": [
+    183072,
+    16,
+    4
+  ],
+  "layers.15.controllers.attn.down_weight": [
+    183136,
+    16,
+    16
+  ],
+  "layers.15.controllers.attn.forget_weight": [
+    183392,
+    16,
+    16
+  ],
+  "layers.15.controllers.attn.gain_weight": [
+    183648,
+    16,
+    16
+  ],
+  "layers.15.controllers.k.down_weight": [
+    183904,
+    16,
+    16
+  ],
+  "layers.15.controllers.k.forget_weight": [
+    184160,
+    16,
+    16
+  ],
+  "layers.15.controllers.k.gain_weight": [
+    184416,
+    16,
+    16
+  ],
+  "layers.15.controllers.v.down_weight": [
+    184672,
+    16,
+    16
+  ],
+  "layers.15.controllers.v.forget_weight": [
+    184928,
+    16,
+    16
+  ],
+  "layers.15.controllers.v.gain_weight": [
+    185184,
+    16,
+    16
+  ],
+  "layers.15.controllers.mlp.down_weight": [
+    185440,
+    16,
+    16
+  ],
+  "layers.15.controllers.mlp.forget_weight": [
+    185696,
+    16,
+    16
+  ],
+  "layers.15.controllers.mlp.gain_weight": [
+    185952,
+    16,
+    16
+  ],
+  "layers.16.attention_input.query": [
+    186208,
+    16,
+    16
+  ],
+  "layers.16.mlp_input.query": [
+    186464,
+    16,
+    16
+  ],
+  "layers.16.self_attn.q_proj": [
+    186720,
+    16,
+    16
+  ],
+  "layers.16.self_attn.q_proj[0]": [
+    186976,
+    1,
+    2304
+  ],
+  "layers.16.self_attn.k_proj": [
+    189280,
+    16,
+    16
+  ],
+  "layers.16.self_attn.v_proj": [
+    189536,
+    16,
+    16
+  ],
+  "layers.16.self_attn.r_proj": [
+    189792,
+    16,
+    16
+  ],
+  "layers.16.self_attn.o_proj": [
+    190048,
+    16,
+    16
+  ],
+  "layers.16.self_attn.gate_proj": [
+    190304,
+    16,
+    16
+  ],
+  "layers.16.self_attn.sink_proj": [
+    190560,
+    16,
+    16
+  ],
+  "layers.16.self_attn.q_scale": [
+    190816,
+    16,
+    16
+  ],
+  "layers.16.self_attn.rel_scale": [
+    191072,
+    16,
+    16
+  ],
+  "layers.16.self_attn.rel_proj": [
+    191328,
+    16,
+    16
+  ],
+  "layers.16.self_attn.k_sconv": [
+    191584,
+    16,
+    4
+  ],
+  "layers.16.self_attn.v_sconv": [
+    191648,
+    16,
+    4
+  ],
+  "layers.16.mlp.gate_weight": [
+    191712,
+    16,
+    16
+  ],
+  "layers.16.mlp.gate_weight[0]": [
+    191968,
+    1,
+    2304
+  ],
+  "layers.16.mlp.e_score_correction_bias": [
+    194272,
+    8,
+    16
+  ],
+  "layers.16.mlp.switch_mlp.gate_proj": [
+    194400,
+    16,
+    16
+  ],
+  "layers.16.mlp.switch_mlp.up_proj": [
+    194656,
+    16,
+    16
+  ],
+  "layers.16.mlp.switch_mlp.down_proj": [
+    194912,
+    16,
+    16
+  ],
+  "layers.16.input_layernorm": [
+    195168,
+    16,
+    16
+  ],
+  "layers.16.post_attention_layernorm": [
+    195424,
+    16,
+    16
+  ],
+  "layers.16.attn_sconv": [
+    195680,
+    16,
+    4
+  ],
+  "layers.16.mlp_sconv": [
+    195744,
+    16,
+    4
+  ],
+  "layers.16.controllers.attn.down_weight": [
+    195808,
+    16,
+    16
+  ],
+  "layers.16.controllers.attn.forget_weight": [
+    196064,
+    16,
+    16
+  ],
+  "layers.16.controllers.attn.gain_weight": [
+    196320,
+    16,
+    16
+  ],
+  "layers.16.controllers.k.down_weight": [
+    196576,
+    16,
+    16
+  ],
+  "layers.16.controllers.k.forget_weight": [
+    196832,
+    16,
+    16
+  ],
+  "layers.16.controllers.k.gain_weight": [
+    197088,
+    16,
+    16
+  ],
+  "layers.16.controllers.v.down_weight": [
+    197344,
+    16,
+    16
+  ],
+  "layers.16.controllers.v.forget_weight": [
+    197600,
+    16,
+    16
+  ],
+  "layers.16.controllers.v.gain_weight": [
+    197856,
+    16,
+    16
+  ],
+  "layers.16.controllers.mlp.down_weight": [
+    198112,
+    16,
+    16
+  ],
+  "layers.16.controllers.mlp.forget_weight": [
+    198368,
+    16,
+    16
+  ],
+  "layers.16.controllers.mlp.gain_weight": [
+    198624,
+    16,
+    16
+  ],
+  "layers.17.attention_input.query": [
+    198880,
+    3,
+    16
+  ],
+  "layers.17.mlp_input.query": [
+    198928,
+    16,
+    16
+  ],
+  "layers.17.self_attn.q_proj": [
+    199184,
+    16,
+    16
+  ],
+  "layers.17.self_attn.q_proj[0]": [
+    199440,
+    1,
+    2304
+  ],
+  "layers.17.self_attn.k_proj": [
+    201744,
+    16,
+    16
+  ],
+  "layers.17.self_attn.v_proj": [
+    202000,
+    16,
+    16
+  ],
+  "layers.17.self_attn.r_proj": [
+    202256,
+    16,
+    16
+  ],
+  "layers.17.self_attn.o_proj": [
+    202512,
+    16,
+    16
+  ],
+  "layers.17.self_attn.gate_proj": [
+    202768,
+    16,
+    16
+  ],
+  "layers.17.self_attn.sink_proj": [
+    203024,
+    16,
+    16
+  ],
+  "layers.17.self_attn.q_scale": [
+    203280,
+    16,
+    16
+  ],
+  "layers.17.self_attn.rel_scale": [
+    203536,
+    16,
+    16
+  ],
+  "layers.17.self_attn.rel_proj": [
+    203792,
+    16,
+    16
+  ],
+  "layers.17.self_attn.k_sconv.static_weight": [
+    204048,
+    4,
+    16
+  ],
+  "layers.17.self_attn.k_sconv.weight_proj": [
+    204112,
+    16,
+    16
+  ],
+  "layers.17.self_attn.v_sconv.static_weight": [
+    204368,
+    4,
+    16
+  ],
+  "layers.17.self_attn.v_sconv.weight_proj": [
+    204432,
+    16,
+    16
+  ],
+  "layers.17.mlp.gate_weight": [
+    204688,
+    16,
+    16
+  ],
+  "layers.17.mlp.gate_weight[0]": [
+    204944,
+    1,
+    2304
+  ],
+  "layers.17.mlp.e_score_correction_bias": [
+    207248,
+    8,
+    16
+  ],
+  "layers.17.mlp.switch_mlp.gate_proj": [
+    207376,
+    16,
+    16
+  ],
+  "layers.17.mlp.switch_mlp.up_proj": [
+    207632,
+    16,
+    16
+  ],
+  "layers.17.mlp.switch_mlp.down_proj": [
+    207888,
+    16,
+    16
+  ],
+  "layers.17.q_input_layernorm": [
+    208144,
+    16,
+    16
+  ],
+  "layers.17.k_input_layernorm": [
+    208400,
+    16,
+    16
+  ],
+  "layers.17.v_input_layernorm": [
+    208656,
+    16,
+    16
+  ],
+  "layers.17.post_attention_layernorm": [
+    208912,
+    16,
+    16
+  ],
+  "layers.17.attn_sconv": [
+    209168,
+    16,
+    4
+  ],
+  "layers.17.mlp_sconv": [
+    209232,
+    16,
+    4
+  ],
+  "layers.17.controllers.attn.down_weight": [
+    209296,
+    16,
+    16
+  ],
+  "layers.17.controllers.attn.forget_weight": [
+    209552,
+    16,
+    16
+  ],
+  "layers.17.controllers.attn.gain_weight": [
+    209808,
+    16,
+    16
+  ],
+  "layers.17.controllers.k.down_weight": [
+    210064,
+    16,
+    16
+  ],
+  "layers.17.controllers.k.forget_weight": [
+    210320,
+    16,
+    16
+  ],
+  "layers.17.controllers.k.gain_weight": [
+    210576,
+    16,
+    16
+  ],
+  "layers.17.controllers.v.down_weight": [
+    210832,
+    16,
+    16
+  ],
+  "layers.17.controllers.v.forget_weight": [
+    211088,
+    16,
+    16
+  ],
+  "layers.17.controllers.v.gain_weight": [
+    211344,
+    16,
+    16
+  ],
+  "layers.17.controllers.mlp.down_weight": [
+    211600,
+    16,
+    16
+  ],
+  "layers.17.controllers.mlp.forget_weight": [
+    211856,
+    16,
+    16
+  ],
+  "layers.17.controllers.mlp.gain_weight": [
+    212112,
+    16,
+    16
+  ],
+  "layers.18.attention_input.query": [
+    212368,
+    16,
+    16
+  ],
+  "layers.18.mlp_input.query": [
+    212624,
+    16,
+    16
+  ],
+  "layers.18.self_attn.q_proj": [
+    212880,
+    16,
+    16
+  ],
+  "layers.18.self_attn.q_proj[0]": [
+    213136,
+    1,
+    2304
+  ],
+  "layers.18.self_attn.k_proj": [
+    215440,
+    16,
+    16
+  ],
+  "layers.18.self_attn.v_proj": [
+    215696,
+    16,
+    16
+  ],
+  "layers.18.self_attn.r_proj": [
+    215952,
+    16,
+    16
+  ],
+  "layers.18.self_attn.o_proj": [
+    216208,
+    16,
+    16
+  ],
+  "layers.18.self_attn.gate_proj": [
+    216464,
+    16,
+    16
+  ],
+  "layers.18.self_attn.sink_proj": [
+    216720,
+    16,
+    16
+  ],
+  "layers.18.self_attn.q_scale": [
+    216976,
+    16,
+    16
+  ],
+  "layers.18.self_attn.rel_scale": [
+    217232,
+    16,
+    16
+  ],
+  "layers.18.self_attn.rel_proj": [
+    217488,
+    16,
+    16
+  ],
+  "layers.18.self_attn.k_sconv": [
+    217744,
+    16,
+    4
+  ],
+  "layers.18.self_attn.v_sconv": [
+    217808,
+    16,
+    4
+  ],
+  "layers.18.mlp.gate_weight": [
+    217872,
+    16,
+    16
+  ],
+  "layers.18.mlp.gate_weight[0]": [
+    218128,
+    1,
+    2304
+  ],
+  "layers.18.mlp.e_score_correction_bias": [
+    220432,
+    8,
+    16
+  ],
+  "layers.18.mlp.switch_mlp.gate_proj": [
+    220560,
+    16,
+    16
+  ],
+  "layers.18.mlp.switch_mlp.up_proj": [
+    220816,
+    16,
+    16
+  ],
+  "layers.18.mlp.switch_mlp.down_proj": [
+    221072,
+    16,
+    16
+  ],
+  "layers.18.input_layernorm": [
+    221328,
+    16,
+    16
+  ],
+  "layers.18.post_attention_layernorm": [
+    221584,
+    16,
+    16
+  ],
+  "layers.18.attn_sconv": [
+    221840,
+    16,
+    4
+  ],
+  "layers.18.mlp_sconv": [
+    221904,
+    16,
+    4
+  ],
+  "layers.19.attention_input.query": [
+    221968,
+    16,
+    16
+  ],
+  "layers.19.mlp_input.query": [
+    222224,
+    16,
+    16
+  ],
+  "layers.19.self_attn.q_proj": [
+    222480,
+    16,
+    16
+  ],
+  "layers.19.self_attn.q_proj[0]": [
+    222736,
+    1,
+    2304
+  ],
+  "layers.19.self_attn.k_proj": [
+    225040,
+    16,
+    16
+  ],
+  "layers.19.self_attn.v_proj": [
+    225296,
+    16,
+    16
+  ],
+  "layers.19.self_attn.r_proj": [
+    225552,
+    16,
+    16
+  ],
+  "layers.19.self_attn.o_proj": [
+    225808,
+    16,
+    16
+  ],
+  "layers.19.self_attn.gate_proj": [
+    226064,
+    16,
+    16
+  ],
+  "layers.19.self_attn.sink_proj": [
+    226320,
+    16,
+    16
+  ],
+  "layers.19.self_attn.q_scale": [
+    226576,
+    16,
+    16
+  ],
+  "layers.19.self_attn.rel_scale": [
+    226832,
+    16,
+    16
+  ],
+  "layers.19.self_attn.rel_proj": [
+    227088,
+    16,
+    16
+  ],
+  "layers.19.self_attn.k_sconv": [
+    227344,
+    16,
+    4
+  ],
+  "layers.19.self_attn.v_sconv": [
+    227408,
+    16,
+    4
+  ],
+  "layers.19.mlp.gate_weight": [
+    227472,
+    16,
+    16
+  ],
+  "layers.19.mlp.gate_weight[0]": [
+    227728,
+    1,
+    2304
+  ],
+  "layers.19.mlp.e_score_correction_bias": [
+    230032,
+    8,
+    16
+  ],
+  "layers.19.mlp.switch_mlp.gate_proj": [
+    230160,
+    16,
+    16
+  ],
+  "layers.19.mlp.switch_mlp.up_proj": [
+    230416,
+    16,
+    16
+  ],
+  "layers.19.mlp.switch_mlp.down_proj": [
+    230672,
+    16,
+    16
+  ],
+  "layers.19.input_layernorm": [
+    230928,
+    16,
+    16
+  ],
+  "layers.19.post_attention_layernorm": [
+    231184,
+    16,
+    16
+  ],
+  "layers.19.attn_sconv": [
+    231440,
+    16,
+    4
+  ],
+  "layers.19.mlp_sconv": [
+    231504,
+    16,
+    4
+  ],
+  "layers.20.attention_input.query": [
+    231568,
+    16,
+    16
+  ],
+  "layers.20.mlp_input.query": [
+    231824,
+    16,
+    16
+  ],
+  "layers.20.self_attn.q_proj": [
+    232080,
+    16,
+    16
+  ],
+  "layers.20.self_attn.q_proj[0]": [
+    232336,
+    1,
+    2304
+  ],
+  "layers.20.self_attn.k_proj": [
+    234640,
+    16,
+    16
+  ],
+  "layers.20.self_attn.v_proj": [
+    234896,
+    16,
+    16
+  ],
+  "layers.20.self_attn.r_proj": [
+    235152,
+    16,
+    16
+  ],
+  "layers.20.self_attn.o_proj": [
+    235408,
+    16,
+    16
+  ],
+  "layers.20.self_attn.gate_proj": [
+    235664,
+    16,
+    16
+  ],
+  "layers.20.self_attn.sink_proj": [
+    235920,
+    16,
+    16
+  ],
+  "layers.20.self_attn.q_scale": [
+    236176,
+    16,
+    16
+  ],
+  "layers.20.self_attn.rel_scale": [
+    236432,
+    16,
+    16
+  ],
+  "layers.20.self_attn.rel_proj": [
+    236688,
+    16,
+    16
+  ],
+  "layers.20.self_attn.k_sconv": [
+    236944,
+    16,
+    4
+  ],
+  "layers.20.self_attn.v_sconv": [
+    237008,
+    16,
+    4
+  ],
+  "layers.20.mlp.gate_weight": [
+    237072,
+    16,
+    16
+  ],
+  "layers.20.mlp.gate_weight[0]": [
+    237328,
+    1,
+    2304
+  ],
+  "layers.20.mlp.e_score_correction_bias": [
+    239632,
+    8,
+    16
+  ],
+  "layers.20.mlp.switch_mlp.gate_proj": [
+    239760,
+    16,
+    16
+  ],
+  "layers.20.mlp.switch_mlp.up_proj": [
+    240016,
+    16,
+    16
+  ],
+  "layers.20.mlp.switch_mlp.down_proj": [
+    240272,
+    16,
+    16
+  ],
+  "layers.20.input_layernorm": [
+    240528,
+    16,
+    16
+  ],
+  "layers.20.post_attention_layernorm": [
+    240784,
+    16,
+    16
+  ],
+  "layers.20.attn_sconv": [
+    241040,
+    16,
+    4
+  ],
+  "layers.20.mlp_sconv": [
+    241104,
+    16,
+    4
+  ],
+  "layers.21.attention_input.query": [
+    241168,
+    16,
+    16
+  ],
+  "layers.21.mlp_input.query": [
+    241424,
+    16,
+    16
+  ],
+  "layers.21.self_attn.q_proj": [
+    241680,
+    16,
+    16
+  ],
+  "layers.21.self_attn.q_proj[0]": [
+    241936,
+    1,
+    2304
+  ],
+  "layers.21.self_attn.k_proj": [
+    244240,
+    16,
+    16
+  ],
+  "layers.21.self_attn.v_proj": [
+    244496,
+    16,
+    16
+  ],
+  "layers.21.self_attn.r_proj": [
+    244752,
+    16,
+    16
+  ],
+  "layers.21.self_attn.o_proj": [
+    245008,
+    16,
+    16
+  ],
+  "layers.21.self_attn.gate_proj": [
+    245264,
+    16,
+    16
+  ],
+  "layers.21.self_attn.sink_proj": [
+    245520,
+    16,
+    16
+  ],
+  "layers.21.self_attn.q_scale": [
+    245776,
+    16,
+    16
+  ],
+  "layers.21.self_attn.rel_scale": [
+    246032,
+    16,
+    16
+  ],
+  "layers.21.self_attn.rel_proj": [
+    246288,
+    16,
+    16
+  ],
+  "layers.21.self_attn.k_sconv": [
+    246544,
+    16,
+    4
+  ],
+  "layers.21.self_attn.v_sconv": [
+    246608,
+    16,
+    4
+  ],
+  "layers.21.mlp.gate_weight": [
+    246672,
+    16,
+    16
+  ],
+  "layers.21.mlp.gate_weight[0]": [
+    246928,
+    1,
+    2304
+  ],
+  "layers.21.mlp.e_score_correction_bias": [
+    249232,
+    8,
+    16
+  ],
+  "layers.21.mlp.switch_mlp.gate_proj": [
+    249360,
+    16,
+    16
+  ],
+  "layers.21.mlp.switch_mlp.up_proj": [
+    249616,
+    16,
+    16
+  ],
+  "layers.21.mlp.switch_mlp.down_proj": [
+    249872,
+    16,
+    16
+  ],
+  "layers.21.input_layernorm": [
+    250128,
+    16,
+    16
+  ],
+  "layers.21.post_attention_layernorm": [
+    250384,
+    16,
+    16
+  ],
+  "layers.21.attn_sconv": [
+    250640,
+    16,
+    4
+  ],
+  "layers.21.mlp_sconv": [
+    250704,
+    16,
+    4
+  ],
+  "layers.22.attention_input.query": [
+    250768,
+    16,
+    16
+  ],
+  "layers.22.mlp_input.query": [
+    251024,
+    16,
+    16
+  ],
+  "layers.22.self_attn.q_proj": [
+    251280,
+    16,
+    16
+  ],
+  "layers.22.self_attn.q_proj[0]": [
+    251536,
+    1,
+    2304
+  ],
+  "layers.22.self_attn.k_proj": [
+    253840,
+    16,
+    16
+  ],
+  "layers.22.self_attn.v_proj": [
+    254096,
+    16,
+    16
+  ],
+  "layers.22.self_attn.r_proj": [
+    254352,
+    16,
+    16
+  ],
+  "layers.22.self_attn.o_proj": [
+    254608,
+    16,
+    16
+  ],
+  "layers.22.self_attn.gate_proj": [
+    254864,
+    16,
+    16
+  ],
+  "layers.22.self_attn.sink_proj": [
+    255120,
+    16,
+    16
+  ],
+  "layers.22.self_attn.q_scale": [
+    255376,
+    16,
+    16
+  ],
+  "layers.22.self_attn.rel_scale": [
+    255632,
+    16,
+    16
+  ],
+  "layers.22.self_attn.rel_proj": [
+    255888,
+    16,
+    16
+  ],
+  "layers.22.self_attn.k_sconv": [
+    256144,
+    16,
+    4
+  ],
+  "layers.22.self_attn.v_sconv": [
+    256208,
+    16,
+    4
+  ],
+  "layers.22.mlp.gate_weight": [
+    256272,
+    16,
+    16
+  ],
+  "layers.22.mlp.gate_weight[0]": [
+    256528,
+    1,
+    2304
+  ],
+  "layers.22.mlp.e_score_correction_bias": [
+    258832,
+    8,
+    16
+  ],
+  "layers.22.mlp.switch_mlp.gate_proj": [
+    258960,
+    16,
+    16
+  ],
+  "layers.22.mlp.switch_mlp.up_proj": [
+    259216,
+    16,
+    16
+  ],
+  "layers.22.mlp.switch_mlp.down_proj": [
+    259472,
+    16,
+    16
+  ],
+  "layers.22.input_layernorm": [
+    259728,
+    16,
+    16
+  ],
+  "layers.22.post_attention_layernorm": [
+    259984,
+    16,
+    16
+  ],
+  "layers.22.attn_sconv": [
+    260240,
+    16,
+    4
+  ],
+  "layers.22.mlp_sconv": [
+    260304,
+    16,
+    4
+  ],
+  "layers.23.attention_input.query": [
+    260368,
+    3,
+    16
+  ],
+  "layers.23.mlp_input.query": [
+    260416,
+    16,
+    16
+  ],
+  "layers.23.self_attn.q_proj": [
+    260672,
+    16,
+    16
+  ],
+  "layers.23.self_attn.q_proj[0]": [
+    260928,
+    1,
+    2304
+  ],
+  "layers.23.self_attn.k_proj": [
+    263232,
+    16,
+    16
+  ],
+  "layers.23.self_attn.v_proj": [
+    263488,
+    16,
+    16
+  ],
+  "layers.23.self_attn.r_proj": [
+    263744,
+    16,
+    16
+  ],
+  "layers.23.self_attn.o_proj": [
+    264000,
+    16,
+    16
+  ],
+  "layers.23.self_attn.gate_proj": [
+    264256,
+    16,
+    16
+  ],
+  "layers.23.self_attn.sink_proj": [
+    264512,
+    16,
+    16
+  ],
+  "layers.23.self_attn.q_scale": [
+    264768,
+    16,
+    16
+  ],
+  "layers.23.self_attn.rel_scale": [
+    265024,
+    16,
+    16
+  ],
+  "layers.23.self_attn.rel_proj": [
+    265280,
+    16,
+    16
+  ],
+  "layers.23.self_attn.k_sconv.static_weight": [
+    265536,
+    4,
+    16
+  ],
+  "layers.23.self_attn.k_sconv.weight_proj": [
+    265600,
+    16,
+    16
+  ],
+  "layers.23.self_attn.v_sconv.static_weight": [
+    265856,
+    4,
+    16
+  ],
+  "layers.23.self_attn.v_sconv.weight_proj": [
+    265920,
+    16,
+    16
+  ],
+  "layers.23.mlp.gate_weight": [
+    266176,
+    16,
+    16
+  ],
+  "layers.23.mlp.gate_weight[0]": [
+    266432,
+    1,
+    2304
+  ],
+  "layers.23.mlp.e_score_correction_bias": [
+    268736,
+    8,
+    16
+  ],
+  "layers.23.mlp.switch_mlp.gate_proj": [
+    268864,
+    16,
+    16
+  ],
+  "layers.23.mlp.switch_mlp.up_proj": [
+    269120,
+    16,
+    16
+  ],
+  "layers.23.mlp.switch_mlp.down_proj": [
+    269376,
+    16,
+    16
+  ],
+  "layers.23.q_input_layernorm": [
+    269632,
+    16,
+    16
+  ],
+  "layers.23.k_input_layernorm": [
+    269888,
+    16,
+    16
+  ],
+  "layers.23.v_input_layernorm": [
+    270144,
+    16,
+    16
+  ],
+  "layers.23.post_attention_layernorm": [
+    270400,
+    16,
+    16
+  ],
+  "layers.23.attn_sconv": [
+    270656,
+    16,
+    4
+  ],
+  "layers.23.mlp_sconv": [
+    270720,
+    16,
+    4
+  ],
+  "message_queries": [
+    270784,
+    16,
+    16
+  ],
+  "message_queries[0]": [
+    271040,
+    1,
+    2304
+  ],
+  "final_input.query": [
+    273344,
+    16,
+    16
+  ],
+  "norm": [
+    273600,
+    16,
+    16
+  ],
+  "lm_head": [
+    273856,
+    16,
+    16
+  ]
+}

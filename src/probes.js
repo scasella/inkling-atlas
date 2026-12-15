@@ -6,8 +6,8 @@ import {
   esc,
   two,
   clamp,
-  STAGES,
-  FINAL,
+  stagesCount,
+  finalStage,
   stageName,
   vectorFor,
   sum,
@@ -52,7 +52,7 @@ export function heatmap(data, cols, label, id = 'heat') {
     <canvas id="${id}" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${data.length - 1}" aria-valuenow="0" aria-label="${label}. Arrow keys change the selected cell." data-clip="${clip}" data-cols="${cols}"></canvas>
     <span class="heat-focus"></span></div>`
 }
-export function attachHeat(panel, data, selected, onPick, id = 'heat') {
+export function attachHeat(panel, data, selected, onPick, id = 'heat', hover = true) {
   const canvas = panel.querySelector('#' + id)
   const cols = Number(canvas.dataset.cols)
   const rows = Math.ceil(data.length / cols)
@@ -82,7 +82,7 @@ export function attachHeat(panel, data, selected, onPick, id = 'heat') {
     const y = clamp(Math.floor((rows * (e.clientY - r.top)) / r.height), 0, rows - 1)
     pick(y * cols + x)
   }
-  canvas.addEventListener('pointermove', update)
+  if (hover) canvas.addEventListener('pointermove', update)
   canvas.addEventListener('pointerdown', update)
   canvas.addEventListener('keydown', e => {
     const delta = {
@@ -114,19 +114,19 @@ function historyChart(pass, dim, stage, experts) {
       const y = (Math.abs(v) / mx) * 32
       const focus =
         (i === 0 && stage === 0) ||
-        (i === 41 && stage === FINAL) ||
-        (stage !== FINAL && stage > 0 && i === Math.ceil(stage / 2))
-      return `<rect x="${i * 10 + 1}" y="${v >= 0 ? 34 - y : 36}" width="8" height="${Math.max(0.6, y)}" rx="1.4" fill="${v >= 0 ? '#5be9d6' : '#ad96ff'}" opacity="${focus ? 1 : 0.62}" ${focus ? 'stroke="white"' : ''}><title>${i === 0 ? 'Embedding' : i === 41 ? 'Readout' : 'Layer ' + i} · ${signed(v)}</title></rect>`
+        (i === series.length - 1 && stage === finalStage(pass)) ||
+        (stage !== finalStage(pass) && stage > 0 && i === Math.ceil(stage / 2))
+      return `<rect x="${i * 10 + 1}" y="${v >= 0 ? 34 - y : 36}" width="8" height="${Math.max(0.6, y)}" rx="1.4" fill="${v >= 0 ? '#5be9d6' : '#ad96ff'}" opacity="${focus ? 1 : 0.62}" ${focus ? 'stroke="white"' : ''}><title>${i === 0 ? 'Embedding' : i === series.length - 1 ? 'Readout' : 'Layer ' + i} · ${signed(v)}</title></rect>`
     })
     .join('')
-  return `<svg class="history" viewBox="0 0 420 70" preserveAspectRatio="none" role="img" aria-label="Dimension ${dim} at the embedding, 40 ${experts ? 'expert' : 'attention'} inputs and final readout"><path d="M0 35H420" stroke="#39475c"/>${marks}</svg>`
+  return `<svg class="history" viewBox="0 0 ${series.length * 10} 70" preserveAspectRatio="none" role="img" aria-label="Dimension ${dim} at the embedding, ${pass.layers.length} ${experts ? 'expert' : 'attention'} inputs and final readout"><path d="M0 35H${series.length * 10}" stroke="#39475c"/>${marks}</svg>`
 }
 
 export function vectorPanel(ctx, opt) {
   const { pass, frame, ex } = ctx
   const { index, stage } = frame
-  const vec = opt.ple ? pass.ple : vectorFor(pass, stage)
-  const experts = !opt.ple && frame.kind === 'moe'
+  const vec = vectorFor(pass, stage)
+  const experts = frame.kind === 'moe'
   const mean = sum(vec) / vec.length
   const norm = Math.sqrt(vec.reduce((a, b) => a + b * b, 0))
   const selected = opt.dim ?? 0
@@ -135,24 +135,20 @@ export function vectorPanel(ctx, opt) {
     kicker: text(pass.text) + '  /  ID ' + pass.id,
     body: `<div class="dialog-tools">
       ${tokenSelect(ex, index)}
-      ${
-        opt.ple
-          ? '<strong>Combined n-gram lookup</strong>'
-          : `<label class="select-label">Stage
-        <select data-select="stage">${Array.from({ length: STAGES }, (_, i) => option(i, stageName(i), stage === i)).join('')}</select></label>
-      <div class="button-pair"><button class="square" data-do="earlier" aria-label="Previous operation" ${!stage ? 'disabled' : ''}>${icon('ChevronLeft')}</button><button class="square" data-do="later" aria-label="Next operation" ${stage === FINAL ? 'disabled' : ''}>${icon('ChevronRight')}</button></div>`
-      }
+      ${`<label class="select-label">Stage
+        <select data-select="stage">${Array.from({ length: stagesCount(ex) }, (_, i) => option(i, stageName(i, ex), stage === i)).join('')}</select></label>
+      <div class="button-pair"><button class="square" data-do="earlier" aria-label="Previous operation" ${!stage ? 'disabled' : ''}>${icon('ChevronLeft')}</button><button class="square" data-do="later" aria-label="Next operation" ${stage === finalStage(pass) ? 'disabled' : ''}>${icon('ChevronRight')}</button></div>`}
       ${csv('CSV')}
     </div>
-    <p>${opt.ple ? 'Sixteen 128-value rows join end to end. The model uses this vector to update four residual streams.' : stage === 0 ? 'The token ID selects a row of the embedding table. The same ID always starts with the same vector, before context changes it.' : stage === FINAL ? 'A learned gate mixes four residual streams into this vector. A dot product with each output row produces the next-token scores.' : stage % 2 ? 'This is the 2,048-value input to attention after the four residual streams have been normalized and mixed.' : 'After the attention update, a second mixer produces this input for the router and all nine active experts.'}</p>
-    <div class="heat-header"><span class="ins-title">64 × 32 · All 2,048 values</span><span class="heat-tip">Point or tap to inspect</span></div>
-    ${heatmap(vec, 64, 'Token vector')}
-    <div class="heat-header"><label class="probe-index">Dimension <input id="dim" type="number" min="0" max="2047" value="${selected}"><b id="read-value"></b></label><span id="vector-legend"></span></div>
+    <p>${stage === 0 ? 'The token ID selects its row from the embedding table.' : stage === finalStage(ex) ? 'The final normalized state feeds the vocabulary projection.' : experts ? 'The router and eight active experts share this input.' : 'The normalized input to attention contains 2,304 values.'}</p>
+    <div class="heat-header"><span class="ins-title">48 × 48 · All 2,304 values</span><span class="heat-tip">Point or tap to inspect</span></div>
+    ${heatmap(vec, 48, 'Token vector')}
+    <div class="heat-header"><label class="probe-index">Dimension <input id="dim" type="number" min="0" max="2303" value="${selected}"><b id="read-value"></b></label><span id="vector-legend"></span></div>
     <div class="stat-grid">${miniStat('Minimum', signed(Math.min(...vec), 4), 'var(--violet)')}${miniStat('Mean', signed(mean, 5))}${miniStat('Maximum', signed(Math.max(...vec), 4), 'var(--teal)')}${miniStat('L₂ norm', norm.toFixed(4))}</div>
     <section class="sub-section"><h3>Follow dimension <span id="coordinate"></span> through the model</h3>
       <div id="history"></div>
-      <div class="axis"><span>Embedding</span><span>40 ${experts ? 'expert' : 'attention'} inputs</span><span>Readout</span></div></section>
-    <p class="fine">Dimensions are numbered 0–2,047, from left to right in each row. Color saturates at the 98th percentile of absolute values. Numbers are rounded to half precision for replay.</p>
+      <div class="axis"><span>Embedding</span><span>${pass.layers.length} ${experts ? 'expert' : 'attention'} inputs</span><span>Readout</span></div></section>
+    <p class="fine">Dimensions are numbered 0–2,303, from left to right in each row. Color saturates at the 98th percentile of absolute values. Numbers are rounded to half precision for replay.</p>
     <div class="sub-actions">${go('matrices', 'Explore the weights')}${go('math', 'Compute a logit')}</div>`,
     mount(root) {
       const input = root.querySelector('#dim')
@@ -162,7 +158,7 @@ export function vectorPanel(ctx, opt) {
         root.querySelector('#read-value').textContent = signed(vec[i], 7)
         root.querySelector('#read-value').style.color = vec[i] < 0 ? 'var(--violet)' : 'var(--teal)'
         root.querySelector('#coordinate').textContent = i
-        root.querySelector('#history').innerHTML = historyChart(pass, i, opt.ple ? -1 : stage, experts)
+        root.querySelector('#history').innerHTML = historyChart(pass, i, stage, experts)
       })
       input.onchange = () => {
         pick(Math.round(+input.value))
@@ -171,7 +167,7 @@ export function vectorPanel(ctx, opt) {
       root.querySelector('#vector-legend').innerHTML = heatLegend(+root.querySelector('#heat').dataset.clip)
     },
     csv() {
-      download(`Qwen4-token-${index + 1}-${pass.id}-${opt.ple ? 'ple' : stage}`, [
+      download(`Inkling-token-${index + 1}-${pass.id}-${stage}`, [
         'dimension,value',
         ...Array.from(vec, (v, i) => i + ',' + v),
       ])
@@ -189,6 +185,12 @@ export function temperatureChoices(pass, index) {
   ])
 }
 export function probabilitiesPanel({ pass, frame, ex }, opt) {
+  const applied = pass.edits_applied
+  const diff =
+    pass.baseline_choices &&
+    (pass.loop_passes !== 3 ||
+      applied?.weight_edits?.length ||
+      Object.values(applied?.hooks ?? {}).some(g => Object.keys(g).length))
   const temp = opt.temp ?? 1
   const choices = temperatureChoices(pass, temp)
   const rest = clamp(1 - sum(choices.map(x => x[2])), 0, 1)
@@ -201,6 +203,23 @@ export function probabilitiesPanel({ pass, frame, ex }, opt) {
     body: `<p>The output matrix scores ${num(VOCAB)} vocabulary slots. Softmax turns these raw scores, called logits, into probabilities that sum to one.</p>
       <div class="dialog-tools temperature">${tokenSelect(ex, frame.index)}
       <div class="choice-group"><span>Temperature</span><div class="segmented">${[0.5, 1, 1.5, 2].map((n, i) => `<button data-temp="${i}" aria-pressed="${temp === i}">${n.toFixed(1)}</button>`).join('')}</div></div></div>
+      ${
+        diff
+          ? `<h3>Baseline → Edited · T = 1 ${last ? ' · KL ' + pass.metrics.kl_vs_baseline.toPrecision(4) + ' nats' : ''}</h3>
+      <table class="compare"><thead><tr><th>Token</th><th>Logit</th><th>Probability</th><th>Δ pp</th></tr></thead><tbody>
+      ${[...new Set([...pass.choices, ...pass.baseline_choices].map(x => x[0]))]
+        .map(id => {
+          const a = pass.baseline_choices.find(r => r[0] === id),
+            b = pass.choices.find(r => r[0] === id)
+          const delta = a && b ? 100 * (b[2] - a[2]) : null
+          const format = (r, k) => (!r ? '—' : k === 2 ? (100 * r[k]).toFixed(2) + '%' : r[k].toFixed(3))
+          return `<tr><td>${text((a ?? b)[1])}</td>${[3, 2].map(k => `<td>${format(a, k)} → ${format(b, k)}</td>`).join('')}<td class="${delta < 0 ? 'loss' : 'gain'}">${delta == null ? '—' : signed(delta, 2)}</td></tr>`
+        })
+        .join(
+          '',
+        )}</tbody></table><p class="fine">A dash means outside the recorded top ten. Δ is in percentage points. KL is available on the final token.</p>`
+          : ''
+      }
       <div class="score-table"><div class="score-row score-header"><span>Token</span><span>ID</span><span>Logit</span><span>Probability</span></div>
       ${choices.map(([k, txt, p, l], i) => `<div class="score-row ${i === 0 ? 'best' : ''}"><strong title="${esc(parts(txt))}">${esc(parts(txt))}</strong><span>${k}</span><span>${l.toFixed(3)}</span><div><i style="--v:${p * 100}%"></i><b>${(p * 100).toFixed(2)}%</b></div></div>`).join('')}
       <div class="score-row other"><span>All other slots</span><div><i style="--v:${rest * 100}%"></i><b>${(rest * 100).toFixed(2)}%</b></div></div></div>

@@ -1,11 +1,22 @@
-import { liveKey } from './recordings.js'
+import { surgery } from './surgery.js'
 import { icon } from './icons.js'
-import { examples, esc, NAMES, two, N, A, sparse, FINAL, STAGES } from './model.js'
+import {
+  examples,
+  esc,
+  NAMES,
+  two,
+  visitCount,
+  A,
+  sparse,
+  finalStage,
+  stagesCount,
+  visitInfo,
+} from './model.js'
 
 const speeds = [0.05, 0.1, 0.25, 0.5, 1, 2, 4, 8]
-const units = { token: 'Token', word: 'Word', layer: 'Layer', operation: 'Operation' }
+const units = { token: 'Token', word: 'Word', layer: 'Visit', operation: 'Operation' }
 
-export function attachMenus({ state, playing, read, choose, seek, record, join }) {
+export function attachMenus({ state, playing, read, choose, seek, record, experiments, join }) {
   const el = document.querySelector('#popover')
   let trigger = null
   let wasPlaying = false
@@ -36,7 +47,9 @@ export function attachMenus({ state, playing, read, choose, seek, record, join }
     playing(false)
     trigger = btn
     btn.setAttribute('aria-expanded', 'true')
-    const { frame } = read()
+    const { frame, ex } = read(),
+      N = visitCount(ex),
+      FINAL = finalStage(ex)
     const option = (val, label, active, note = '') =>
       `<button data-val="${val}" class="${active ? 'active' : ''}" aria-pressed="${active}"><span>${label}${note ? '<small>' + note + '</small>' : ''}</span>${active ? icon('Check', 15) : ''}</button>`
     let title = '',
@@ -54,7 +67,8 @@ export function attachMenus({ state, playing, read, choose, seek, record, join }
             ),
           )
           .join('')
-        body += `<button class="record-link" data-val="local-record">${liveKey() ? 'Record a prompt' : 'Local recordings'} ${icon(liveKey() ? 'Activity' : 'FileText', 15)}</button>`
+        body += `<button class="record-link" data-val="local-record">${surgery.live ? 'Record a prompt' : 'Local recordings'} ${icon(surgery.live ? 'Activity' : 'FileText', 15)}</button>`
+        body += `<button class="record-link" data-val="experiments">Guided experiments… ${icon('ArrowRight', 15)}</button>`
         break
       case 'speeds':
         title = 'Playback speed'
@@ -71,7 +85,7 @@ export function attachMenus({ state, playing, read, choose, seek, record, join }
               {
                 token: 'Move to the next token',
                 word: 'Group pieces between spaces',
-                layer: 'Visit each decoder layer',
+                layer: 'Move one visit',
                 operation: 'Separate attention and experts',
               }[key],
             ),
@@ -86,10 +100,10 @@ export function attachMenus({ state, playing, read, choose, seek, record, join }
           Array.from(
             { length: N },
             (_, i) =>
-              `<button data-val="${A(i + 1)}" aria-label="Layer ${i + 1}" class="${sparse(i + 1) ? 'sparse ' : ''}${frame.stage > 0 && frame.stage < FINAL && frame.layer === i + 1 ? 'active' : ''}">${two(i + 1)}</button>`,
+              `<button data-val="${A(i + 1)}" aria-label="Visit ${i + 1} · ${visitInfo(i + 1, ex).phaseLabel} · ${visitInfo(i + 1, ex).physLabel}" class="${sparse(i + 1) ? 'sparse ' : ''}${frame.stage > 0 && frame.stage < FINAL && frame.layer === i + 1 ? 'active' : ''}">${two(i + 1)}</button>`,
           ).join('') +
           '</div>'
-        body += '<div class="layer-key"><span>Gated DeltaNet</span><span>Sparse attention</span></div>'
+        body += '<div class="layer-key"><span>Local SWA</span><span>Global Sink</span></div>'
         body += option(FINAL, 'Final readout', frame.stage === FINAL)
         break
     }
@@ -121,6 +135,10 @@ export function attachMenus({ state, playing, read, choose, seek, record, join }
         step.title = label + ' ' + val + (key === 'back' ? ' (←)' : ' (→)')
       }
     } else if (type === 'examples') {
+      if (val === 'experiments') {
+        close(true)
+        return experiments()
+      }
       if (val === 'local-record') {
         close(true)
         record()
@@ -128,7 +146,7 @@ export function attachMenus({ state, playing, read, choose, seek, record, join }
       }
       choose(val)
     } else if (type === 'layers') {
-      seek(read().frame.index * STAGES + Number(val))
+      seek(read().frame.index * stagesCount(read().ex) + Number(val))
     }
     close(true, type === 'speeds' || type === 'steps')
   })

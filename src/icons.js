@@ -48,6 +48,8 @@ import {
   Workflow,
   MemoryStick,
   RefreshCw,
+  Repeat2,
+  SlidersHorizontal,
 } from 'lucide'
 const icons = {
   Box,
@@ -99,6 +101,8 @@ const icons = {
   Workflow,
   MemoryStick,
   RefreshCw,
+  Repeat2,
+  SlidersHorizontal,
 }
 export function icon(name, size = 18, weight = 1.7) {
   const paths = icons[name]

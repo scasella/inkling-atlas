@@ -1,3 +1,17 @@
+import { decodeRecipe } from './share.js'
+import { surgery as s, surgeryVisuals } from './surgery.js'
+import {
+  activeSize,
+  modeToggle,
+  stepper,
+  editRack,
+  editAction,
+  hookInput,
+  hookChange,
+  runButton,
+  disabled,
+} from './controls.js'
+import { diffStops } from './divergence.js'
 import { scaleView } from './scale.js'
 import { fillIcons, icon } from './icons.js'
 import { SceneView } from './scene.js'
@@ -6,22 +20,24 @@ import {
   esc,
   parts,
   clamp,
-  two,
   examples,
+  hasBinary,
+  ensureBinary,
   readPass,
   vectorFor,
   stageName,
   position,
   advance,
   maxTick,
-  STAGES,
-  FINAL,
+  stagesCount,
+  finalStage,
+  visitCount,
+  visitInfo,
+  pct,
   A,
-  N,
-  sparse,
   layerName,
 } from './model.js'
-import { wave, drawGrid, chanceRows } from './charts.js'
+import { wave, drawGrid, chanceRows, comparison, comparisonRows, badges, divergenceStrip } from './charts.js'
 
 import { attachMenus } from './menus.js'
 import { makeDialog } from './dialog.js'
@@ -34,12 +50,13 @@ const state = {
   example: 'fox',
   view: 'model',
   playing: false,
-  tick: (examples.fox.count - 1) * STAGES,
+  tick: (examples.fox.count - 1) * stagesCount(examples.fox),
   speed: 1,
   step: 'token',
   collapsed: false,
   plain: false,
   grid: false,
+  scope: 'visits',
   cursor: 1,
 }
 const trace = () => examples[state.example]
@@ -53,6 +70,7 @@ const menus = attachMenus({
   choose,
   seek,
   record: () => dialog.open('record'),
+  experiments: () => dialog.open('experiments'),
   join: () => {
     if (!state.plain) act('format')
   },
@@ -60,32 +78,41 @@ const menus = attachMenus({
 const dialog = makeDialog({ scene, playing, seek, read, navigate: changeView, choose })
 const inspector = $('#inspector')
 
-function tokenInspector() {
-  const context = frame.index < trace().count
-  return `<div class="ins-head"><h2>${icon('ScanSearch', 19)}Token inspector</h2>
-    <button data-action="panel" class="square" aria-label="Hide inspector" title="Hide inspector">${icon('PanelRightClose', 17)}</button></div>
-    <div class="ins-block">
-      <div class="ins-line"><span class="eyebrow">Current token</span><span class="note">${context ? 'Prompt' : 'Generated'}</span></div>
-      <div class="current-row"><strong class="focus-token ${clean(pass.text).length > 9 ? 'long' : ''}" title="${esc(parts(pass.text))}">${esc(clean(pass.text))}</strong><span class="token-meta">ID ${pass.id}</span></div>
-      <button class="vector-preview" data-action="vector" aria-label="Explore all 2,048 vector dimensions">
-        <span class="ins-line"><span class="ins-title">Token vector</span><span class="mini-link">2,048 dims ${icon('Maximize2', 13)}</span></span>
-        <span class="wave">${state.grid ? '<canvas width="64" height="32" role="img" aria-label="64 by 32 signed activation grid"></canvas>' : wave(vectorFor(pass, frame.stage))}</span>
-      </button>
-      <div class="vec-legend">
-        <span><i class="key"></i>Positive</span><span><i class="key negative"></i>Negative</span>
-        <button data-action="grid" aria-pressed="${state.grid}" aria-label="Show all 2,048 values as a grid" title="${state.grid ? 'Switch to signed peaks' : 'Switch to the full 64 × 32 vector'}">
-          ${state.grid ? icon('AudioLines', 14) + 'Peaks' : icon('Grid2x2', 13) + 'Grid'}
-        </button>
-      </div>
-    </div>
-    <div class="ins-block">
-      <div class="ins-line"><span class="ins-title">Next token probabilities</span>
-      <button class="ins-row ins-action" data-action="probs" aria-label="Inspect the top 10 probabilities" title="Top 10 probabilities">${icon('ArrowUpRight', 16)}</button></div>
-      <div class="predictions">${chanceRows(pass.choices.slice(0, 4))}</div>
-      <div class="ins-bottom">${icon('Lightbulb', 15)}<span>${frame.index < trace().count - 1 ? 'The next token comes from the prompt.' : frame.index === trace().steps.length - 1 ? 'Recording complete. Scores preview a possible continuation.' : 'Greedy decoding picks the top score.'}</span></div>
-    </div>`
+const visitLabel = loops => `${12 + 12 * loops} visits · ${loops} core pass${loops === 1 ? '' : 'es'}`
+const strip = $('#divergence-strip')
+$('#diff-legend i').style.background =
+  'linear-gradient(90deg,' + diffStops.map(({ hex, at }) => hex + ' ' + at * 100 + '%').join(',') + ')'
+function markVisit() {
+  strip.querySelector('[aria-current]')?.removeAttribute('aria-current')
+  strip.querySelector(`[data-visit="${state.cursor}"]`)?.setAttribute('aria-current', 'step')
 }
 
+function tokenInspector() {
+  const ex = trace(),
+    diff = comparison(pass)
+  const peak = Math.max(...pass.visit_meta.map(m => m.divergence))
+  return `<div class="ins-head"><h2>${icon('ScanSearch', 17)}Token inspector</h2><button class="square" data-action="panel" aria-label="Hide inspector">${icon('PanelRightClose', 16)}</button></div>
+ <div class="ins-block live-block"><div class="row"><input id="prompt" aria-label="Prompt" value="${esc(s.prompt)}" ${disabled()}>${runButton()}</div>
+ <div class="row">${stepper()}<span class="note loop-badge" title="${activeSize(s.loopPasses)} active parameters">${12 + 12 * s.loopPasses} visits</span>${modeToggle()}<label class="note">Tokens <select aria-label="New tokens" id="tokens" ${disabled()}>${Array.from({ length: 17 }, (_, i) => `<option ${s.tokens === i ? 'selected' : ''}>${i}</option>`).join('')}</select></label></div>
+ ${s.live ? '' : s.count ? '<span class="note">Preview only · Load WebGPU to measure edits</span>' : '<span class="note">Choose WebGPU or run <code>npm run live</code></span>'}</div>
+ <div class="ins-block"><div class="ins-line"><span class="eyebrow">Current token</span><span class="note">${frame.index < ex.count ? 'Prompt' : 'Generated'}</span></div>
+ <div class="current-row"><strong class="focus-token ${clean(pass.text).length > 9 ? 'long' : ''}" title="${esc(parts(pass.text))}">${esc(clean(pass.text))}</strong><span class="token-meta">ID ${pass.id}</span>${diff ? `<span class="warm" title="Largest relative L2 divergence">Peak Δh ${pct(peak)}</span>` : ''}</div>
+ <button class="vector-preview" data-action="vector" aria-label="Explore all 2,304 vector dimensions">
+ <span class="ins-line"><span class="ins-title">Token vector</span><span class="mini-link">2,304 dims ${icon('Maximize2', 13)}</span></span>
+ <span class="wave">${state.grid ? '<canvas width="48" height="48" role="img" aria-label="48 × 48 activation grid"></canvas>' : wave(vectorFor(pass, frame.stage))}</span></button>
+ <div class="vec-legend"><span><i class="key"></i>Positive</span><span><i class="key negative"></i>Negative</span><button data-action="grid" aria-pressed="${state.grid}">${state.grid ? icon('AudioLines', 14) + 'Peaks' : icon('Grid2x2', 13) + '48×48 grid'}</button></div></div>
+ <div class="ins-block"><div class="ins-line"><button class="ins-title" data-action="probs">Next-token probabilities ${icon('ArrowUpRight', 15)}</button></div>
+ ${diff ? `<div class="ins-line"><span class="prob-key"><i></i>Baseline / <i></i>Edited</span>${badges(pass, ex)}</div>` : ''}
+ <div class="predictions">${diff ? comparisonRows(pass) : chanceRows(pass.choices.slice(0, 4))}</div></div>
+ <div class="ins-block"><div class="ins-line"><span class="ins-title">Pass logit lens</span><button class="quiet" data-action="loop">Loop Lab ↗</button></div>
+ <div class="lens-strip">${pass.pass_lens
+   .map((a, i) => {
+     const [, t, p] = a.choices[0]
+     return `<button data-visit="${Number(a.visit) + 1}" title="${esc(t)} · ${pct(p)}"><small>${i === 0 ? 'Prelude' : i === ex.loop_passes + 1 ? 'Coda' : 'P' + i}</small><b>${esc(clean(t))}</b><small>${pct(p)}</small></button>`
+   })
+   .join('')}</div></div>
+ ${s.count ? `<div class="ins-block">${editRack()}</div>` : ''}`
+}
 function updateSentence() {
   const ex = trace()
   const n = Math.max(ex.count, frame.index + 1)
@@ -106,7 +133,7 @@ function updateSentence() {
   $('#marks').innerHTML = ex.steps
     .map(
       (_, i) =>
-        `<i style="left:${(100 * i * STAGES) / maxTick(ex)}%" class="${i <= frame.index ? 'before' : ''}"></i>`,
+        `<i style="left:${(100 * i * stagesCount(trace())) / maxTick(ex)}%" class="${i <= frame.index ? 'before' : ''}"></i>`,
     )
     .join('')
   $('#announce').textContent = ex.steps
@@ -137,7 +164,7 @@ function update(force = false) {
     stamp = state.example
     updateSentence()
   }
-  const atLayer = frame.stage > 0 && frame.stage < FINAL
+  const atLayer = frame.stage > 0 && frame.stage < finalStage(trace())
   state.cursor = frame.layer
   const scrub = $('#scrub')
   scrub.max = maxTick(ex)
@@ -146,10 +173,10 @@ function update(force = false) {
   if (newStage) {
     scrub.setAttribute(
       'aria-valuetext',
-      `Token ${frame.index + 1}, ${clean(pass.text)}, ${stageName(frame.stage)}`,
+      `Token ${frame.index + 1}, ${clean(pass.text)}, ${stageName(frame.stage, ex)}`,
     )
     const ended = state.tick >= maxTick(ex)
-    $('#now-text').textContent = ended ? 'Example complete' : stageName(frame.stage)
+    $('#now-text').textContent = ended ? 'Example complete' : stageName(frame.stage, ex)
     if (!state.playing) reflectPlayback()
     $('#now-dot').style.background = ['var(--teal)', 'var(--sky)', 'var(--violet)', 'var(--gold)'][
       ['embed', 'attention', 'moe', 'output'].indexOf(frame.kind)
@@ -157,39 +184,35 @@ function update(force = false) {
     if (state.view !== 'scale') {
       scene.set(state.view, pass, state.cursor, frame.kind === 'moe', state.playing, ex)
       if (!state.collapsed) {
-        if (
-          force ||
-          changed ||
-          !inspector.querySelector('.wave') ||
-          (state.view === 'layer' && state.cursor !== lastInspectorLayer)
-        ) {
+        if (force || changed || (state.view === 'layer' && state.cursor !== lastInspectorLayer)) {
+          const control = inspector.contains(document.activeElement) ? document.activeElement : null
           inspector.innerHTML =
-            state.view === 'layer' ? layerInspector(pass, frame, state.cursor) : tokenInspector()
+            state.view === 'layer' ? layerInspector(pass, frame, state.cursor, state.scope) : tokenInspector()
           lastInspectorLayer = state.cursor
-        } else {
-          if (!state.grid || state.view === 'layer')
-            inspector.querySelector('.wave').innerHTML = wave(
-              vectorFor(pass, frame.stage),
-              state.view === 'layer' ? 96 : 116,
-            )
-          const text = inspector.querySelector('.layer-vector .mini-link')
-          if (text)
-            text.innerHTML =
-              (frame.kind === 'moe'
-                ? 'Experts'
-                : frame.kind === 'attention'
-                  ? 'Attention'
-                  : stageName(frame.stage)) +
-              ' · 2,048 ' +
-              icon('Maximize2', 12)
-        }
+          if (control?.dataset.hook)
+            inspector
+              .querySelector('input[data-hook="' + control.dataset.hook + '"]')
+              ?.focus({ preventScroll: true })
+          else if (control?.id === 'prompt') {
+            const input = inspector.querySelector('#prompt')
+            input?.focus({ preventScroll: true })
+            input?.setSelectionRange(control.selectionStart, control.selectionEnd)
+          }
+        } else if (state.view === 'model' && !state.grid)
+          inspector.querySelector('.wave').innerHTML = wave(vectorFor(pass, frame.stage))
         if (state.grid && state.view === 'model')
           drawGrid(inspector.querySelector('.wave canvas'), vectorFor(pass, frame.stage))
       }
     }
-    $('#layer-name').textContent = `Layer ${two(state.cursor)} · ${layerName(state.cursor)}`
+    const v = visitInfo(state.cursor, ex)
+    $('#layer-name').textContent = [v.phaseLabel, v.physLabel, layerName(state.cursor, ex)].join(' · ')
     $('#layer-stats').innerHTML =
-      `<span>16 ${sparse(state.cursor) ? 'query' : 'QK'}<span class="layer-extra"> heads</span> · ${sparse(state.cursor) ? '2 KV' : '32 V'}<span class="layer-extra"> heads</span></span><i></i><span>8 <span class="layer-extra">routed </span>experts + 1 shared</span>`
+      '<span>24Q / 8KV heads</span><i></i><span>8/128 experts</span>' +
+      (v.hasMessages ? '<i></i><span>MsgGate active</span>' : '')
+    $('#model-stats').innerHTML =
+      `<span><b>26.4B</b> total</span><i></i><span><b>${activeSize(ex.loop_passes)}</b> active</span><i></i><span>24 layers → ${visitLabel(ex.loop_passes)}</span><i></i><span>128 experts</span>`
+    if (force || changed) reflectEdits()
+    else if (!strip.hidden) markVisit()
     $('[data-action=back]').disabled = state.tick <= 0
     $('[data-action=next]').disabled = state.tick >= maxTick(ex)
     scene.dirty = true
@@ -201,12 +224,12 @@ function update(force = false) {
     state.view === 'model'
       ? frame.stage === 0
         ? 0.02
-        : frame.stage === FINAL
+        : frame.stage === finalStage(trace())
           ? 0.98
-          : 0.08 + ((frame.layer - 1 + local) * 0.84) / N
+          : 0.08 + ((frame.layer - 1 + local) * 0.84) / visitCount(ex)
       : frame.stage === 0
         ? 0
-        : frame.stage === FINAL
+        : frame.stage === finalStage(trace())
           ? 1
           : local
 }
@@ -228,11 +251,31 @@ function seek(tick) {
   state.tick = clamp(tick, 0, maxTick(trace()))
   update(true)
 }
+let chooseSeq = 0
 function choose(key) {
+  const seq = ++chooseSeq
+  if (!hasBinary(key)) {
+    ensureBinary(key)
+      .then(() => {
+        if (seq === chooseSeq) choose(key)
+      })
+      .catch(error => s.onError(error))
+    return
+  }
   if (key === 'custom') stamp = null
+  s.cancel()
   state.example = key
+  s.prompt = trace().prompt
+  if (key === 'custom') s.chatMode = !!trace().chat_mode
+  s.pending = s.live && s.active && key !== 'custom'
+  if (!s.live) {
+    s.loopPasses = trace().loop_passes
+    if (key !== 'custom') s.chatMode = false
+    if (s.count) s.restore({ loop_passes: s.loopPasses, hooks: {}, active_weight_edits: [] })
+  }
+  if (!s.active) s.diffMode = false
   state.cursor = 1
-  seek((trace().count - 1) * STAGES + (state.view === 'layer' ? 1 : 0))
+  seek((trace().count - 1) * stagesCount(trace()) + (state.view === 'layer' ? 1 : 0))
 }
 function stepBy(dir, unit = state.step) {
   const dest = advance(state.tick, trace(), unit, dir)
@@ -240,7 +283,7 @@ function stepBy(dir, unit = state.step) {
     ['token', 'word'].includes(unit) &&
     state.view === 'layer' &&
     dest < maxTick(trace()) &&
-    Math.floor(dest / STAGES) !== frame.index
+    Math.floor(dest / stagesCount(trace())) !== frame.index
   )
     return seek(dest + frame.stage)
   seek(dest)
@@ -251,31 +294,21 @@ function selectPart(id) {
     changeView('model')
   } else if (id.startsWith('layer-')) {
     const n = +id.slice(6)
-    if (frame.layer !== n || frame.stage === 0 || frame.stage === FINAL) seek(frame.index * STAGES + A(n))
+    if (frame.layer !== n || frame.stage === 0 || frame.stage === finalStage(trace()))
+      seek(frame.index * stagesCount(trace()) + A(n))
     if (state.view !== 'layer') changeView('layer')
   } else if (id === 'token') {
-    seek(frame.index * STAGES)
+    seek(frame.index * stagesCount(trace()))
     dialog.open('vector')
   } else if (id === 'stack') {
     changeView('layer')
   } else if (id.startsWith('expert-')) {
-    dialog.open('experts', { rank: +id.slice(7) })
+    dialog.open('experts', { rank: +id.slice(7), scope: state.scope })
   } else if (id.startsWith('projection-')) {
     const i = +id.slice(-1)
-    const key = sparse(state.cursor)
-      ? ['self_attn.q_proj', 'self_attn.k_proj', 'self_attn.v_proj'][i]
-      : [
-          'linear_attn.in_proj_qkv',
-          'linear_attn.in_proj_a',
-          'linear_attn.in_proj_b',
-          'linear_attn.in_proj_z',
-        ][i]
-    dialog.open('matrices', { key })
-  } else if (id === 'ple') {
-    seek(frame.index * STAGES + A(2))
-    dialog.open('ple')
+    dialog.open('matrices', { key: 'self_attn.' + ['q_proj', 'k_proj', 'v_proj', 'r_proj'][i] })
   } else if (id === 'attnOut') {
-    dialog.open('matrices', { key: sparse(state.cursor) ? 'self_attn.o_proj' : 'linear_attn.out_proj' })
+    dialog.open('matrices', { key: 'self_attn.o_proj' })
   } else {
     dialog.open(id)
   }
@@ -302,8 +335,9 @@ function changeView(view) {
   $('#layer-alone').hidden = !layer
   scene.clearHover()
   if (state.view !== 'scale') revealToken()
-  if (layer && (frame.stage === 0 || frame.stage === FINAL))
-    state.tick = frame.index * STAGES + A(state.cursor)
+  inspector.scrollTop = 0
+  if (layer && (frame.stage === 0 || frame.stage === finalStage(trace())))
+    state.tick = frame.index * stagesCount(trace()) + A(state.cursor)
   update(true)
   scene.resize()
   if (!scene.reduce && previous !== view && previous !== 'scale' && !scale) {
@@ -383,7 +417,7 @@ function act(action) {
       break
     case 'prevLayer':
     case 'nextLayer':
-      seek(frame.index * STAGES + A(state.cursor + (action === 'nextLayer' ? 1 : -1)))
+      seek(frame.index * stagesCount(trace()) + A(state.cursor + (action === 'nextLayer' ? 1 : -1)))
       break
     case 'fullscreen':
       fullscreen()
@@ -398,8 +432,11 @@ function act(action) {
     case 'vector':
     case 'probs':
     case 'matrices':
-    case 'ple':
-      dialog.open(action)
+    case 'loop':
+    case 'residual':
+    case 'backend':
+    case 'stack':
+      dialog.open(action, ['attention', 'experts', 'residual'].includes(action) ? { scope: state.scope } : {})
       break
     case 'panel':
       state.collapsed = !state.collapsed
@@ -414,10 +451,34 @@ document.addEventListener('click', e => {
   const button = e.target.closest('button')
   if (!button) return
   const { action, view, token, popup } = button.dataset
+  const d = button.dataset
+  if (d.chatMode != null) {
+    if (s.chatMode !== !!+d.chatMode) {
+      s.chatMode = !!+d.chatMode
+      s.changed()
+    }
+    return
+  }
+  if (d.visit) {
+    selectPart('layer-' + d.visit)
+    return
+  }
+  if (d.expert != null) return dialog.open('experts', { expert: +d.expert, scope: state.scope })
+  if (d.diff != null) {
+    s.diffMode = !!+d.diff
+    reflectEdits()
+    return
+  }
+  if (d.scope) {
+    state.scope = d.scope
+    update(true)
+    return
+  }
+  if (!view && !popup && !action && token == null) editAction(button).catch(s.onError)
   if (popup) return menus.open(button)
   if (action) act(action)
   if (view) changeView(view)
-  if (token != null) seek(+token * STAGES + (state.view === 'layer' ? frame.stage : 0))
+  if (token != null) seek(+token * stagesCount(trace()) + (state.view === 'layer' ? frame.stage : 0))
 })
 $('#scrub').addEventListener('input', e => seek(+e.target.value))
 
@@ -471,7 +532,7 @@ function loop(now) {
   prev = now
   if (state.view !== 'scale' && !dialog.isOpen()) {
     if (state.playing) {
-      state.tick = Math.min(maxTick(trace()), state.tick + (dt * state.speed * STAGES) / 4.6)
+      state.tick = Math.min(maxTick(trace()), state.tick + (dt * state.speed * stagesCount(trace())) / 4.6)
       if (state.tick >= maxTick(trace())) playing(false)
       update()
     }
@@ -479,5 +540,107 @@ function loop(now) {
   }
   requestAnimationFrame(loop)
 }
+function reflectEdits() {
+  $('#edits').textContent = s.count + (s.count === 1 ? ' edit' : ' edits')
+  $('#edits').classList.toggle('warm', s.count > 0)
+  const active = s.active || comparison(pass)
+  $('#visual-mode').hidden = !active
+  for (const btn of $$('[data-diff]')) btn.setAttribute('aria-pressed', !!+btn.dataset.diff === s.diffMode)
+  const recorded = pass.edits_applied
+  const visuals =
+    !s.live && comparison(pass)
+      ? surgeryVisuals(pass, recorded?.hooks ?? {}, recorded?.weight_edits ?? [])
+      : s.visuals(trace())
+  strip.hidden = $('#diff-legend').hidden = !(active && s.diffMode)
+  if (!strip.hidden) {
+    strip.innerHTML = divergenceStrip(pass, visuals.editedVisits)
+    markVisit()
+  }
+  scene.setSurgeryVisuals({
+    ...visuals,
+    diffMode: active && s.diffMode,
+    visitDivergence: pass.visit_meta.map(m => m.divergence),
+  })
+  s.onBusy()
+}
+s.onBusy = () => {
+  const status = $('#engine')
+  status.textContent = s.busy ? 'Running…' : s.label
+  status.classList.toggle('connected', s.live)
+  status.dataset.pending = String(s.pending)
+  $('.recording button').lastChild.textContent = s.busy
+    ? 'Running…'
+    : s.pending
+      ? 'Pending · run to apply'
+      : state.example === 'custom' && s.live
+        ? s.webgpu
+          ? 'WebGPU inference'
+          : 'Local inference'
+        : 'Recorded inference'
+}
+s.onError = error => {
+  const node = dialog.isOpen() ? $('#dialog-error') : $('#error')
+  node.textContent = error.message
+  node.hidden = false
+  clearTimeout(node.timer)
+  node.timer = setTimeout(() => (node.hidden = true), 7000)
+}
+s.onChange = edit => {
+  playing(false)
+  update(true)
+  dialog.refresh(false, edit)
+}
+s.onResult = ex => {
+  const old = visitInfo(frame.layer, pass)
+  const visit =
+    old.phys +
+    1 +
+    (old.isCore
+      ? Math.min(old.passIdx - 1, ex.loop_passes - 1) * 12
+      : old.phase === 'coda'
+        ? (ex.loop_passes - 1) * 12
+        : 0)
+  const stage =
+    frame.kind === 'embed'
+      ? 0
+      : frame.kind === 'output'
+        ? finalStage(ex)
+        : A(visit) + (frame.kind === 'moe' ? 1 : 0)
+  state.example = 'custom'
+  stamp = null
+  const token = dialog.inspectingExpert() ? Math.min(frame.index, ex.steps.length - 1) : ex.steps.length - 1
+  seek(token * stagesCount(ex) + stage)
+  if (state.view === 'scale') renderScale()
+  dialog.refresh(true)
+}
+inspector.addEventListener('input', e => {
+  if (e.target.id === 'prompt') {
+    s.prompt = e.target.value
+    s.cancel()
+    playing(false)
+  } else hookInput(e.target)
+})
+inspector.addEventListener('change', e => {
+  const el = e.target
+  if (el.id === 'tokens') s.tokens = +el.value
+  else if (el.dataset.select === 'layer') selectPart('layer-' + el.value)
+  else if (el.dataset.hook) hookChange(el)
+})
+inspector.addEventListener('keydown', e => {
+  if (e.target.id === 'prompt' && e.key === 'Enter') s.runLive().catch(s.onError)
+})
+function readHash() {
+  s.sharedRecipe = decodeRecipe(location.hash)
+  if (location.hash.startsWith('#recipe=') && !s.sharedRecipe)
+    s.onError(Error('Invalid or oversized shared recipe.'))
+  $('#edits').classList.toggle('recipe-ready', !!s.sharedRecipe)
+  $('#edits').title = s.sharedRecipe ? 'Shared recipe ready' : 'Surgery stack'
+}
+readHash()
+window.addEventListener('hashchange', () => {
+  readHash()
+  dialog.refresh()
+})
 update()
 requestAnimationFrame(loop)
+s.connect().catch(s.onError)

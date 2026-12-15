@@ -1,56 +1,50 @@
 import { icon } from './icons.js'
-import { sparse, clean, esc, two, pct, vectorFor, stageName, A, M } from './model.js'
-import { wave } from './charts.js'
+import { visitCount, visitInfo, esc, clean, pct } from './model.js'
+import { surgery as s, resolveHook } from './surgery.js'
+import { context, scopeBar, visits, runButton } from './controls.js'
 
-export function miniRouter(info) {
-  const selected = new Map(Array.from(info.ids, (id, i) => [id, i]))
-  const dots = Array.from(info.router, (logit, i) => {
-    const rank = selected.get(i)
-    const active = rank !== undefined
-    const color = active ? (rank === 0 ? '#ffd991' : '#bd9bff') : '#364056'
-    const x = (i % 16) * 6,
-      y = Math.floor(i / 16) * 6
-    return `<rect x="${x}" y="${y}" width="4.3" height="4.3" rx="1.1" fill="${color}"/>`
-  })
-  return `<svg viewBox="0 0 95 95" class="mini-router" role="img" aria-label="Eight highlighted entries in a 16 by 16 expert map">${dots.join('')}</svg>`
+export function expertMap(info, v, selected, mini = false) {
+  const h = resolveHook(s.hooks, v)
+  return `<div class="expert-map ${mini ? 'mini' : ''}">${Array.from(
+    info.router.slice(0, s.native?.n_routed_experts),
+    (score, id) => {
+      const rank = info.ids.slice(0, s.native?.num_experts_per_tok).indexOf(id),
+        ban = h.ban_experts?.includes(id),
+        pin = h.pin_experts?.includes(id)
+      const desc =
+        'Expert #' +
+        id +
+        ' · router ' +
+        pct(score) +
+        (rank === -1 ? '' : ' · share ' + pct(info.scores[rank])) +
+        (ban ? ' · banned' : pin ? ' · pinned' : '')
+      return `<button data-expert="${id}" class="${rank !== -1 ? 'routed' : ''} ${ban ? 'banned' : pin ? 'pinned' : ''}" style="--score:${Math.sqrt(score)}" aria-label="${desc}" title="${desc}" aria-pressed="${id === selected}">${mini ? '' : id}</button>`
+    },
+  ).join('')}</div>`
 }
-
-export function layerInspector(pass, frame, cursor) {
-  const info = pass.layers[cursor - 1]
-  const qsa = sparse(cursor),
-    ple = cursor === 2
-  const title = qsa ? 'Sparse attention' : 'Gated DeltaNet'
-  const blurb = qsa
-    ? '16 heads read ' + (frame.index + 1) + ' token' + (frame.index ? 's' : '')
-    : '32 memory updates'
-  const focusStage = frame.stage === A(cursor) ? 'Attention' : frame.stage === M(cursor) ? 'Experts' : null
-  return `<div class="ins-head"><h2>${icon('Layers', 18)}Layer inspector</h2>
-    <button data-action="panel" class="square" aria-label="Hide inspector" title="Hide inspector">${icon('PanelRightClose', 17)}</button></div>
-    <div class="ins-block layer-block">
-      <div class="layer-step">
-        <button data-action="prevLayer" aria-label="Previous layer" class="square" ${cursor === 1 ? 'disabled' : ''}>${icon('ChevronLeft', 16)}</button>
-        <button data-popup="layers" class="layer-index" aria-label="Choose layer" aria-expanded="false">Layer ${two(cursor)} <span>/ 40</span> ${icon('ChevronDown', 15)}</button>
-        <button data-action="nextLayer" aria-label="Next layer" class="square" ${cursor === 40 ? 'disabled' : ''}>${icon('ChevronRight', 16)}</button>
-      </div>
-      <button class="vector-preview layer-vector" data-action="vector" aria-label="Open layer vector">
-        <span class="ins-line"><span class="ins-title">${esc(clean(pass.text))}</span><span class="mini-link">${focusStage || stageName(frame.stage)} · 2,048 ${icon('Maximize2', 12)}</span></span>
-        <span class="wave">${wave(vectorFor(pass, frame.stage), 96)}</span>
-      </button>
-    </div>
-    <div class="ins-block layer-info">
-      ${ple ? `<button data-action="ple" class="detail-link"><span>${icon('Hash', 17)}N-gram lookup</span><b>16 rows ${icon('ArrowUpRight', 15)}</b></button>` : ''}
-      <button class="detail-link" data-action="attention"><span>${icon('Waypoints', 17)}${title}</span><b>${icon('ArrowUpRight', 16)}</b></button>
-      <span class="note">${blurb}</span>
-    </div>
-    <div class="ins-block layer-info">
-      <button class="detail-link" data-action="experts"><span>${icon('Grid2x2', 16)}Expert routing</span><b>${icon('ArrowUpRight', 16)}</b></button>
-      <button data-action="experts" class="expert-thumb">
-        ${miniRouter(info)}
-        <span><strong>8 <span class="muted">/ 256</span></strong><small>routed + 1 shared</small><small class="winner">#${info.ids[0]} · ${pct(info.scores[0])}</small></span>
-      </button>
-    </div>
-    <div class="layer-actions">
-      <button class="wide-action" data-action="flow">${icon('Workflow', 16)}Matrix flow</button>
-      <button class="outline-button" data-action="matrices" aria-label="Explore matrices">${icon('Grid3x3', 15)}Matrices</button>
-    </div>`
+export function layerInspector(pass, frame, layer, scope = 'visits') {
+  const v = visitInfo(layer, pass),
+    info = pass.layers[v.idx]
+  const { slider, reset } = context(v, scope, info.meta)
+  return `<div class="ins-head"><h2>${icon('Layers', 17)}Visit inspector</h2>${s.live && !s.autoApply ? runButton() : ''}<button class="square" data-action="panel" aria-label="Hide inspector">${icon('PanelRightClose', 16)}</button></div>
+ <div class="ins-block">
+ <div class="layer-step"><button data-action="prevLayer" aria-label="Previous visit" class="square" ${layer === 1 ? 'disabled' : ''}>${icon('ChevronLeft', 16)}</button>${visits(pass, layer)}<button class="square" data-action="nextLayer" aria-label="Next visit" ${layer === visitCount(pass) ? 'disabled' : ''}>${icon('ChevronRight', 16)}</button></div>
+ ${v.isCore ? `<div class="pass-switch">${Array.from({ length: pass.loop_passes }, (_, i) => `<button data-visit="${v.phys + 1 + 12 * i}" aria-pressed="${v.passIdx === i + 1}">P${i + 1}</button>`).join('')}</div>` : ''}
+ </div>
+ <div class="ins-block"><div class="ins-line"><strong class="ins-title">Surgery</strong>${scopeBar(v, scope)}${reset}</div>
+ ${slider('attn_scale', 'Attention', 'Bypass')}${slider('moe_scale', 'MoE', 'Bypass')}
+ ${v.hasMessages ? slider('msg_scale', 'Message', 'Block') + slider('msg_bank_mid_weight', 'Mid L12 share', 'Auto') : ''}
+ ${s.live ? '' : '<div class="note">Choose WebGPU or run <code>npm run live</code></div>'}</div>
+ <div class="ins-block"><div class="ins-line"><button class="ins-title" data-action="experts">Expert routing ${icon('ArrowUpRight', 14)}</button><span class="note">${s.native?.num_experts_per_tok ?? 8} / ${s.native?.n_routed_experts ?? 128} active</span></div>
+ <div class="expert-key"><span>Click expert to pin/ban</span><b>Routed</b> · <b>Pinned</b> · <b>Banned</b></div>
+ ${expertMap(info, v, null, true)}
+ <div class="ins-line"><button class="quiet" data-action="vector">${esc(clean(pass.text).slice(0, 12))} · 2,304 dims</button><button class="quiet" data-action="residual">Block AttnRes ↗</button></div></div>
+ <div class="ins-block lab-links">${[
+   ['attention', 'Attention & Sinks', 'AudioLines'],
+   ['loop', 'Loop & Messages', 'Repeat2'],
+   ['matrices', 'Weight Editor', 'Grid3x3'],
+   ['flow', 'Matrix flow', 'Workflow'],
+ ]
+   .map(([k, label, i]) => `<button data-action="${k}">${icon(i, 15)}${label}</button>`)
+   .join('')}</div>`
 }

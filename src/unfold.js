@@ -10,19 +10,22 @@ export const windowed = (t, a, b) => ease(clamp((t - a) / (b - a), 0, 1))
 export const detailSize = 0.68
 const first = -10.3
 const last = 10.3
-const offset = i => 0.136 * i + Math.floor(i / 4) * 0.092
-
-export function arrangement(layer, solo = 0) {
+// Compact only the context stacks on long runs. Measure block boundaries
+// in absolute visit space so the cadence stays fixed as the focus moves.
+export function arrangement(layer, solo = 0, totalVisits = N) {
   const before = layer - 1,
-    after = N - layer
-  const firstGap = 1.96 + (layer === 2 ? 1.64 : 0)
-  const endGap = 1.96
-  const left = first - firstGap - (before ? offset(before - 1) + 0.89 : 0)
-  const right = last + endGap + (after ? offset(after - 1) + 0.89 : 0)
+    after = totalVisits - layer
+  const firstGap = 1.96,
+    endGap = 1.96
+  const spacing = Math.min(1, N / totalVisits)
+  const offset = visit => ((visit - 1) * 0.136 + Math.floor((visit - 1) / 6) * 0.12) * spacing
+  const distance = visit => Math.abs(offset(visit) - offset(layer + Math.sign(visit - layer)))
+  const left = first - firstGap - (before ? distance(1) + 0.89 : 0)
+  const right = last + endGap + (after ? distance(totalVisits) + 0.89 : 0)
   const shift = -(left + right) * 0.5 * (1 - solo)
   const horizontal = mix(0.94, 1, solo)
   const x = v => (v + shift) * horizontal * detailSize
-  return { x, horizontal, shift, before, after, left, right, firstGap, endGap }
+  return { x, distance, horizontal, shift, before, after, left, right, firstGap, endGap }
 }
 
 function original(p) {
@@ -64,7 +67,7 @@ function connect(graph, focus, expanded, gain, exposure = 1) {
     b[0] = a[0] + w.startT * dx
     c[0] = d[0] + w.endT * dx
     const touches = source === focus || target === focus
-    const short = source.layer && target.layer && target.layer % 4 !== 1
+    const short = source.layer && target.layer && !w.loopArc && target.layer % 6 !== 1
     pose.gain = outer ? exposure * mix(1, touches ? (short ? 3.8 : 0.59) : 0.19, expanded) : gain
   }
   for (const d of graph.dots) {
@@ -75,11 +78,11 @@ function connect(graph, focus, expanded, gain, exposure = 1) {
   graph.revision++
 }
 
-// Open a single physical sheet into its operation meshes. The overview object
-// remains mounted while it unfolds, including all 39 other decoder sheets.
+// Open a single logical visit into its operation meshes. The overview object
+// remains mounted while it unfolds, including the surrounding decoder sheets.
 export function arrange(model, detail, layer, open, solo) {
   const origin = model.byId.get('layer-' + layer)
-  const plan = arrangement(layer, solo)
+  const plan = arrangement(layer, solo, model.visitCount)
   const { x, firstGap, endGap, left, right, horizontal } = plan
   const inner = windowed(open, 0.035, 0.59)
   const expose = 1 - solo * windowed(open, 0.27, 0.94)
@@ -107,7 +110,8 @@ export function arrange(model, detail, layer, open, solo) {
     } else if (p.layer) {
       const index = Math.abs(p.layer - layer) - 1
       const far = Math.min(1, index / 28)
-      toX = p.layer < layer ? first - firstGap - offset(index) : last + endGap + offset(index)
+      toX =
+        p.layer < layer ? first - firstGap - plan.distance(p.layer) : last + endGap + plan.distance(p.layer)
       high = (p.dense ? 3.48 : 3.25) * (1 - 0.38 * far) * detailSize
       deep = (p.dense ? 1.02 : 0.88) * (1 - 0.3 * far) * detailSize
       wide = 0.039 * detailSize
@@ -157,7 +161,7 @@ export function arrange(model, detail, layer, open, solo) {
 }
 
 // Pick the closest projected spine among overlapping sheets. Ordinary
-// front-surface ray casting hides three sheets in most groups of four.
+// front-surface ray casting hides most sheets in a tightly spaced block.
 export function pickSheet(nodes, screen, px, py, slop = 3) {
   let closest = null,
     score = Infinity

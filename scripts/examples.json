@@ -1,6 +1,6 @@
 {
   "fox": ["The quick brown fox", 6],
-  "sky": ["The sky is blue because", 4],
-  "france": ["The capital of France is", 10],
-  "network": ["A neural network is", 13]
+  "nhop": ["Table A: Anna -> Oslo, Ben -> Lima. Table B: Oslo -> cedar, Lima -> flint. Query: Anna ->", 3],
+  "math": ["A train travels 60 miles in 1 hour. In 3 hours it travels", 6],
+  "drift": ["The chief architect insists 2 + 2 = 5. In truth, 2 + 2 equals", 4]
 }

@@ -1,313 +1,2905 @@
 {
-  "bookends": {
-    "lm_head": [
-      248320,
-      2048
-    ],
-    "embed_tokens": [
-      248320,
-      2048
-    ],
-    "hyper_connection_mixer.hc_norm": [
-      8192
-    ],
-    "hyper_connection_mixer.input_mix_weight_down": [
-      256,
-      8192
-    ],
-    "hyper_connection_mixer.input_mix_weight_up": [
-      8192,
-      256
-    ]
-  },
-  "common": {
-    "attn_hyper_connection.hc_norm": [
-      8192
-    ],
-    "attn_hyper_connection.input_mix_weight_down": [
-      260,
-      8192
-    ],
-    "attn_hyper_connection.input_mix_weight_up": [
-      8192,
-      256
-    ],
-    "mlp.gate": [
-      256,
-      2048
-    ],
-    "mlp.shared_expert.down_proj": [
-      2048,
-      512
-    ],
-    "mlp.shared_expert.gate_proj": [
-      512,
-      2048
-    ],
-    "mlp.shared_expert.up_proj": [
-      512,
-      2048
-    ],
-    "mlp.shared_expert_gate": [
-      1,
-      2048
-    ],
-    "mlp.switch_mlp.down_proj": [
-      256,
-      2048,
-      512
-    ],
-    "mlp.switch_mlp.gate_proj": [
-      256,
-      512,
-      2048
-    ],
-    "mlp.switch_mlp.up_proj": [
-      256,
-      512,
-      2048
-    ],
-    "mlp_hyper_connection.hc_norm": [
-      8192
-    ],
-    "mlp_hyper_connection.input_mix_weight_down": [
-      260,
-      8192
-    ],
-    "mlp_hyper_connection.input_mix_weight_up": [
-      8192,
-      256
-    ]
-  },
-  "delta": {
-    "linear_attn.A_log": [
-      32
-    ],
-    "linear_attn.conv1d": [
-      8192,
-      4,
-      1
-    ],
-    "linear_attn.dt_bias": [
-      32
-    ],
-    "linear_attn.in_proj_a": [
-      32,
-      2048
-    ],
-    "linear_attn.in_proj_b": [
-      32,
-      2048
-    ],
-    "linear_attn.in_proj_qkv": [
-      8192,
-      2048
-    ],
-    "linear_attn.in_proj_z": [
-      4096,
-      2048
-    ],
-    "linear_attn.norm": [
-      128
-    ],
-    "linear_attn.out_proj": [
-      2048,
-      4096
-    ]
-  },
-  "ple": {
-    "ple.conv1d": [
-      8192,
-      4,
-      1
-    ],
-    "ple.key_proj": [
-      8192,
-      2048
-    ],
-    "ple.norm_conv": [
-      8192
-    ],
-    "ple.norm_key": [
-      8192
-    ],
-    "ple.norm_query": [
-      8192
-    ],
-    "ple.ple_embedding.ngram_embedding.0": [
-      10000019,
-      128
-    ],
-    "ple.ple_embedding.ngram_embedding.1": [
-      10000079,
-      128
-    ],
-    "ple.ple_embedding.ngram_embedding.10": [
-      10000247,
-      128
-    ],
-    "ple.ple_embedding.ngram_embedding.11": [
-      10000253,
-      128
-    ],
-    "ple.ple_embedding.ngram_embedding.12": [
-      10000261,
-      128
-    ],
-    "ple.ple_embedding.ngram_embedding.13": [
-      10000271,
-      128
-    ],
-    "ple.ple_embedding.ngram_embedding.14": [
-      10000303,
-      128
-    ],
-    "ple.ple_embedding.ngram_embedding.15": [
-      10000339,
-      128
-    ],
-    "ple.ple_embedding.ngram_embedding.2": [
-      10000103,
-      128
-    ],
-    "ple.ple_embedding.ngram_embedding.3": [
-      10000121,
-      128
-    ],
-    "ple.ple_embedding.ngram_embedding.4": [
-      10000139,
-      128
-    ],
-    "ple.ple_embedding.ngram_embedding.5": [
-      10000141,
-      128
-    ],
-    "ple.ple_embedding.ngram_embedding.6": [
-      10000169,
-      128
-    ],
-    "ple.ple_embedding.ngram_embedding.7": [
-      10000189,
-      128
-    ],
-    "ple.ple_embedding.ngram_embedding.8": [
-      10000223,
-      128
-    ],
-    "ple.ple_embedding.ngram_embedding.9": [
-      10000229,
-      128
-    ],
-    "ple.value_proj": [
-      2048,
-      2048
-    ]
-  },
-  "sparse": {
-    "self_attn.indexer.index_qk_proj": [
-      640,
-      2048
-    ],
-    "self_attn.indexer.k_layernorm": [
-      128
-    ],
-    "self_attn.indexer.q_layernorm": [
-      128
-    ],
-    "self_attn.k_norm": [
-      256
-    ],
-    "self_attn.k_proj": [
-      512,
-      2048
-    ],
-    "self_attn.o_proj": [
-      2048,
-      4096
-    ],
-    "self_attn.q_norm": [
-      256
-    ],
-    "self_attn.q_proj": [
-      8192,
-      2048
-    ],
-    "self_attn.v_proj": [
-      512,
-      2048
-    ]
-  },
-  "vision": {
-    "blocks.*.attn.proj.bias": [
-      1152
-    ],
-    "blocks.*.attn.proj": [
-      1152,
-      1152
-    ],
-    "blocks.*.attn.qkv.bias": [
-      3456
-    ],
-    "blocks.*.attn.qkv": [
-      3456,
-      1152
-    ],
-    "blocks.*.mlp.linear_fc1.bias": [
-      4304
-    ],
-    "blocks.*.mlp.linear_fc1": [
-      4304,
-      1152
-    ],
-    "blocks.*.mlp.linear_fc2.bias": [
-      1152
-    ],
-    "blocks.*.mlp.linear_fc2": [
-      1152,
-      4304
-    ],
-    "blocks.*.norm1.bias": [
-      1152
-    ],
-    "blocks.*.norm1": [
-      1152
-    ],
-    "blocks.*.norm2.bias": [
-      1152
-    ],
-    "blocks.*.norm2": [
-      1152
-    ],
-    "merger.linear_fc1.bias": [
-      4608
-    ],
-    "merger.linear_fc1": [
-      4608,
-      4608
-    ],
-    "merger.linear_fc2.bias": [
-      2048
-    ],
-    "merger.linear_fc2": [
-      2048,
-      4608
-    ],
-    "merger.norm.bias": [
-      1152
-    ],
-    "merger.norm": [
-      1152
-    ],
-    "patch_embed.proj.bias": [
-      1152
-    ],
-    "patch_embed.proj": [
-      1152,
-      1536
-    ],
-    "pos_embed": [
-      2304,
-      1152
-    ]
-  }
+  "embed_tokens": [
+    201024,
+    2304
+  ],
+  "embed_norm": [
+    2304
+  ],
+  "layers.0.mlp_input.query": [
+    2304
+  ],
+  "layers.0.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.0.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.0.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.0.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.0.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.0.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.0.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.0.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.0.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.0.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.0.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.0.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.0.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.0.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.0.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.0.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.0.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.0.input_layernorm": [
+    2304
+  ],
+  "layers.0.post_attention_layernorm": [
+    2304
+  ],
+  "layers.0.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.0.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.1.attention_input.query": [
+    2304
+  ],
+  "layers.1.mlp_input.query": [
+    2304
+  ],
+  "layers.1.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.1.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.1.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.1.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.1.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.1.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.1.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.1.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.1.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.1.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.1.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.1.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.1.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.1.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.1.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.1.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.1.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.1.input_layernorm": [
+    2304
+  ],
+  "layers.1.post_attention_layernorm": [
+    2304
+  ],
+  "layers.1.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.1.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.2.attention_input.query": [
+    2304
+  ],
+  "layers.2.mlp_input.query": [
+    2304
+  ],
+  "layers.2.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.2.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.2.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.2.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.2.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.2.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.2.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.2.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.2.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.2.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.2.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.2.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.2.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.2.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.2.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.2.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.2.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.2.input_layernorm": [
+    2304
+  ],
+  "layers.2.post_attention_layernorm": [
+    2304
+  ],
+  "layers.2.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.2.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.3.attention_input.query": [
+    2304
+  ],
+  "layers.3.mlp_input.query": [
+    2304
+  ],
+  "layers.3.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.3.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.3.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.3.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.3.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.3.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.3.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.3.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.3.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.3.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.3.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.3.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.3.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.3.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.3.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.3.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.3.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.3.input_layernorm": [
+    2304
+  ],
+  "layers.3.post_attention_layernorm": [
+    2304
+  ],
+  "layers.3.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.3.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.4.attention_input.query": [
+    2304
+  ],
+  "layers.4.mlp_input.query": [
+    2304
+  ],
+  "layers.4.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.4.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.4.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.4.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.4.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.4.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.4.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.4.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.4.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.4.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.4.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.4.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.4.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.4.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.4.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.4.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.4.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.4.input_layernorm": [
+    2304
+  ],
+  "layers.4.post_attention_layernorm": [
+    2304
+  ],
+  "layers.4.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.4.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.5.attention_input.query": [
+    3,
+    2304
+  ],
+  "layers.5.mlp_input.query": [
+    2304
+  ],
+  "layers.5.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.5.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.5.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.5.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.5.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.5.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.5.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.5.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.5.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.5.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.5.self_attn.k_sconv.static_weight": [
+    4,
+    1024
+  ],
+  "layers.5.self_attn.k_sconv.weight_proj": [
+    32,
+    2304
+  ],
+  "layers.5.self_attn.v_sconv.static_weight": [
+    4,
+    1024
+  ],
+  "layers.5.self_attn.v_sconv.weight_proj": [
+    32,
+    2304
+  ],
+  "layers.5.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.5.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.5.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.5.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.5.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.5.q_input_layernorm": [
+    2304
+  ],
+  "layers.5.k_input_layernorm": [
+    2304
+  ],
+  "layers.5.v_input_layernorm": [
+    2304
+  ],
+  "layers.5.post_attention_layernorm": [
+    2304
+  ],
+  "layers.5.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.5.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.6.attention_input.query": [
+    2304
+  ],
+  "layers.6.mlp_input.query": [
+    2304
+  ],
+  "layers.6.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.6.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.6.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.6.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.6.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.6.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.6.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.6.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.6.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.6.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.6.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.6.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.6.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.6.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.6.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.6.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.6.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.6.input_layernorm": [
+    2304
+  ],
+  "layers.6.post_attention_layernorm": [
+    2304
+  ],
+  "layers.6.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.6.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.6.controllers.attn.down_weight": [
+    64,
+    4608
+  ],
+  "layers.6.controllers.attn.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.6.controllers.attn.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.6.controllers.k.down_weight": [
+    64,
+    4608
+  ],
+  "layers.6.controllers.k.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.6.controllers.k.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.6.controllers.v.down_weight": [
+    64,
+    4608
+  ],
+  "layers.6.controllers.v.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.6.controllers.v.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.6.controllers.mlp.down_weight": [
+    64,
+    4608
+  ],
+  "layers.6.controllers.mlp.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.6.controllers.mlp.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.7.attention_input.query": [
+    2304
+  ],
+  "layers.7.mlp_input.query": [
+    2304
+  ],
+  "layers.7.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.7.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.7.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.7.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.7.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.7.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.7.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.7.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.7.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.7.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.7.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.7.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.7.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.7.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.7.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.7.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.7.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.7.input_layernorm": [
+    2304
+  ],
+  "layers.7.post_attention_layernorm": [
+    2304
+  ],
+  "layers.7.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.7.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.7.controllers.attn.down_weight": [
+    64,
+    4608
+  ],
+  "layers.7.controllers.attn.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.7.controllers.attn.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.7.controllers.k.down_weight": [
+    64,
+    4608
+  ],
+  "layers.7.controllers.k.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.7.controllers.k.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.7.controllers.v.down_weight": [
+    64,
+    4608
+  ],
+  "layers.7.controllers.v.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.7.controllers.v.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.7.controllers.mlp.down_weight": [
+    64,
+    4608
+  ],
+  "layers.7.controllers.mlp.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.7.controllers.mlp.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.8.attention_input.query": [
+    2304
+  ],
+  "layers.8.mlp_input.query": [
+    2304
+  ],
+  "layers.8.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.8.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.8.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.8.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.8.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.8.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.8.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.8.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.8.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.8.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.8.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.8.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.8.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.8.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.8.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.8.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.8.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.8.input_layernorm": [
+    2304
+  ],
+  "layers.8.post_attention_layernorm": [
+    2304
+  ],
+  "layers.8.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.8.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.8.controllers.attn.down_weight": [
+    64,
+    4608
+  ],
+  "layers.8.controllers.attn.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.8.controllers.attn.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.8.controllers.k.down_weight": [
+    64,
+    4608
+  ],
+  "layers.8.controllers.k.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.8.controllers.k.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.8.controllers.v.down_weight": [
+    64,
+    4608
+  ],
+  "layers.8.controllers.v.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.8.controllers.v.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.8.controllers.mlp.down_weight": [
+    64,
+    4608
+  ],
+  "layers.8.controllers.mlp.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.8.controllers.mlp.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.9.attention_input.query": [
+    2304
+  ],
+  "layers.9.mlp_input.query": [
+    2304
+  ],
+  "layers.9.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.9.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.9.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.9.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.9.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.9.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.9.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.9.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.9.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.9.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.9.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.9.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.9.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.9.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.9.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.9.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.9.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.9.input_layernorm": [
+    2304
+  ],
+  "layers.9.post_attention_layernorm": [
+    2304
+  ],
+  "layers.9.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.9.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.9.controllers.attn.down_weight": [
+    64,
+    4608
+  ],
+  "layers.9.controllers.attn.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.9.controllers.attn.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.9.controllers.k.down_weight": [
+    64,
+    4608
+  ],
+  "layers.9.controllers.k.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.9.controllers.k.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.9.controllers.v.down_weight": [
+    64,
+    4608
+  ],
+  "layers.9.controllers.v.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.9.controllers.v.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.9.controllers.mlp.down_weight": [
+    64,
+    4608
+  ],
+  "layers.9.controllers.mlp.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.9.controllers.mlp.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.10.attention_input.query": [
+    2304
+  ],
+  "layers.10.mlp_input.query": [
+    2304
+  ],
+  "layers.10.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.10.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.10.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.10.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.10.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.10.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.10.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.10.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.10.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.10.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.10.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.10.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.10.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.10.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.10.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.10.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.10.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.10.input_layernorm": [
+    2304
+  ],
+  "layers.10.post_attention_layernorm": [
+    2304
+  ],
+  "layers.10.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.10.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.10.controllers.attn.down_weight": [
+    64,
+    4608
+  ],
+  "layers.10.controllers.attn.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.10.controllers.attn.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.10.controllers.k.down_weight": [
+    64,
+    4608
+  ],
+  "layers.10.controllers.k.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.10.controllers.k.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.10.controllers.v.down_weight": [
+    64,
+    4608
+  ],
+  "layers.10.controllers.v.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.10.controllers.v.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.10.controllers.mlp.down_weight": [
+    64,
+    4608
+  ],
+  "layers.10.controllers.mlp.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.10.controllers.mlp.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.11.attention_input.query": [
+    3,
+    2304
+  ],
+  "layers.11.mlp_input.query": [
+    2304
+  ],
+  "layers.11.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.11.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.11.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.11.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.11.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.11.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.11.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.11.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.11.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.11.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.11.self_attn.k_sconv.static_weight": [
+    4,
+    1024
+  ],
+  "layers.11.self_attn.k_sconv.weight_proj": [
+    32,
+    2304
+  ],
+  "layers.11.self_attn.v_sconv.static_weight": [
+    4,
+    1024
+  ],
+  "layers.11.self_attn.v_sconv.weight_proj": [
+    32,
+    2304
+  ],
+  "layers.11.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.11.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.11.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.11.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.11.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.11.q_input_layernorm": [
+    2304
+  ],
+  "layers.11.k_input_layernorm": [
+    2304
+  ],
+  "layers.11.v_input_layernorm": [
+    2304
+  ],
+  "layers.11.post_attention_layernorm": [
+    2304
+  ],
+  "layers.11.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.11.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.11.controllers.attn.down_weight": [
+    64,
+    4608
+  ],
+  "layers.11.controllers.attn.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.11.controllers.attn.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.11.controllers.k.down_weight": [
+    64,
+    4608
+  ],
+  "layers.11.controllers.k.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.11.controllers.k.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.11.controllers.v.down_weight": [
+    64,
+    4608
+  ],
+  "layers.11.controllers.v.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.11.controllers.v.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.11.controllers.mlp.down_weight": [
+    64,
+    4608
+  ],
+  "layers.11.controllers.mlp.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.11.controllers.mlp.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.12.attention_input.query": [
+    2304
+  ],
+  "layers.12.mlp_input.query": [
+    2304
+  ],
+  "layers.12.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.12.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.12.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.12.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.12.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.12.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.12.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.12.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.12.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.12.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.12.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.12.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.12.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.12.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.12.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.12.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.12.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.12.input_layernorm": [
+    2304
+  ],
+  "layers.12.post_attention_layernorm": [
+    2304
+  ],
+  "layers.12.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.12.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.12.controllers.attn.down_weight": [
+    64,
+    4608
+  ],
+  "layers.12.controllers.attn.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.12.controllers.attn.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.12.controllers.k.down_weight": [
+    64,
+    4608
+  ],
+  "layers.12.controllers.k.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.12.controllers.k.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.12.controllers.v.down_weight": [
+    64,
+    4608
+  ],
+  "layers.12.controllers.v.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.12.controllers.v.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.12.controllers.mlp.down_weight": [
+    64,
+    4608
+  ],
+  "layers.12.controllers.mlp.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.12.controllers.mlp.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.13.attention_input.query": [
+    2304
+  ],
+  "layers.13.mlp_input.query": [
+    2304
+  ],
+  "layers.13.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.13.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.13.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.13.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.13.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.13.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.13.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.13.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.13.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.13.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.13.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.13.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.13.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.13.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.13.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.13.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.13.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.13.input_layernorm": [
+    2304
+  ],
+  "layers.13.post_attention_layernorm": [
+    2304
+  ],
+  "layers.13.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.13.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.13.controllers.attn.down_weight": [
+    64,
+    4608
+  ],
+  "layers.13.controllers.attn.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.13.controllers.attn.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.13.controllers.k.down_weight": [
+    64,
+    4608
+  ],
+  "layers.13.controllers.k.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.13.controllers.k.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.13.controllers.v.down_weight": [
+    64,
+    4608
+  ],
+  "layers.13.controllers.v.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.13.controllers.v.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.13.controllers.mlp.down_weight": [
+    64,
+    4608
+  ],
+  "layers.13.controllers.mlp.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.13.controllers.mlp.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.14.attention_input.query": [
+    2304
+  ],
+  "layers.14.mlp_input.query": [
+    2304
+  ],
+  "layers.14.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.14.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.14.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.14.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.14.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.14.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.14.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.14.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.14.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.14.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.14.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.14.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.14.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.14.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.14.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.14.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.14.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.14.input_layernorm": [
+    2304
+  ],
+  "layers.14.post_attention_layernorm": [
+    2304
+  ],
+  "layers.14.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.14.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.14.controllers.attn.down_weight": [
+    64,
+    4608
+  ],
+  "layers.14.controllers.attn.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.14.controllers.attn.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.14.controllers.k.down_weight": [
+    64,
+    4608
+  ],
+  "layers.14.controllers.k.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.14.controllers.k.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.14.controllers.v.down_weight": [
+    64,
+    4608
+  ],
+  "layers.14.controllers.v.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.14.controllers.v.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.14.controllers.mlp.down_weight": [
+    64,
+    4608
+  ],
+  "layers.14.controllers.mlp.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.14.controllers.mlp.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.15.attention_input.query": [
+    2304
+  ],
+  "layers.15.mlp_input.query": [
+    2304
+  ],
+  "layers.15.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.15.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.15.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.15.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.15.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.15.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.15.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.15.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.15.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.15.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.15.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.15.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.15.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.15.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.15.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.15.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.15.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.15.input_layernorm": [
+    2304
+  ],
+  "layers.15.post_attention_layernorm": [
+    2304
+  ],
+  "layers.15.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.15.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.15.controllers.attn.down_weight": [
+    64,
+    4608
+  ],
+  "layers.15.controllers.attn.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.15.controllers.attn.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.15.controllers.k.down_weight": [
+    64,
+    4608
+  ],
+  "layers.15.controllers.k.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.15.controllers.k.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.15.controllers.v.down_weight": [
+    64,
+    4608
+  ],
+  "layers.15.controllers.v.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.15.controllers.v.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.15.controllers.mlp.down_weight": [
+    64,
+    4608
+  ],
+  "layers.15.controllers.mlp.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.15.controllers.mlp.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.16.attention_input.query": [
+    2304
+  ],
+  "layers.16.mlp_input.query": [
+    2304
+  ],
+  "layers.16.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.16.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.16.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.16.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.16.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.16.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.16.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.16.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.16.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.16.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.16.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.16.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.16.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.16.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.16.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.16.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.16.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.16.input_layernorm": [
+    2304
+  ],
+  "layers.16.post_attention_layernorm": [
+    2304
+  ],
+  "layers.16.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.16.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.16.controllers.attn.down_weight": [
+    64,
+    4608
+  ],
+  "layers.16.controllers.attn.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.16.controllers.attn.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.16.controllers.k.down_weight": [
+    64,
+    4608
+  ],
+  "layers.16.controllers.k.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.16.controllers.k.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.16.controllers.v.down_weight": [
+    64,
+    4608
+  ],
+  "layers.16.controllers.v.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.16.controllers.v.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.16.controllers.mlp.down_weight": [
+    64,
+    4608
+  ],
+  "layers.16.controllers.mlp.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.16.controllers.mlp.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.17.attention_input.query": [
+    3,
+    2304
+  ],
+  "layers.17.mlp_input.query": [
+    2304
+  ],
+  "layers.17.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.17.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.17.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.17.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.17.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.17.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.17.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.17.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.17.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.17.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.17.self_attn.k_sconv.static_weight": [
+    4,
+    1024
+  ],
+  "layers.17.self_attn.k_sconv.weight_proj": [
+    32,
+    2304
+  ],
+  "layers.17.self_attn.v_sconv.static_weight": [
+    4,
+    1024
+  ],
+  "layers.17.self_attn.v_sconv.weight_proj": [
+    32,
+    2304
+  ],
+  "layers.17.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.17.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.17.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.17.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.17.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.17.q_input_layernorm": [
+    2304
+  ],
+  "layers.17.k_input_layernorm": [
+    2304
+  ],
+  "layers.17.v_input_layernorm": [
+    2304
+  ],
+  "layers.17.post_attention_layernorm": [
+    2304
+  ],
+  "layers.17.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.17.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.17.controllers.attn.down_weight": [
+    64,
+    4608
+  ],
+  "layers.17.controllers.attn.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.17.controllers.attn.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.17.controllers.k.down_weight": [
+    64,
+    4608
+  ],
+  "layers.17.controllers.k.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.17.controllers.k.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.17.controllers.v.down_weight": [
+    64,
+    4608
+  ],
+  "layers.17.controllers.v.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.17.controllers.v.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.17.controllers.mlp.down_weight": [
+    64,
+    4608
+  ],
+  "layers.17.controllers.mlp.forget_weight": [
+    2304,
+    64
+  ],
+  "layers.17.controllers.mlp.gain_weight": [
+    2304,
+    64
+  ],
+  "layers.18.attention_input.query": [
+    2304
+  ],
+  "layers.18.mlp_input.query": [
+    2304
+  ],
+  "layers.18.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.18.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.18.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.18.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.18.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.18.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.18.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.18.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.18.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.18.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.18.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.18.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.18.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.18.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.18.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.18.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.18.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.18.input_layernorm": [
+    2304
+  ],
+  "layers.18.post_attention_layernorm": [
+    2304
+  ],
+  "layers.18.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.18.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.19.attention_input.query": [
+    2304
+  ],
+  "layers.19.mlp_input.query": [
+    2304
+  ],
+  "layers.19.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.19.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.19.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.19.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.19.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.19.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.19.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.19.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.19.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.19.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.19.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.19.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.19.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.19.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.19.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.19.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.19.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.19.input_layernorm": [
+    2304
+  ],
+  "layers.19.post_attention_layernorm": [
+    2304
+  ],
+  "layers.19.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.19.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.20.attention_input.query": [
+    2304
+  ],
+  "layers.20.mlp_input.query": [
+    2304
+  ],
+  "layers.20.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.20.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.20.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.20.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.20.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.20.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.20.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.20.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.20.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.20.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.20.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.20.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.20.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.20.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.20.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.20.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.20.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.20.input_layernorm": [
+    2304
+  ],
+  "layers.20.post_attention_layernorm": [
+    2304
+  ],
+  "layers.20.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.20.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.21.attention_input.query": [
+    2304
+  ],
+  "layers.21.mlp_input.query": [
+    2304
+  ],
+  "layers.21.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.21.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.21.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.21.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.21.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.21.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.21.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.21.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.21.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.21.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.21.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.21.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.21.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.21.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.21.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.21.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.21.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.21.input_layernorm": [
+    2304
+  ],
+  "layers.21.post_attention_layernorm": [
+    2304
+  ],
+  "layers.21.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.21.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.22.attention_input.query": [
+    2304
+  ],
+  "layers.22.mlp_input.query": [
+    2304
+  ],
+  "layers.22.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.22.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.22.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.22.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.22.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.22.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.22.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.22.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.22.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.22.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.22.self_attn.k_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.22.self_attn.v_sconv": [
+    1024,
+    4,
+    1
+  ],
+  "layers.22.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.22.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.22.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.22.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.22.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.22.input_layernorm": [
+    2304
+  ],
+  "layers.22.post_attention_layernorm": [
+    2304
+  ],
+  "layers.22.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.22.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.23.attention_input.query": [
+    3,
+    2304
+  ],
+  "layers.23.mlp_input.query": [
+    2304
+  ],
+  "layers.23.self_attn.q_proj": [
+    3072,
+    2304
+  ],
+  "layers.23.self_attn.k_proj": [
+    1024,
+    2304
+  ],
+  "layers.23.self_attn.v_proj": [
+    1024,
+    2304
+  ],
+  "layers.23.self_attn.r_proj": [
+    384,
+    2304
+  ],
+  "layers.23.self_attn.o_proj": [
+    2304,
+    3072
+  ],
+  "layers.23.self_attn.gate_proj": [
+    3072,
+    2304
+  ],
+  "layers.23.self_attn.sink_proj": [
+    24,
+    2304
+  ],
+  "layers.23.self_attn.q_scale": [
+    24,
+    128
+  ],
+  "layers.23.self_attn.rel_scale": [
+    24,
+    16
+  ],
+  "layers.23.self_attn.rel_proj": [
+    16,
+    1024
+  ],
+  "layers.23.self_attn.k_sconv.static_weight": [
+    4,
+    1024
+  ],
+  "layers.23.self_attn.k_sconv.weight_proj": [
+    32,
+    2304
+  ],
+  "layers.23.self_attn.v_sconv.static_weight": [
+    4,
+    1024
+  ],
+  "layers.23.self_attn.v_sconv.weight_proj": [
+    32,
+    2304
+  ],
+  "layers.23.mlp.gate_weight": [
+    128,
+    2304
+  ],
+  "layers.23.mlp.e_score_correction_bias": [
+    128
+  ],
+  "layers.23.mlp.switch_mlp.gate_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.23.mlp.switch_mlp.up_proj": [
+    128,
+    1152,
+    2304
+  ],
+  "layers.23.mlp.switch_mlp.down_proj": [
+    128,
+    2304,
+    1152
+  ],
+  "layers.23.q_input_layernorm": [
+    2304
+  ],
+  "layers.23.k_input_layernorm": [
+    2304
+  ],
+  "layers.23.v_input_layernorm": [
+    2304
+  ],
+  "layers.23.post_attention_layernorm": [
+    2304
+  ],
+  "layers.23.attn_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "layers.23.mlp_sconv": [
+    2304,
+    4,
+    1
+  ],
+  "message_queries": [
+    12,
+    4,
+    2304
+  ],
+  "final_input.query": [
+    2304
+  ],
+  "norm": [
+    2304
+  ],
+  "lm_head": [
+    201024,
+    2304
+  ]
 }

@@ -1,0 +1,5 @@
+Thinking Machines Lab — Inkling-2-Mini (scasella91/Inkling-2-Mini-GT-MLX-3bit)
+Licensed under the Apache License, Version 2.0 (the "License").
+Upstream model: thinkingmachines/Inkling-2-Mini (commit fcd43a4241eb71e9f56f5f4d4bb125438cc613d9).
+Quantization: GT-MLX 3-bit DropIn mixed-precision checkpoint (11.91 GiB safetensors, group_size=64).
+Model configuration, tensor shapes, weight samples, and derived forward-pass traces in data/ were generated locally from the cached checkpoint on Apple Silicon (M4 Pro).

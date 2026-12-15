@@ -1,5 +1,8 @@
 import { Vector3 } from 'three'
 import { curve, textureBytes } from './gl.js'
+import { diffColor } from './divergence.js'
+
+const tint = p => (p.diffMode ? diffColor(p.divergence) : p.color)
 
 // For machines without WebGL2 keep the same graph, 3D camera, paths and trace.
 export class CanvasRenderer {
@@ -7,6 +10,14 @@ export class CanvasRenderer {
     this.ctx = canvas.getContext('2d', { alpha: false })
     this.canvas = canvas
     this.resources = new Map()
+  }
+  clear() {
+    for (const plates of this.resources.values()) {
+      for (const { texture } of plates) texture.width = texture.height = 0
+    }
+    this.resources.clear()
+    this.graphs = []
+    this.plates = []
   }
   load(...graphs) {
     this.graphs = graphs.filter(Boolean)
@@ -16,7 +27,7 @@ export class CanvasRenderer {
         const texture = document.createElement('canvas')
         texture.width = p.cols * 7
         texture.height = p.rows * 7
-        return { p, texture }
+        return { p, texture, data: new Uint8Array(p.rows * p.cols * 4) }
       })
       this.resources.set(graph, plates)
       return plates
@@ -30,24 +41,28 @@ export class CanvasRenderer {
     this.canvas.height = h * dpr
   }
   update(graph, pass, layer, subset) {
-    for (const { p, texture } of this.resources.get(graph)) {
-      if (subset && !subset.includes(p.layer)) continue
-      const data = new Uint8Array(p.rows * p.cols * 4)
-      textureBytes(p, pass, layer, data)
-      const g = texture.getContext('2d')
-      g.globalAlpha = 1
-      g.fillStyle = '#030716'
-      g.fillRect(0, 0, texture.width, texture.height)
-      g.fillStyle = p.color
-      g.globalAlpha = 0.13
-      g.fillRect(0, 0, texture.width, texture.height)
-      for (let j = 0; j < data.length / 4; j++) {
-        g.fillStyle = data[j * 4 + 3] ? '#ffdfaa' : p.color
-        g.globalAlpha = 0.27 + (0.73 * data[j * 4]) / 255
-        g.beginPath()
-        g.arc(((j % p.cols) + 0.5) * 7, (Math.floor(j / p.cols) + 0.5) * 7, 2.25, 0, 2 * Math.PI)
-        g.fill()
-      }
+    for (const obj of this.resources.get(graph)) {
+      if (subset && !subset.includes(obj.p.layer)) continue
+      textureBytes(obj.p, pass, layer, obj.data)
+      this.paint(obj)
+    }
+  }
+  paint(obj) {
+    const { p, texture, data } = obj
+    const color = (obj.color = tint(p))
+    const g = texture.getContext('2d')
+    g.globalAlpha = 1
+    g.fillStyle = '#030716'
+    g.fillRect(0, 0, texture.width, texture.height)
+    g.fillStyle = color
+    g.globalAlpha = p.diffMode ? 0.42 : 0.13
+    g.fillRect(0, 0, texture.width, texture.height)
+    for (let j = 0; j < data.length / 4; j++) {
+      g.fillStyle = !p.diffMode && data[j * 4 + 3] ? '#ffdfaa' : color
+      g.globalAlpha = (p.diffMode ? 0.6 : 1) * (0.27 + (0.73 * data[j * 4]) / 255)
+      g.beginPath()
+      g.arc(((j % p.cols) + 0.5) * 7, (Math.floor(j / p.cols) + 0.5) * 7, 2.25, 0, 2 * Math.PI)
+      g.fill()
     }
   }
   select(x, y) {
@@ -92,6 +107,7 @@ export class CanvasRenderer {
           [x2, y2] = point(d)
         const [x1c, y1c] = point(b),
           [x2c, y2c] = point(c)
+        g.lineWidth = wire.message || wire.loopArc ? 1.5 : 0.78
         g.strokeStyle = wire.phase < 0.5 ? wire.from : wire.to
         const active = state.phase >= wire.t0 && state.phase <= wire.t1
         g.globalAlpha = Math.min(1, wire.alpha * gain * (state.tracing ? (active ? 3 : 0.45) : 1.3))
@@ -111,11 +127,12 @@ export class CanvasRenderer {
         [-1, -1],
       ].map(([a, b]) => point([x, y + (b * h) / 2, z + (a * d) / 2]))
     }
-    const order = p => (p.id === state.hover ? 2 : p.layer === state.current ? 1 : 0)
+    const order = p => (p.id === state.hover ? 3 : p.edited ? 2 : p.layer === state.current ? 1 : 0)
     this.plates.sort((a, b) => order(a.p) - order(b.p) || b.corners[0][2] - a.corners[0][2])
     for (const obj of this.plates) {
       const { p, corners, texture } = obj
       if (p.pose.opacity < 0.002) continue
+      if (obj.color !== tint(p)) this.paint(obj)
       const path = (obj.path = new Path2D())
       for (const [x, y] of corners) path.lineTo(x, y)
       path.closePath()
@@ -136,10 +153,10 @@ export class CanvasRenderer {
       )
       g.drawImage(texture, 0, 0)
       g.restore()
-      g.globalAlpha = (lit ? 1 : p.opacity) * p.pose.opacity
-      g.lineWidth = lit ? 2 : 1.1
-      g.shadowColor = g.strokeStyle = p.color
-      g.shadowBlur = lit ? 18 : 7
+      g.globalAlpha = (lit || p.edited ? 1 : p.opacity) * p.pose.opacity
+      g.lineWidth = p.edited ? 2.4 : lit ? 2 : 1.1
+      g.shadowColor = g.strokeStyle = p.edited ? '#ff8f57' : obj.color
+      g.shadowBlur = p.edited ? 0 : (lit ? 18 : 7) * (p.diffMode ? 0.82 : 1)
       g.stroke(path)
     }
     g.shadowBlur = 0
@@ -148,7 +165,7 @@ export class CanvasRenderer {
       if (!graph.visible) continue
       for (const d of graph.dots) dot(d.pose.p, d.color, d.radius / 2, d.intensity * 0.7 * d.pose.gain)
       for (const wire of graph.cables) {
-        if (!wire.spark) continue
+        if (!wire.spark || wire.blocked) continue
         const t = state.tracing
           ? (state.phase - wire.t0) / (wire.t1 - wire.t0)
           : (wire.phase + state.time * wire.speed) % 1

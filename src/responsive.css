@@ -36,139 +36,9 @@
     font-size: 37px;
   }
 }
-@media (max-height: 840px) and (min-width: 851px) {
-  :root {
-    --header: 62px;
-    --gap: 16px;
-  }
-  #inspector {
-    --spacing: 16px;
-  }
-  .ins-head {
-    padding-block: 9px;
-  }
-  .ins-block .wave {
-    height: 66px;
-  }
-  .ins-block .layer-vector .wave {
-    height: 39px;
-  }
-  .ins-bottom {
-    margin-top: 13px;
-  }
-  .ins-block .predictions {
-    gap: 9px;
-  }
-  .expert-thumb {
-    padding-top: 9px;
-  }
-  .mini-router {
-    height: 77px;
-  }
-  .layer-block .layer-vector {
-    margin-top: 11px;
-  }
-  .stage-top {
-    padding-top: 1px;
-  }
-  .stage-foot {
-    padding-bottom: 0;
-  }
-  .layer-actions .wide-action {
-    min-height: 34px;
-  }
-  .timeline {
-    height: 31px;
-  }
-}
-@media (max-height: 765px) and (min-width: 851px) {
-  :root {
-    --header: 58px;
-    --gap: 13px;
-  }
-  #inspector {
-    --spacing: 13px;
-  }
-  #player {
-    padding-block: 11px;
-  }
-  .model-stats {
-    margin-top: 4px;
-  }
-  .play {
-    width: 38px;
-    height: 38px;
-  }
-  .timeline {
-    height: 27px;
-  }
-  .ins-head {
-    padding-block: 7px;
-  }
-  .ins-bottom {
-    margin-top: 9px;
-  }
-  .ins-block .wave {
-    height: 58px;
-  }
-  .ins-block .layer-vector .wave {
-    height: 32px;
-  }
-  .ins-block .predictions {
-    gap: 8px;
-  }
-  .layer-actions .wide-action {
-    min-height: 32px;
-  }
-  .layer-block .layer-vector {
-    margin-top: 7px;
-  }
-  .mini-router {
-    height: 71px;
-  }
-  .ins-block.layer-info {
-    padding-block: 9px;
-  }
-  .annotation {
-    font-size: 12px;
-  }
-}
-@media (max-height: 710px) and (min-width: 851px) {
-  #inspector {
-    --spacing: 11px;
-  }
-  .ins-bottom {
-    display: none;
-  }
-  .ins-block .wave {
-    height: 53px;
-  }
-  .ins-block .layer-vector .wave {
-    height: 26px;
-  }
-  .focus-token {
-    font-size: 24px;
-  }
-  .ins-block .predictions {
-    gap: 7px;
-  }
-  .ins-head {
-    padding-block: 5px;
-  }
-  .layer-step .square {
-    width: 24px;
-    height: 24px;
-  }
-  .expert-thumb {
-    padding-top: 5px;
-  }
-  .layer-index {
-    font-size: 15px;
-  }
-}
 @media (max-width: 1140px) {
   :root {
-    --side: 273px;
+    --side: 319px;
     --pad: 20px;
   }
   .instructions {
@@ -204,7 +74,7 @@
     font-size: 12px;
   }
   #inspector {
-    --inset: 16px;
+    --inset: 13px;
   }
   .optional {
     display: none;
@@ -228,7 +98,6 @@
 }
 @media (max-width: 980px) {
   .extended,
-  .instructions span:last-child,
   .header-tools .divider {
     display: none;
   }
@@ -921,5 +790,623 @@ body.focus-mode #app:not(.scale-view) .navbar {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+@media (max-width: 1220px) {
+  .navbar nav {
+    gap: 13px;
+  }
+  .header-tools {
+    gap: 10px;
+  }
+  .brand {
+    gap: 6px;
+    font-size: 19px;
+  }
+  .header-tools .text-button span,
+  .header-tools .divider {
+    display: none;
+  }
+  #engine {
+    font-size: 10px;
+    padding: 4px 6px;
+  }
+}
+@media (max-width: 1140px) {
+  .navbar nav button svg,
+  .extended {
+    display: none;
+  }
+  #now-text {
+    max-width: 215px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .model-stats {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+@media (max-width: 980px) {
+  .navbar nav {
+    gap: 9px;
+  }
+  .header-tools {
+    gap: 7px;
+  }
+  .brand {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0 5px;
+  }
+  .brand svg {
+    grid-row: 1/3;
+  }
+  #engine {
+    border: 0;
+    background: transparent !important;
+    padding: 0;
+    font-size: 9px;
+  }
+  .navbar nav button {
+    font-size: 12px;
+  }
+  .brand span {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 850px) {
+  #inspector {
+    display: block;
+    max-height: none;
+    --inset: 18px;
+    --spacing: 15px;
+  }
+  #inspector .ins-block + .ins-block {
+    border: 0;
+    border-top: 1px solid var(--line-dim);
+  }
+  #inspector .ins-block {
+    padding: var(--spacing) var(--inset);
+  }
+  #inspector .expert-map.mini button {
+    height: 18px;
+  }
+  .navbar {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 54px 40px;
+  }
+  :root {
+    --header: 94px;
+  }
+  .navbar nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+    justify-content: space-around;
+  }
+  .lab-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+  .lab-tools .scope {
+    margin-left: 0;
+  }
+  .dialog-tools .select-label {
+    min-width: 0;
+  }
+  .expert-map {
+    gap: 2px;
+  }
+  .expert-map button {
+    height: 23px;
+    font-size: 10px;
+  }
+  .weight-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #weight-map .heat-wrap {
+    max-width: 340px;
+    margin: auto;
+  }
+  .lab-card {
+    padding: 12px;
+  }
+  .select-label select {
+    max-width: 100%;
+  }
+}
+@media (max-width: 660px) {
+  .navbar nav button {
+    padding: 0;
+    min-width: 0;
+    font-size: clamp(10px, 2.9vw, 12px);
+  }
+  .navbar nav {
+    gap: 6px;
+    justify-content: space-between;
+  }
+  #inspector {
+    --inset: 14px;
+  }
+  #inspector .expert-map.mini button {
+    height: 14px;
+  }
+  .header-tools .text-button {
+    width: 27px;
+  }
+  .header-tools {
+    gap: 5px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .brand svg {
+    width: 27px;
+  }
+  #edits {
+    font-size: 10px;
+    padding: 4px 7px;
+  }
+  #layers-menu {
+    display: none;
+  }
+  .is-layer .stage-top .model-stats {
+    white-space: normal;
+  }
+  .model-stats {
+    gap: 4px 6px;
+  }
+  .stage-top {
+    gap: 0;
+  }
+  #now-text {
+    max-width: 65vw;
+  }
+  .lab-card .adjust span {
+    min-width: 65px;
+  }
+  .scope button {
+    padding: 3px 6px;
+  }
+  .adjust {
+    gap: 5px;
+  }
+  .lab-links button {
+    font-size: 10px;
+  }
+  .expert-map:not(.mini) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .mix-row {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .mix-row span {
+    width: 100%;
+  }
+  .lens-table td,
+  dialog td,
+  dialog th {
+    font-size: 10px;
+    padding: 4px 2px;
+  }
+  .lens-table button {
+    white-space: normal;
+    text-align: left;
+  }
+  .norms,
+  .depth {
+    flex-wrap: wrap;
+  }
+  .depth .select-label {
+    margin-left: 0;
+  }
+  .dialog-body {
+    overflow-wrap: anywhere;
+  }
+  .head-row {
+    grid-template-columns: 19px minmax(0, 1fr) 76px;
+    gap: 4px;
+  }
+  .row.pan input {
+    width: 65px;
+  }
+  .row.pan {
+    gap: 5px;
+  }
+  .lab-card .row button {
+    white-space: normal;
+  }
+  .weight-tools .select-label:nth-child(2) {
+    width: 100%;
+    flex-basis: 100%;
+  }
+  .guide-tabs {
+    flex-wrap: wrap;
+  }
+  .lab-card code {
+    font-size: 10px;
+  }
+}
+@media (max-width: 380px) {
+  .scope button {
+    font-size: 10px;
+  }
+  #inspector {
+    --inset: 10px;
+  }
+  #inspector .ins-line {
+    gap: 4px;
+  }
+  #inspector .ins-title {
+    font-size: 12px;
+  }
+  #inspector .adjust {
+    gap: 4px;
+  }
+  .adjust button {
+    width: 46px;
+    font-size: 10px;
+  }
+  #inspector .lab-links button {
+    font-size: 10px;
+    white-space: normal;
+  }
+}
+@media (max-width: 660px) {
+  #now-text {
+    max-width: calc(100vw - 232px);
+  }
+  .stage-top #model-stats {
+    row-gap: 2px;
+  }
+  .lab-card #preset {
+    white-space: normal;
+    text-align: left;
+  }
+  .dialog-body .row .select-label {
+    min-width: 0;
+  }
+  .dialog-body .row select {
+    max-width: 100%;
+  }
+  .lab-card .adjust span {
+    max-width: 86px;
+  }
+}
+/* Desktop density is set in one cascade. Keep the inspector intrinsic
+   so that exceptionally short windows still have a scroll fallback. */
+@media (min-width: 851px) {
+  #inspector:has(.rack) {
+    --spacing: 8px;
+  }
+  #inspector:has(.rack) .wave {
+    height: 40px;
+  }
+  #inspector:has(.rack) .predictions {
+    gap: 4px;
+  }
+  #inspector:has(.rack) .lens-strip button {
+    padding-block: 3px;
+  }
+  #inspector:has(.rack) .focus-token {
+    font-size: 24px;
+  }
+  #inspector:has(.live-block > .note) {
+    --spacing: 10px;
+  }
+  .is-layer #inspector {
+    --spacing: clamp(8px, 1vh, 15px);
+  }
+  #inspector .adjust {
+    min-height: 26px;
+    margin-top: 5px;
+  }
+  #inspector .expert-map.mini {
+    margin-block: 7px;
+  }
+  #inspector .expert-map.mini button {
+    height: clamp(11px, 1.32vh, 16px);
+  }
+  #inspector .lab-links button {
+    min-height: 29px;
+    padding-block: 4px;
+  }
+}
+@media (min-width: 851px) and (max-height: 900px) {
+  #inspector,
+  #inspector:has(.live-block > .note),
+  .is-layer #inspector {
+    --spacing: clamp(6px, calc(6vh - 44px), 10px);
+  }
+  #inspector:has(.rack) {
+    --spacing: clamp(4px, calc(5vh - 38px), 6px);
+  }
+  #inspector .adjust {
+    min-height: 24px;
+    margin-top: 4px;
+  }
+  #inspector .expert-map.mini {
+    gap: 2px;
+  }
+  #inspector .ins-head {
+    padding-block: 4px;
+  }
+  #inspector .wave {
+    height: 49px;
+  }
+  #inspector .predictions {
+    gap: 5px;
+  }
+  #inspector .focus-token {
+    font-size: 25px;
+  }
+  #inspector .lens-strip,
+  #inspector .predictions {
+    margin-top: 6px;
+  }
+  .dialog-top {
+    padding-block: 15px;
+  }
+  .dialog-body {
+    padding-block: 16px;
+  }
+  .head-row {
+    min-height: 18px;
+  }
+}
+@media (min-width: 851px) and (max-height: 835px) {
+  :root {
+    --header: 62px;
+    --gap: 16px;
+  }
+  .stage-top {
+    padding-top: 1px;
+  }
+  .stage-foot {
+    padding-bottom: 0;
+  }
+  .timeline {
+    height: 31px;
+  }
+  #inspector,
+  #inspector:has(.live-block > .note),
+  .is-layer #inspector {
+    --spacing: 7px;
+  }
+  #inspector:has(.rack) {
+    --spacing: 5px;
+  }
+  #inspector:has(.rack):has(.live-block > .note) {
+    --spacing: 4px;
+  }
+  #inspector .ins-head {
+    padding-block: 2px;
+  }
+  #inspector .ins-head .square {
+    width: 29px;
+    height: 29px;
+  }
+  #inspector .ins-line {
+    line-height: 18px;
+  }
+  #inspector .ins-title {
+    font-size: 12px;
+  }
+  #inspector .live-block .row + .row {
+    margin-top: 5px;
+  }
+  #inspector .live-block > .note {
+    margin-top: 3px;
+  }
+  #inspector .focus-token {
+    font-size: 23px;
+  }
+  #inspector .wave {
+    height: 42px;
+    margin-top: 4px;
+  }
+  #inspector:has(.rack) .wave {
+    height: 32px;
+  }
+  #inspector .vector-preview,
+  #inspector .vec-legend,
+  #inspector .lens-strip,
+  #inspector .predictions,
+  #inspector .rack {
+    margin-top: 4px;
+  }
+  #inspector .predictions {
+    gap: 3px;
+  }
+  #inspector .chance {
+    font-size: 12px;
+    line-height: 17px;
+  }
+  #inspector .lens-strip button {
+    padding-block: 3px;
+    gap: 0;
+  }
+  #inspector .lens-strip b {
+    line-height: 15px;
+  }
+  #inspector .lens-strip small {
+    line-height: 12px;
+  }
+  #inspector .rack button {
+    padding-block: 3px;
+  }
+  #inspector .pass-switch {
+    margin-top: 5px;
+  }
+  #inspector .adjust {
+    min-height: 24px;
+    margin-top: 3px;
+  }
+  #inspector .expert-map.mini {
+    margin-block: 5px;
+  }
+  #inspector .expert-map.mini button {
+    height: 10px;
+  }
+  #inspector .lab-links {
+    gap: 5px;
+  }
+  #inspector .lab-links button {
+    min-height: 27px;
+    padding-block: 3px;
+  }
+}
+@media (min-width: 851px) and (max-height: 785px) {
+  #inspector,
+  #inspector:has(.live-block > .note),
+  .is-layer #inspector {
+    --spacing: 5px;
+  }
+  #inspector:has(.rack) {
+    --spacing: 4px;
+  }
+  #inspector:has(.rack):has(.live-block > .note) {
+    --spacing: 3px;
+  }
+  #inspector .ins-head {
+    padding-block: 1px;
+  }
+  #inspector .wave {
+    height: 36px;
+  }
+  #inspector:has(.rack) .wave {
+    height: 29px;
+  }
+  #inspector .pass-switch button {
+    min-height: 24px;
+  }
+  #inspector .adjust {
+    margin-top: 2px;
+  }
+  #inspector .expert-map.mini button {
+    height: 9px;
+  }
+  #inspector .lab-links button {
+    min-height: 25px;
+  }
+  #inspector .live-block .row + .row {
+    margin-top: 3px;
+  }
+  #inspector .live-block :is(#prompt, .run) {
+    height: 29px;
+    min-height: 29px;
+    padding-block: 3px;
+  }
+}
+@media (min-width: 851px) and (max-height: 740px) {
+  :root {
+    --header: 56px;
+    --gap: 10px;
+  }
+  #player {
+    padding-block: 9px;
+  }
+  .play {
+    width: 38px;
+    height: 38px;
+  }
+  .timeline {
+    height: 26px;
+  }
+}
+@media (max-width: 1060px) {
+  .stage-foot:has(#divergence-strip:not([hidden])) {
+    gap: 5px;
+  }
+  #diff-legend i {
+    width: 40px;
+  }
+  .diff-tools {
+    gap: 5px;
+  }
+  #explorer .stage-foot:has(#visual-mode:not([hidden])) {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 660px) {
+  #inspector .ins-line:has(.badges),
+  .expert-key {
+    flex-wrap: wrap;
+  }
+  #explorer.is-layer .stage-foot:has(#visual-mode:not([hidden])) .layer-scope {
+    order: initial;
+    flex-basis: auto;
+  }
+  .stage-foot:has(#visual-mode:not([hidden])) .camera {
+    margin-left: auto;
+  }
+  #diff-legend i {
+    width: 30px;
+  }
+  #divergence-strip {
+    gap: 5px;
+  }
+  .diff-group small {
+    font-size: 8px;
+  }
+  .diff-group:first-child small {
+    left: 0;
+  }
+  .diff-group:nth-child(2) small {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .diff-summary {
+    font-size: 9px;
+    gap: 2px;
+  }
+}
+
+@media (min-width: 851px) {
+  .dialog-experts .expert-map {
+    grid-template-columns: repeat(32, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .dialog-experts .expert-map button {
+    height: 23px;
+  }
+  .dialog-experts .neuron-card {
+    --table-height: clamp(100px, calc(100dvh - 683px), 215px);
+  }
+}
+@media (max-width: 980px) {
+  .neuron-line {
+    gap: 6px 9px;
+  }
+  .hidden-bar {
+    width: 28%;
+  }
+}
+@media (max-width: 660px) {
+  .neuron-scroll :is(td, th) {
+    padding-inline: 3px;
+  }
+  .neuron-scroll th:first-child {
+    width: 20%;
+  }
+  .neuron-scroll th:nth-child(3) {
+    width: 20%;
+  }
+  .neuron-scroll th:last-child {
+    width: 16%;
+  }
+  .neuron-scroll .hidden-bar {
+    display: none;
+  }
+  .neuron-scroll .raw {
+    display: block;
+  }
+  .neuron-tools > span {
+    margin-left: 0;
+  }
+  .neuron-editor .adjust {
+    flex-basis: 100%;
   }
 }

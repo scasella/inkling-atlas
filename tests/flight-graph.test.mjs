@@ -1,17 +1,18 @@
+import { N, E, K } from '../src/model.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { bindRoutes, makeBlock, center, stops, end, location } from '../showcase/flight-graph.js'
 const pass = {
   id: 37550,
   choices: [[33075]],
-  layers: Array.from({ length: 40 }, (_, l) => ({
-    ids: Array.from({ length: 8 }, (_, j) => (j * 31 + l) % 256),
+  layers: Array.from({ length: N }, (_, l) => ({
+    ids: Array.from({ length: K }, (_, j) => (j * 31 + l) % E),
     scores: Array(8).fill(0.125),
   })),
 }
 
 test('only the selected row lights up at lookup and readout', () => {
-  for (const index of [0, 41]) {
+  for (const index of [0, N + 1]) {
     const graph = makeBlock(index)
     bindRoutes(graph, pass)
     const active = graph.cables.filter(w => w.t0 === index + (index === 0 ? 0 : 0.5))
@@ -27,7 +28,7 @@ test('only the selected row lights up at lookup and readout', () => {
 })
 
 test('all expanded blocks keep local connections and use the eight recorded router cells', () => {
-  for (let i = 1; i <= 40; i++) {
+  for (let i = 1; i <= N; i++) {
     const graph = makeBlock(i)
     bindRoutes(graph, pass)
     const ids = new Set()
@@ -37,11 +38,14 @@ test('all expanded blocks keep local connections and use the eight recorded rout
         assert.ok(Math.abs(p[0] - center(i)) < 15)
       if (wire.source.id === 'router') {
         const [, y, z] = wire.pose.a
-        ids.add(Math.floor((y / wire.source.h + 0.5) * 16) * 16 + Math.floor((0.5 - z / wire.source.d) * 16))
+        ids.add(
+          Math.floor((y / wire.source.h + 0.5) * wire.source.rows) * wire.source.cols +
+            Math.floor((0.5 - z / wire.source.d) * wire.source.cols),
+        )
       }
       if (wire.t1 === i + 1) assert.ok(Math.abs(wire.d[0] - location(i + 1)) < 1e-9)
     }
     assert.deepEqual(ids, new Set(pass.layers[i - 1].ids))
-    assert.equal(graph.plates.filter(p => p.expert != null).length, 27)
+    assert.equal(graph.plates.filter(p => p.expert != null).length, K * 3)
   }
 })

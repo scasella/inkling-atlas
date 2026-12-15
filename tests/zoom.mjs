@@ -1,6 +1,7 @@
 // Test the actual offline file, with all motion enabled. The observer records
 // the progress that drove the rendered frame without reaching into the app.
-import { chromium, webkit } from 'playwright'
+import { launchChrome } from '../scripts/chrome.mjs'
+import { webkit } from 'playwright'
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
 import { readFileSync, mkdirSync } from 'node:fs'
@@ -13,9 +14,9 @@ const fallback = process.argv.includes('--fallback')
 const base = pathToFileURL('index.html').href
 const browser = isWK
   ? await webkit.launch({ executablePath: process.env.WEBKIT_PATH })
-  : await chromium.launch({ args: [fallback ? '--disable-webgl' : '--enable-unsafe-swiftshader'] })
+  : await launchChrome(fallback)
 const problems = []
-const initial = readPass('fox', 3, decodeHalf(readFileSync(new URL('../data/fox.bin', import.meta.url))))
+const initial = readPass('fox', 4, decodeHalf(readFileSync(new URL('../data/fox.bin', import.meta.url))))
 const model = prepare(makeNetwork('model'))
 mkdirSync('artifacts', { recursive: true })
 let current
@@ -74,9 +75,10 @@ async function launch(width, height, mobile = false, reduce = false) {
     const id = await tip().getAttribute('data-part')
     assert.equal(id, 'layer-' + n, 'Expected hover on layer ' + n + ' at ' + [x, y] + ' instead saw ' + id)
     const contents = await tip().textContent()
-    assert.ok(contents.includes('Layer ' + two(n) + ' / 40'))
+    assert.ok(contents.includes('Visit ' + n + ' / 48'))
     const info = initial.layers[n - 1]
-    assert.ok(contents.includes('#' + info.ids[0] + ' leads at ' + pct(info.scores[0])))
+    const rank = info.scores.indexOf(Math.max(...info.scores))
+    assert.ok(contents.includes('#' + info.ids[rank] + ' · ' + pct(info.scores[rank])))
   }
   return { page, context, el, point, phase, samples, tip, hover, canvas }
 }
@@ -129,7 +131,7 @@ async function desktop() {
   await cardFits(tip())
   for (let n = 1; n <= N; n++) await hover(n)
   await cardFits(tip())
-  console.log('40 of 40 decoder sheets hover with matching trace data')
+  console.log('48 of 48 decoder sheets hover with matching trace data')
   // Pin a callout to a sheet that is partially cropped and viewed from the
   // opposite side. The nearest visible spot still has to belong to that sheet.
   await el('[data-action=plus]').click({ clickCount: 7 })
@@ -155,13 +157,13 @@ async function desktop() {
   await phase('layer', 20)
   const frames = checkMotion(await samples())
   assert.equal(await el('#layer-alone').getAttribute('aria-checked'), 'false')
-  assert.deepEqual(await visibleBanks(), ['01–19', '21–40'])
-  assert.equal(await el('#layer-name').textContent(), 'Layer 20 · Sparse attention')
+  assert.deepEqual(await visibleBanks(), ['01–19', '21–48'])
+  assert.equal(await el('#layer-name').textContent(), 'Pass 2 · L08 · Local SWA')
   assert.equal(await tip().isVisible(), false)
   console.log('Wheel in passed through', frames, 'distinct intermediate positions')
   // Every neighboring sheet should remain individually discoverable.
   for (let n = 1; n <= N; n++) if (n !== 20) await hover(n, 20)
-  console.log('39 of 39 surrounding sheets remain pickable')
+  console.log('47 of 47 surrounding sheets remain pickable')
   await hover(32, 20)
   await samples()
   await wheel(-120)
@@ -169,7 +171,7 @@ async function desktop() {
   const transfer = await samples()
   assert.ok(transfer.some(s => s.distance < 0.08))
   assert.ok(transfer.some(s => s.layer === 32 && s.distance > 0.1 && s.distance < 0.9))
-  assert.deepEqual(await visibleBanks(), ['01–31', '33–40'])
+  assert.deepEqual(await visibleBanks(), ['01–31', '33–48'])
   await click('#layer-alone')
   await el('#viewport[data-context=single]').waitFor()
   assert.equal(await el('#layer-alone').getAttribute('aria-checked'), 'true')
@@ -179,7 +181,7 @@ async function desktop() {
   assert.equal(await el('#layer-alone').getAttribute('aria-checked'), 'false')
   await click('.bank-label[data-part="layer-31"]')
   await phase('layer', 31)
-  assert.match(await el('#layer-name').textContent(), /Gated DeltaNet/)
+  assert.match(await el('#layer-name').textContent(), /Local SWA/)
   await samples()
   await page.mouse.move(550, 422)
   await wheel(120)
@@ -211,12 +213,9 @@ async function desktop() {
   await hover(2)
   await page.mouse.click(...(await point(2)))
   await phase('layer', 2)
-  assert.ok(await el('.labels [data-part=ple]').isVisible())
-  await el('.labels [data-part=ple]').hover()
-  assert.match(await tip().textContent(), /N-gram lookup/)
-  await click('.labels [data-part=ple]')
+  await click('#inspector [data-action=experts]')
   await el('#modal[open]').waitFor()
-  assert.equal(await el('.gram-tables .readout').count(), 16)
+  assert.equal(await el('#modal .expert-map button').count(), 128)
   await key('Escape')
   await page.mouse.move(45, 200)
   await key('Escape')
@@ -257,7 +256,7 @@ async function phone() {
   await dispatch('touchMove', fingers(72))
   await dispatch('touchEnd', [])
   await phase('layer', 20)
-  assert.deepEqual(await el('.bank-label:visible').allTextContents(), ['01–19', '21–40'])
+  assert.deepEqual(await el('.bank-label:visible').allTextContents(), ['01–19', '21–48'])
   await el('#layer-alone').tap()
   await el('#viewport[data-context=single]').waitFor()
   await el('#layer-alone').tap()
@@ -291,19 +290,19 @@ async function phone() {
 
 async function reduced() {
   const { page, el, phase, hover, samples, tip, context } = await launch(1280, 800, false, true)
-  await hover(40)
+  await hover(48)
   assert.equal(await tip().evaluate(t => t.getAnimations({ subtree: true }).length), 0)
   await samples()
   await page.mouse.wheel(0, -120)
-  await phase('layer', 40)
+  await phase('layer', 48)
   assert.ok((await samples()).every(s => s.distance === 1))
-  assert.deepEqual(await el('.bank-label:visible').allTextContents(), ['01–39'])
+  assert.deepEqual(await el('.bank-label:visible').allTextContents(), ['01–47'])
   await page.keyboard.press('Escape')
   await phase('model')
   await hover(1)
   await page.mouse.wheel(0, -120)
   await phase('layer', 1)
-  assert.deepEqual(await el('.bank-label:visible').allTextContents(), ['02–40'])
+  assert.deepEqual(await el('.bank-label:visible').allTextContents(), ['02–48'])
   console.log('Reduced motion and endpoint layers passed')
   await context.close()
 }

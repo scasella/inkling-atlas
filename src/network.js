@@ -1,4 +1,14 @@
-import { N, sparse, matrixCrop, clean, two, expertSamples } from './model.js'
+import {
+  DEFAULT_LOOPS,
+  K,
+  visitCount,
+  visitInfo,
+  layerName,
+  matrixCrop,
+  clean,
+  expertSamples,
+  clamp,
+} from './model.js'
 
 // The diagram uses the same scene description in WebGL and in the low-power
 // fallback. Sheets are in the y-z plane, with information flowing along +x.
@@ -12,7 +22,7 @@ export const palette = {
   gold: '#ffc36b',
   amber: '#ff9e54',
 }
-const { mint, cyan, blue, indigo, violet, pink, gold, amber } = palette
+const { mint, cyan, blue, indigo, violet, pink, gold } = palette
 
 export function rgb(hex) {
   const n = parseInt(hex.slice(1), 16)
@@ -37,17 +47,51 @@ function randomSeed(seed) {
   }
 }
 
-// The hue of a decoder sheet shows its type. The shade shows its depth.
 export const kinds = {
-  delta: { name: 'Gated DeltaNet', from: cyan, to: '#5b82ff' },
-  sparse: { name: 'Sparse attention', from: '#c984ff', to: '#ff86cf' },
-}
-export function layerTint(n) {
-  const { from, to } = kinds[sparse(n) ? 'sparse' : 'delta']
-  return blend(from, to, Math.floor((n - 1) / 4) / 9)
+  local: { name: 'Local SWA', from: cyan, to: violet },
+  global: { name: 'Global Sink', from: '#d08aff', to: '#ff8ad8' },
 }
 
-export function makeNetwork(mode, layer = 1) {
+export function layerTint(visit, ex) {
+  const { phys, phase, passIdx, isGlobal } = visitInfo(visit, ex)
+  if (isGlobal) return blend(kinds.global.from, kinds.global.to, (visit - 1) / (visitCount(ex) - 1))
+  if (phase === 'prelude') return blend(mint, cyan, phys / 4)
+  if (phase === 'coda') return blend(violet, pink, (phys - 18) / 4)
+  const t = (passIdx - 1) / Math.max(1, (visitCount(ex) - 12) / 12 - 1)
+  const hue = t < 0.5 ? blend('#56bcff', indigo, 2 * t) : blend(indigo, violet, 2 * t - 1)
+  return blend(hue, blue, (phys - 6) * 0.012)
+}
+
+const messageColor = '#ffbe63'
+export function applySurgery(graph, { editedVisits, blockedMsgPasses, diffMode, visitDivergence } = {}) {
+  graph.diffMode = !!diffMode
+  for (const p of graph.plates) {
+    const v = p.layer ?? (graph.mode === 'layer' ? graph.layer : null)
+    const info = p.layer ? p : graph.info
+    p.messagesBlocked = !!v && info.hasMessages && !!blockedMsgPasses?.has(info.passIdx)
+    p.edited = !!v && (!!editedVisits?.has(v) || (p.messagesBlocked && p.id === 'msggate'))
+    p.diffMode = !!v && graph.diffMode
+    p.relativeL2 = v ? Math.max(0, visitDivergence?.[v - 1] ?? 0) : 0
+    p.divergence = clamp(p.relativeL2, 0, 1)
+  }
+  let changed = false
+  for (const c of graph.cables) {
+    if (!c.loopArc && !c.message) continue
+    const blocked = !!blockedMsgPasses?.has(c.loopArc ? c.passIdx : graph.info.passIdx)
+    if (blocked === c.blocked) continue
+    changed = true
+    c.blocked = blocked
+    c.from = c.to = c.blocked ? '#db6865' : messageColor
+    c.alpha = c.blocked ? 0.4 : 0.96
+  }
+  if (changed && graph.revision != null) graph.revision++
+}
+
+export function makeNetwork(mode, layer = 1, opts = {}) {
+  const { layerIndices, loopPasses = layerIndices ? (layerIndices.length - 12) / 12 : DEFAULT_LOOPS } = opts
+  const ex = { loop_passes: loopPasses, layer_indices: layerIndices }
+  const n = visitCount(ex)
+  const info = visitInfo(layer, ex)
   const rand = randomSeed(3495)
   const between = (a, b) => a + (b - a) * rand()
   const plates = [],
@@ -56,7 +100,7 @@ export function makeNetwork(mode, layer = 1) {
     dots = [],
     nodes = []
   function plate(id, x, y, z, h, d, color, opts = {}) {
-    const p = { id, x, y, z, h, d, color, w: 0.07, cols: 20, rows: 36, opacity: 1, ...opts }
+    const p = { id, x, y, z, h, d, color, w: 0.07, cols: 48, rows: 48, opacity: 1, ...opts }
     plates.push(p)
     nodes.push(p)
     return p
@@ -71,7 +115,9 @@ export function makeNetwork(mode, layer = 1) {
     return [sheet.x + sign * sheet.w * 0.45, sheet.y + fy * sheet.h, sheet.z + fz * sheet.d]
   }
   function wire(source, target, a, b, c, d, from, to, alpha, speed, t0, t1, spark = true) {
-    cables.push({ source, target, a, b, c, d, from, to, alpha, speed, phase: rand(), t0, t1, spark })
+    const cable = { source, target, a, b, c, d, from, to, alpha, speed, phase: rand(), t0, t1, spark }
+    cables.push(cable)
+    return cable
   }
   // Lines are representative channels. Both endpoints are sampled on their
   // own matrix face. A few strands follow the same row for a sense of depth.
@@ -156,50 +202,89 @@ export function makeNetwork(mode, layer = 1) {
     return node
   }
 
+  // Both control points stay above the sheet rims. The long midpoint arc
+  // crests higher than the short endpoint arc sharing its destination.
+  function arch(source, target, height, z, loopArc = false) {
+    const a = endPoint(source, 1, 0.49, z)
+    const d = endPoint(target, -1, 0.49, z)
+    const dx = (d[0] - a[0]) * 0.23
+    const c = wire(
+      source,
+      target,
+      a,
+      [a[0] + dx, height, a[2]],
+      [d[0] - dx, height, d[2]],
+      d,
+      messageColor,
+      messageColor,
+      0.96,
+      0.23,
+      source.t,
+      target.t,
+    )
+    if (loopArc) Object.assign(c, { loopArc: true, passIdx: target.passIdx })
+    else c.message = true
+  }
   if (mode === 'model') {
     const start = token('token', -11.3, mint, -0.05)
-    const embed = plate('embed', -8.35, 0, 0, 4.65, 2.62, mint, {
+    const embed = plate('embed', -8.65, 0, 0, 4.65, 2.62, mint, {
       w: 0.18,
-      cols: 32,
-      rows: 64,
       t: 0.02,
       src: 'embed',
       cover: true,
     })
-    const output = plate('output', 8.35, 0, 0, 4.65, 2.62, gold, {
+    const output = plate('output', 8.65, 0, 0, 4.65, 2.62, gold, {
       w: 0.18,
-      cols: 32,
-      rows: 64,
       t: 0.98,
       src: 'output',
       cover: true,
     })
     const end = token('next', 11.3, gold, 1.05)
     const layers = []
-    for (let i = 0; i < N; i++) {
-      const group = Math.floor(i / 4),
-        sub = i % 4
-      const x = (group - 4.5) * 1.035 + (sub - 1.5) * 0.142
-      const dense = sparse(i + 1)
-      const color = layerTint(i + 1)
-      const face = plate('layer-' + (i + 1), x, 0, 0, dense ? 5.92 : 5.76, dense ? 2.54 : 2.39, color, {
-        cols: 32,
-        rows: 64,
-        w: 0.035,
-        opacity: dense ? 0.97 : 0.58,
-        layer: i + 1,
-        t: 0.08 + (i / (N - 1)) * 0.84,
-        dense,
-        src: 'layer',
-      })
+    // Budget extra space for block and pass boundaries, keeping the endpoints
+    // inside the same camera frame even for the longest recording.
+    const offsets = [0]
+    for (let i = 1; i < n; i++) {
+      const boundary = i % 12 === 6
+      offsets.push(offsets[i - 1] + (boundary ? 11.5 : i % 6 === 0 ? 2.25 : 1))
+    }
+    const width = Math.min(13.2, 10.5 + loopPasses * 0.9)
+    for (let i = 0; i < n; i++) {
+      const v = visitInfo(i + 1, ex)
+      const x = width * (offsets[i] / offsets[n - 1] - 0.5)
+      const face = plate(
+        'layer-' + v.visit,
+        x,
+        0,
+        0,
+        v.isGlobal ? 6.18 : 5.72,
+        v.isGlobal ? 2.58 : 2.38,
+        layerTint(v.visit, ex),
+        {
+          ...v,
+          layer: v.visit,
+          dense: v.isGlobal,
+          w: 0.035,
+          opacity: v.isGlobal ? 0.97 : 0.56,
+          t: 0.08 + (i / (n - 1)) * 0.84,
+          src: 'layer',
+        },
+      )
       layers.push(face)
     }
     bundle(start, embed, 152, { alpha: 0.27, spread: 0.28, cross: 0.9 })
     bundle(embed, layers[0], 262, { alpha: 0.21, from: mint, to: cyan, spread: 0.46, cross: 0.62 })
-    for (let i = 0; i < N - 1; i++) {
-      const gap = i % 4 === 3
-      bundle(layers[i], layers[i + 1], gap ? 100 : 15, {
-        alpha: gap ? 0.22 : 0.11,
+    for (let i = 1; i < n; i++) {
+      const gap = i % 6 === 0
+      if (layers[i].hasMessages && layers[i].phys === 6) {
+        // A new pass resets to the prelude. Only the message bank carries
+        // information from the previous pass across this gap.
+        arch(layers[i - 7], layers[i], 5.12, -0.18, true)
+        arch(layers[i - 1], layers[i], 4.32, 0.18, true)
+        continue
+      }
+      bundle(layers[i - 1], layers[i], gap ? 88 : 12, {
+        alpha: gap ? 0.2 : 0.11,
         cross: gap ? 0.19 : 0.05,
         direct: true,
         spread: gap ? 0.14 : 0.02,
@@ -207,131 +292,170 @@ export function makeNetwork(mode, layer = 1) {
         spark: gap ? 0.16 : 0.06,
       })
     }
-    bundle(layers[N - 1], output, 262, { alpha: 0.23, from: pink, to: gold, spread: 0.44, cross: 0.62 })
+    bundle(layers[n - 1], output, 262, { alpha: 0.23, from: pink, to: gold, spread: 0.44, cross: 0.62 })
     bundle(output, end, 152, { alpha: 0.27, spread: 0.28, cross: 0.9 })
-    label(start, 'Input', '', -1, { token: 'input', length: 40 })
-    label(embed, 'Embedding', '', 1, { length: 40 })
-    label(layers[17], 'Decoder', '× 40', 1, { length: 43, color: '#a999ff', id: 'stack', x: 0 })
+    label(start, 'Input', '', -1, { token: 'input', length: 45 })
+    label(embed, 'Embedding', '', 1, { length: 31 })
+    label(layers[2], 'Prelude (6)', '', 1, { length: 70 })
+    label(layers[n / 2 - 1], 'Looped Core', '×' + loopPasses, 1, {
+      length: 88,
+      color: '#a999ff',
+      id: 'stack',
+      x: 0,
+    })
+    label(layers[n - 3], 'Coda (6)', '', 1, { length: 60 })
     label(output, 'LM head', '', 1, { length: 42 })
-    const linear = layers.filter(l => !l.dense).length
-    label(layers[9], kinds.delta.name, '× ' + linear, -1, { length: 34 })
-    label(layers[31], kinds.sparse.name, '× ' + (N - linear), -1, { length: 34 })
-    label(end, 'Next token', '', -1, { token: 'output', length: 40 })
+    const global = layers.filter(l => l.isGlobal)
+    label(layers[Math.floor(n / 4) - 2], kinds.local.name, '×' + (n - global.length), -1, { length: 38 })
+    label(global[Math.floor(global.length * 0.75) - 1], kinds.global.name, '×' + global.length, -1, {
+      length: 38,
+    })
+    label(end, 'Next token', '', -1, { token: 'output', length: 45 })
   } else {
-    const qsa = sparse(layer)
-    const inMix = plate('mix', -10.3, 0, 0, 4.55, 1.7, mint, {
-      t: 0,
-      src: 'attn_hyper_connection.input_mix_weight_down',
+    const mix = plate('mix', -10.3, 0, 0, 4.55, 1.7, mint, { t: 0, src: 'attention' })
+    const projections = ['q_proj', 'k_proj', 'v_proj', 'r_proj'].map((key, i) => {
+      const p = plate(
+        'projection-' + i,
+        -7.12,
+        (1.5 - i) * 1.58,
+        0,
+        1.22,
+        2.06,
+        blend(cyan, '#66bcff', i / 3),
+        {
+          rows: 16,
+          cols: 16,
+          t: 0.17,
+          src: 'self_attn.' + key,
+          secondary: ['self_attn.gate_proj', null, null, 'self_attn.sink_proj'][i],
+        },
+      )
+      bundle(mix, p, 48, { spread: 0.2, alpha: 0.24 })
+      return p
     })
-    if (layer === 2) {
-      const lookup = plate('ple', -12.13, 2.05, -0.16, 1.77, 1.54, '#8affb5', {
-        t: -0.09,
-        src: 'ple',
-        cols: 16,
-        rows: 16,
-      })
-      bundle(lookup, inMix, 56, { alpha: 0.31, spread: 0.23 })
-      label(lookup, 'N-grams', '', 1, { length: 35 })
-    }
-    const projections = []
-    const kinds = qsa
-      ? ['q_proj', 'k_proj', 'v_proj']
-      : ['in_proj_qkv', 'in_proj_a', 'in_proj_b', 'in_proj_z']
-    const heights = qsa ? [2.23, 0, -2.23] : [2.23, 0.55, -0.55, -2.23]
-    for (const [i, kind] of kinds.entries()) {
-      const narrow = !qsa && (i === 1 || i === 2)
-      const p = plate('projection-' + i, -7.26, heights[i], 0, narrow ? 0.76 : 1.64, 2.2, cyan, {
-        rows: narrow ? 7 : 14,
-        t: 0.17,
-        src: (qsa ? 'self_attn.' : 'linear_attn.') + kind,
-      })
-      projections.push(p)
-      bundle(inMix, p, narrow ? 34 : 62, { spread: 0.22, alpha: 0.25 })
-    }
-    const attn = plate('memory', -4.15, 0, 0, 5.5, 2.13, blue, { t: 0.32, src: 'attention' })
-    const attnExit = plate('attnOut', -2.02, 0, 0, 4.9, 1.86, indigo, {
-      t: 0.41,
-      src: qsa ? 'self_attn.o_proj' : 'linear_attn.out_proj',
-    })
-    projections.forEach((p, i) => bundle(p, i === 3 ? attnExit : attn, p.h < 1 ? 31 : 55, { alpha: 0.26 }))
-    bundle(attn, attnExit, 130, { cross: 0.29, alpha: 0.22 })
-    const mix = plate('moeMix', 0.33, 0, 0, 4.92, 1.7, indigo, { t: 0.51, src: 'moe' })
-    const gate = plate('router', 2.75, 0, 0, 4.5, 2.98, violet, {
-      t: 0.64,
-      src: 'router',
-      rows: 16,
+    const attn = plate('attention', -4.15, 0, 0, 5.5, 2.13, info.isGlobal ? '#b587ff' : blue, {
+      t: 0.32,
+      src: 'attn_weights',
+      rows: 24,
       cols: 16,
     })
-    bundle(attnExit, mix, 98, { alpha: 0.3, cross: 0.52 })
-    bundle(mix, gate, 98, { alpha: 0.25, cross: 0.42 })
-    const collect = plate('collect', 10.3, 0, 0, 4.7, 1.9, gold, { t: 1, src: 'outputMix' })
+    const out = plate('attnOut', -2.02, 0, 0, 4.9, 1.86, indigo, {
+      t: 0.41,
+      src: 'self_attn.o_proj',
+      cols: 16,
+      rows: 16,
+    })
+    for (const p of projections) bundle(p, attn, 46, { alpha: 0.26 })
+    bundle(attn, out, 130, { cross: 0.29, alpha: 0.22 })
+    const moe = plate('moeMix', 0.33, 0, 0, 4.92, 1.7, indigo, { t: 0.51, src: 'moe' })
+    if (info.hasMessages) {
+      const msg = plate('msggate', -9.26, 3.18, 0, 1.05, 1.54, '#ffba66', {
+        t: 0.08,
+        src: 'msg_bank_weights',
+        rows: 4,
+        cols: 2,
+      })
+      const bank = {
+        id: 'bank',
+        x: -11.38,
+        y: 3.18,
+        z: 0,
+        h: 0.18,
+        d: 0.22,
+        w: 0.03,
+        t: -0.04,
+        color: messageColor,
+      }
+      nodes.push(bank)
+      bead(bank, [bank.x, bank.y, 0], messageColor, 15, 0.78)
+      bead(bank, [bank.x, bank.y, 0], messageColor, 5, 1.6)
+      arch(bank, msg, 3.96, 0)
+      for (const p of projections.slice(0, 3)) arch(msg, p, 3.85, 0.18)
+      arch(msg, moe, 4.8, -0.14)
+      label(msg, 'MsgGate', '', 1, { length: 34 })
+    }
+    const router = plate('router', 2.75, 0, 0, 4.5, 2.98, violet, {
+      t: 0.64,
+      src: 'router',
+      rows: 8,
+      cols: 16,
+    })
+    bundle(out, moe, 98, { alpha: 0.3, cross: 0.52 })
+    bundle(moe, router, 98, { alpha: 0.25, cross: 0.42 })
+    const collect = plate('collect', 10.3, 0, 0, 4.7, 1.9, gold, {
+      t: 1,
+      src: 'mlp_sconv',
+      rows: 16,
+      cols: 4,
+    })
     const experts = []
-    for (let i = 0; i < 9; i++) {
-      // Two columns of four routed experts and an independent shared path.
-      const x = i === 8 ? 6.67 : i < 4 ? 5.7 : 7.69
-      const y = i === 8 ? -3.31 : (1.87 - (i % 4)) * 1.55
-      const z = i === 8 ? 0 : i < 4 ? 0.38 : -0.38
-      const color = i === 8 ? gold : blend(violet, pink, i / 7)
-      const id = i === 8 ? 'shared' : 'expert-' + i
-      const pre = i === 8 ? 'mlp.shared_expert.' : 'mlp.switch_mlp.'
+    for (let i = 0; i < K; i++) {
+      const x = i < 4 ? 5.7 : 7.69,
+        y = (1.5 - (i % 4)) * 1.55,
+        z = i < 4 ? 0.38 : -0.38
       const sheets = ['gate_proj', 'up_proj', 'down_proj'].map((key, j) =>
-        plate(id, x + (j - 1) * 0.27, y, z, 1.04, 1.37, color, {
+        plate('expert-' + i, x + (j - 1) * 0.27, y, z, 1.04, 1.37, blend(violet, pink, i / 7), {
           expert: i,
-          rows: 9,
-          cols: 9,
+          rows: 4,
+          cols: 2,
           opacity: j === 2 ? 1 : 0.73,
           t: 0.74 + 0.06 * j,
-          src: pre + key,
+          src: 'mlp.switch_mlp.' + key,
         }),
       )
-      const source = i === 8 ? mix : gate
       experts.push(sheets[1])
       for (const input of sheets.slice(0, 2)) {
-        bundle(source, input, 11, { alpha: 0.25, spread: 0.17 })
+        bundle(router, input, 11, { alpha: 0.25, spread: 0.17 })
         bundle(input, sheets[2], 6, { alpha: 0.27 })
       }
       bundle(sheets[2], collect, 21, { alpha: 0.24 })
     }
-    bypass(inMix, mix, -1, 4, cyan, 4.7)
-    bypass(mix, collect, 1, 4, violet, 4.85)
-    label(inMix, '4 streams', '', -1, { length: 43 })
-    label(projections[0], qsa ? 'Q · K · V' : 'QKV + gates', '', 1)
-    label(attn, qsa ? 'Attention' : 'Recurrent state', '', -1, { length: 62 })
-    label(attnExit, 'Projection', '', 1)
-    label(mix, 'Mix', '× 4', -1)
-    label(gate, 'Router', '', 1)
-    label(experts[0], 'Experts', '× 8', 1, { x: 6.55, length: 67 })
-    label(experts[8], 'Shared', '+ 1', -1)
+    bypass(mix, moe, -1, 4, cyan, 4.7)
+    bypass(moe, collect, 1, 4, violet, 4.85)
+    label(mix, 'AttnRes', '', -1, { length: 43 })
+    label(projections[0], 'Q · K · V · Rel', '', 1, { length: 68 })
+    label(attn, layerName(layer, ex), '', -1, { length: 62 })
+    label(out, 'Out · SConv4', '', 1, { length: 66 })
+    label(moe, 'MLP AttnRes', '', -1, { length: 36 })
+    label(router, 'Router', '128', 1, { length: 42 })
+    label(experts[0], 'Experts', '×8', 1, { x: 6.55, length: 67 })
     label(collect, 'Merge', '', -1)
   }
-  return { nodes, plates, cables, labels, dots, mode, layer }
+  const graph = { nodes, plates, cables, labels, dots, mode, layer, info, visitCount: n, loopPasses }
+  applySurgery(graph, opts)
+  return graph
 }
 
-export function titleFor(id, pass, layer) {
-  if (id.startsWith('layer-'))
-    return (
-      'Layer ' + two(+id.slice(6)) + ' · ' + (sparse(+id.slice(6)) ? 'Sparse attention' : 'Gated DeltaNet')
-    )
-  if (id.startsWith('expert-')) return 'Expert ' + pass.layers[layer - 1].ids[+id.slice(7)]
-  const qsa = sparse(layer)
+export function titleFor(id, visit = 1, ex) {
+  // Accept the original (id, pass, visit) form as well.
+  if (typeof visit === 'object') [visit, ex] = [ex ?? 1, visit]
+  if (id.startsWith('layer-')) {
+    const v = visitInfo(+id.slice(6), ex)
+    return [v.phaseLabel, v.physLabel, layerName(v.visit, ex)].join(' · ')
+  }
+  if (id.startsWith('expert-')) {
+    const slot = +id.slice(7)
+    const expert = ex?.layers?.[visit - 1]?.ids[slot]
+    return expert == null ? 'Routed expert · slot ' + (slot + 1) : 'Expert #' + expert
+  }
   return {
-    token: 'Input token · ' + clean(pass.text),
-    next: 'Top prediction · ' + clean(pass.choices[0][1]),
-    stack: 'Explore the decoder',
+    token: ex?.text ? 'Input token · ' + clean(ex.text) : 'Input token',
+    next: ex?.choices ? 'Top prediction · ' + clean(ex.choices[0][1]) : 'Next token',
+    stack: 'Looped core',
     embed: 'Token embedding',
     output: 'Language model head',
-    mix: 'Four residual streams',
-    'projection-0': qsa ? 'Query and gate' : 'Query, key and value',
-    ple: 'N-gram lookup',
-    'projection-3': 'Output gate',
-    'projection-1': qsa ? 'Key projection' : 'Decay rate',
-    'projection-2': qsa ? 'Value projection' : 'Update strength',
-    memory: qsa ? 'Sparse attention' : 'Recurrent memory',
-    attnOut: 'Attention output',
-    moeMix: 'Expert input',
+    mix: 'Block AttnRes',
+    bank: 'Message bank',
+    msggate: 'MsgGate',
+    'projection-0': 'Q · Gate',
+    'projection-1': 'K + SConv',
+    'projection-2': 'V + SConv',
+    'projection-3': 'Rel · Sink',
+    attention: layerName(visit, ex) + ' · 24Q / 8KV',
+    attnOut: 'Output projection · SConv4',
+    moeMix: 'MLP AttnRes',
     router: 'Expert router',
-    shared: 'Shared expert',
-    collect: 'Weighted sum',
+    collect: 'MLP SConv4 · Residual merge',
   }[id]
 }
 
@@ -345,21 +469,26 @@ export function surfaceData(p, pass, layer) {
   switch (p.src) {
     case 'embed':
       return pass.embed
-    case 'ple':
-      return pass.ple
     case 'output':
       return pass.output
     case 'layer':
       return p.expertInput ? info.moe : info.attention
     case 'attention':
-      return info.memory
-    case 'outputMix':
-      return layer === N ? pass.output : pass.layers[layer].attention
+    case 'attn_weights':
     case 'moe':
-      return info.moe
     case 'router':
-      return info.router
-    default:
-      return matrixCrop(p.src, layer)?.values ?? pass.embed
+      return info[p.src]
+    case 'msg_bank_weights':
+      return Float32Array.from(info.meta.msg_bank_weights?.flat() ?? new Array(8).fill(0))
+    default: {
+      const crop = key => matrixCrop(key, visitInfo(layer, pass))?.values
+      const values = crop(p.src)
+      if (!p.secondary) return values
+      // Split the two paired projection plates into equal top and bottom halves.
+      const pair = new Float32Array(values.length)
+      pair.set(values.subarray(0, pair.length / 2))
+      pair.set(crop(p.secondary).subarray(0, pair.length / 2), pair.length / 2)
+      return pair
+    }
   }
 }

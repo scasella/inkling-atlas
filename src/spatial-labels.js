@@ -1,5 +1,19 @@
 import { Vector3 } from 'three'
-import { clamp, clean, count, layerName, N, num, pct, short, sparse, two } from './model.js'
+import {
+  clamp,
+  clean,
+  count,
+  H_Q,
+  num,
+  pct,
+  short,
+  stats,
+  sum,
+  two,
+  visitInfo,
+  visitCount,
+  UNPADDED_VOCAB,
+} from './model.js'
 import { mix, windowed } from './unfold.js'
 import { titleFor } from './network.js'
 import { icon } from './icons.js'
@@ -8,6 +22,8 @@ function labelButton(item) {
   const btn = document.createElement('button')
   btn.className = 'annotation ' + (item.side > 0 ? 'above' : 'below') + (item.token ? ' word' : '')
   btn.style.setProperty('--tint', item.color)
+  btn.style.whiteSpace = 'nowrap'
+  btn.style.width = 'max-content'
   btn.dataset.part = item.id || item.target.id
   btn.innerHTML = `<span class="callout">${item.token ? '' : '<i></i>'}${item.title}${item.subtitle ? ' <b>' + item.subtitle + '</b>' : ''}</span>${item.token ? '<strong></strong>' : ''}<span class="leader"></span>`
   return btn
@@ -18,9 +34,18 @@ export class Labels {
     this.el = el
     this.view = view
     this.banks = []
+    this.dimensions = new WeakMap()
+    document.fonts?.ready.then(() => {
+      this.dimensions = new WeakMap()
+      view.cameraDirty = view.dirty = true
+    })
   }
   mount(graph) {
     if (graph?.mode === 'model') {
+      this.el.replaceChildren()
+      this.banks = []
+      this.detail = this.active = null
+      this.boxes = []
       this.model = graph
       for (const item of graph.labels) {
         this.el.append((item.element = labelButton(item)))
@@ -52,6 +77,7 @@ export class Labels {
     for (const label of this.model.labels) {
       if (!label.token) continue
       const t = label.token === 'input' ? pass.text : pass.choices[0][1]
+      this.dimensions.delete(label.element)
       label.element.querySelector('strong').textContent = clean(t)
       label.element.setAttribute('aria-label', label.title + ' ' + clean(t))
     }
@@ -59,12 +85,13 @@ export class Labels {
   mark(layer) {
     const btn = this.stack.element
     if (btn.dataset.active === String(layer)) return
+    this.dimensions.delete(btn)
     btn.dataset.active = layer
     this.active = layer ? this.model.byId.get('layer-' + layer) : null
     btn.style.setProperty('--tint', this.active?.color ?? '#a999ff')
-    btn.querySelector('.callout').innerHTML = layer
-      ? `<i></i> Layer ${two(layer)} <b>/ 40</b>`
-      : '<i></i>Decoder <b>× 40</b>'
+    btn.querySelector('.callout').innerHTML = this.active
+      ? `<i></i>${this.active.phaseLabel} · ${this.active.physLabel} <b>${layer}/${this.model.visitCount}</b>`
+      : `<i></i>Looped Core <b>×${this.model.loopPasses}</b>`
     this.view.cameraDirty = true
   }
   avoid(card) {
@@ -90,6 +117,18 @@ export class Labels {
       [this.detail, windowed(open, 0.53, 0.94)],
     ]
     const place = (el, point, side, width, size, length, opacity, bank = false) => {
+      // Cache measurements across camera frames. Content, font and viewport
+      // changes invalidate them without forcing a layout for every label.
+      const prior = this.dimensions.get(el)
+      if (prior?.w === w && prior.h === h) {
+        width = prior.width
+        size = prior.size
+      } else {
+        el.hidden = false
+        width = el.offsetWidth || width
+        size = el.offsetHeight || size
+        this.dimensions.set(el, { w, h, width, size })
+      }
       const { x, y } = point
       const px = clamp(x, width / 2 + 2, w - width / 2 - 2)
       const left = px - width / 2,
@@ -103,8 +142,20 @@ export class Labels {
             py + size / 2 > b.top - 5,
         )
       let py = clamp(y - side * length, size / 2 + 5, h - size / 2 - 5)
+      if (!bank && hits(py)) {
+        // Try both sides of the existing rows, keeping the leader on its
+        // own side of the sheet and preferring the shortest displacement.
+        const alternatives = boxes.flatMap(b => [b.top - size / 2 - 6, b.bottom + size / 2 + 6])
+        py =
+          alternatives
+            .filter(
+              y2 =>
+                y2 >= size / 2 + 5 && y2 <= h - size / 2 - 5 && (y - y2) * side >= size / 2 + 6 && !hits(y2),
+            )
+            .sort((a, b) => Math.abs(a - py) - Math.abs(b - py))[0] ?? py
+      }
       if (bank && hits(py)) {
-        // Tiny banks can sit directly beneath QKV or N-grams on a phone.
+        // Tiny banks can sit directly beneath the projections on a phone.
         // Switch the leader to the lower face if its first choice is crowded.
         side = -1
         py = clamp(point.bottom + length, size / 2 + 5, h - size / 2 - 5)
@@ -125,10 +176,11 @@ export class Labels {
     for (const [graph, opacity] of helpers) {
       if (!graph) continue
       const inner = graph === this.detail
-      const items = [...graph.labels].sort((a, b) => Number(!!b.token) - Number(!!a.token))
+      const priority = item => (item === this.stack && this.active ? 2 : Number(!!item.token))
+      const items = [...graph.labels].sort((a, b) => priority(b) - priority(a))
       for (const item of items) {
         const { target, element: el, side } = item
-        const omit = inner && narrow && ['mix', 'moeMix', 'attnOut', 'shared', 'collect'].includes(target.id)
+        const omit = inner && narrow && ['mix', 'moeMix', 'attnOut', 'collect'].includes(target.id)
         if (opacity < 0.015 || omit) {
           el.hidden = true
           continue
@@ -149,7 +201,7 @@ export class Labels {
     const show = windowed(open, 0.6, 1) * (1 - windowed(solo, 0, 0.57))
     for (const { element: el, side } of this.banks) {
       const start = side < 0 ? 1 : focus + 1,
-        end = side < 0 ? focus - 1 : N
+        end = side < 0 ? focus - 1 : this.model.visitCount
       const neighbor = focus + side
       if (start > end || show < 0.02) {
         el.hidden = true
@@ -159,9 +211,10 @@ export class Labels {
       const b = this.model.byId.get('layer-' + end).pose
       const slug = start === end ? two(start) : two(start) + '–' + two(end)
       if (el.dataset.part !== 'layer-' + neighbor) {
+        this.dimensions.delete(el)
         el.dataset.part = 'layer-' + neighbor
         el.querySelector('.callout').innerHTML = icon('Layers', 13) + slug
-        el.setAttribute('aria-label', `${start === end ? 'Layer' : 'Layers'} ${slug}. Open layer ${neighbor}`)
+        el.setAttribute('aria-label', `${start === end ? 'Visit' : 'Visits'} ${slug}. Open visit ${neighbor}`)
       }
       const center = (a.x + b.x) / 2,
         radius = Math.max(a.h, b.h) * 0.5
@@ -176,162 +229,118 @@ const nameOf = text => {
   const label = clean(text)
   return label.length > 21 ? label.slice(0, 20) + '…' : label
 }
-export function explain(id, pass, layer, example) {
-  const token = '“' + nameOf(pass.text) + '”'
-  if (id.startsWith('layer-')) {
-    const n = +id.slice(6)
-    const info = pass.layers[n - 1]
-    const weights = count('common') + count(sparse(n) ? 'sparse' : 'delta') + (n === 2 ? count('ple') : 0)
-    let body
-    if (n === 1)
-      body = `Starts a running memory of the text. It updates that memory with ${token} and passes the result to the next layer.`
-    else if (n === 2)
-      body =
-        'Looks up pairs and triples of recent tokens, then adds those short phrase patterns to the running memory.'
-    else if (!info.memory)
-      body = sparse(n)
-        ? 'This layer reads earlier tokens with attention. The sheet shows its measured input vector.'
-        : 'This layer updates the running memory. The sheet shows its measured input vector.'
-    else if (sparse(n)) {
-      const seen = pass.index + 1
-      const head = info.memory.subarray(0, seen)
-      const best = head.indexOf(Math.max(...head))
-      const lead = example?.steps[best]?.text
-      body =
-        seen === 1
-          ? 'Looks back at individual tokens. At the start of the text it can only read the first token.'
-          : `Reads ${seen} tokens, including ${token}. The first attention head focuses most on ${lead == null ? 'position ' + (best + 1) : '“' + nameOf(lead) + '”'} (${pct(head[best])}).`
-      if (n === 40)
-        body =
-          'Makes the final check of earlier tokens. After its experts update the result, the output head scores possible next tokens.'
-    } else {
-      const retention = info.memory.subarray(0, 32).reduce((sum, gate) => sum + gate, 0) / 32
-      body =
-        pass.index === 0
-          ? `Starts a running memory for ${token}. Each of the 32 heads writes its own summary for later tokens.`
-          : `Updates a running memory for ${token}. On average, its 32 heads keep ${pct(retention)} of their previous state before writing.`
-    }
+// Average across heads, including their probability mass on the learned sink.
+// The router records slots in kernel order, which need not be share order.
+function attentionSummary(info, example) {
+  const seen = info.attn_weights.length / H_Q
+  const weights = new Float64Array(seen)
+  for (let i = 0; i < info.attn_weights.length; i++) weights[i % seen] += info.attn_weights[i] / H_Q
+  const best = weights.indexOf(Math.max(...weights))
+  const text = example?.steps?.[best]?.text
+  const lead = text == null ? 'Token ' + (best + 1) : '“' + nameOf(text) + '”'
+  return `Top token ${lead} · ${pct(weights[best])} · Sink ${pct(sum(info.sinks) / H_Q)}`
+}
+function bankSummary(meta) {
+  const bank = meta?.msg_bank_weights
+  if (!bank) return ''
+  const mean = i => sum(bank.map(pair => pair[i])) / bank.length
+  return `Mid ${pct(mean(0))} · End ${pct(mean(1))}`
+}
+export function explain(id, pass, layer, example = pass) {
+  const sheet = id.startsWith('layer-')
+  const visit = sheet ? +id.slice(6) : layer
+  const v = visitInfo(visit, example)
+  const info = pass.layers[v.idx]
+  const meta = pass.visit_meta[v.idx]
+  const slot = info.scores.indexOf(Math.max(...info.scores))
+  const leader = `Leading expert #${info.ids[slot]} · ${pct(info.scores[slot])}`
+  const bank = bankSummary(meta)
+  const title = titleFor(id, visit, pass)
+  const eyebrow = v.phaseLabel + ' · ' + v.physLabel
+  if (sheet) {
+    const weights = count('layers.' + v.phys + '.')
+    const attention = attentionSummary(info, example)
     return {
-      eyebrow: 'Layer ' + two(n) + ' / 40',
+      eyebrow: `Visit ${visit} / ${visitCount(example)}`,
       meta: short(weights) + ' weights',
-      title: n === 2 ? 'Gated DeltaNet + n-grams' : layerName(n),
-      body,
-      stat: `8 experts chosen · #${info.ids[0]} leads at ${pct(info.scores[0])}`,
+      title,
+      body: bank ? attention + '. ' + bank : attention,
+      stat: leader,
       weights,
     }
   }
-  const info = pass.layers[layer - 1]
-  if (id.startsWith('expert-') || id === 'shared') {
-    const shared = id === 'shared'
+  if (id.startsWith('expert-')) {
     const rank = Number(id.slice(7))
     return {
-      eyebrow: 'Layer ' + two(layer),
-      meta: '3.15M weights',
-      title: shared ? 'Shared expert' : titleFor(id, pass, layer),
-      body: shared
-        ? 'This network runs for every token. Its own gate decides how much of the result to add.'
-        : `One of eight small networks chosen for ${token}. It expands features through two projections, then sends a weighted update back.`,
-      stat: shared
-        ? 'Shared gate · ' + pct(info.shared)
-        : `Rank ${rank + 1} of 8 · ${pct(info.scores[rank])} of the routed mix`,
+      eyebrow,
+      meta: short(stats.expert) + ' weights',
+      title,
+      body: 'The gate and up projections expand the input to 1,152 features. The down projection returns a weighted contribution to the residual stream.',
+      stat: `Slot ${rank + 1} of 8 · ${pct(info.scores[rank])} of the routed mix`,
     }
   }
-  const qsa = sparse(layer)
+  const global = ['token', 'next', 'embed', 'output', 'stack'].includes(id)
   const descriptions = {
-    token: [
-      `The text is split into small pieces. This piece, ${token}, has its own number in the vocabulary.`,
-      'Token ID ' + num(pass.id),
-    ],
-    next:
-      pass.choices[0][2] == null
-        ? pass.choices[0][0] < 0
-          ? ['The model is reading the prompt. Prediction begins at the last prompt token.', 'Prompt input']
-          : ['Greedy prediction for the current input.', 'Token ID ' + num(pass.choices[0][0])]
-        : [
-            `The model gives ${token} a possible continuation. The highest score belongs to “${nameOf(pass.choices[0][1])}”.`,
-            'Probability · ' + pct(pass.choices[0][2]),
-          ],
-    embed: [
-      'Finds the row for this token and turns it into a list of numbers. These are the starting values for the four streams.',
-      '1 token ID → 2,048 numbers',
-    ],
+    token: ['The tokenizer assigned this piece of text a vocabulary ID.', 'Token ID ' + num(pass.id)],
+    next: ['The highest scoring continuation after this token.', 'Probability · ' + pct(pass.choices[0][2])],
+    embed: ['The embedding table supplies a vector for this token.', '1 token ID → 2,304 values'],
     output: [
-      'Compares the final vector with every vocabulary row to score possible next tokens.',
-      '2,048 numbers → 248,320 scores',
+      'The head scores the final normalized vector against the vocabulary.',
+      num(UNPADDED_VOCAB) + ' unpadded scores',
     ],
     stack: [
-      'Each layer reads the context, asks a few small networks for updates and passes the result onward. Zoom in on a sheet to open it.',
-      '30 memory layers · 10 attention layers',
+      'Each new core pass starts from the prelude and reads the previous midpoint and endpoint through a message bank.',
+      `24 physical layers · ${visitCount(example)} visits`,
     ],
     mix: [
-      'Four copies of the token’s running state travel through the model. A gate blends them into one input for attention.',
-      '4 streams → 2,048 numbers',
+      'AttentionResidual mixes the running state with saved six-layer blocks.',
+      v.isGlobal ? 'Separate Q, K and V queries' : 'One shared query',
     ],
-    ple: [
-      'Checks the last two and three token IDs together so common patterns can contribute to this layer.',
-      '16 rows × 128 numbers',
+    msggate: [
+      'Rank-64 controllers adjust attention, keys, values and the MLP using the two saved states.',
+      bank,
     ],
-    'projection-0': qsa
-      ? [
-          'Builds questions about what earlier tokens matter and gates that control how much of each answer passes through.',
-          '16 queries and 16 output gates',
-        ]
-      : [
-          'Prepares what to look for, how to find it and the information to write into memory.',
-          '16 queries · 16 keys · 32 values',
-        ],
-    'projection-1': qsa
-      ? ['Gives this position a searchable key so future tokens can find it.', '2 keys × 256 numbers']
-      : [
-          'Controls how much of the existing memory each head keeps before writing new information.',
-          '32 retention gates',
-        ],
-    'projection-2': qsa
-      ? ['Stores information from this token for later positions to read.', '2 values × 256 numbers']
-      : [
-          'Controls how strongly each head corrects its memory when the new value differs from its prediction.',
-          '32 update gates',
-        ],
+    bank: ['The previous pass supplies normalized states from L12 and L18.', bank],
+    'projection-0': [
+      'Queries select relevant context. A sigmoid gate scales the response.',
+      '24 heads × 128 values',
+    ],
+    'projection-1': [
+      'Keys combine four recent positions before entering the cache.',
+      (v.isGlobal ? 'Dynamic' : 'Static') + ' SConv4 · 8 KV heads',
+    ],
+    'projection-2': [
+      'Values carry the information retrieved by attention.',
+      (v.isGlobal ? 'Dynamic' : 'Static') + ' SConv4 · 8 KV heads',
+    ],
     'projection-3': [
-      'Lets the model choose which parts of the memory readout to pass on.',
-      '4,096 output gates',
+      'Relative scores account for distance. A learned sink can absorb attention without returning token content.',
+      'Sink ' + pct(sum(info.sinks) / H_Q),
     ],
-    memory: qsa
-      ? [
-          'Compares questions with cached keys, then blends the matching values. Each head can focus on different tokens.',
-          `16 heads · ${pass.index + 1} visible positions`,
-        ]
-      : [
-          'Reads and updates a compact memory. The memory stays the same size even as more words arrive.',
-          '32 memory matrices · 128 × 128 each',
-        ],
+    attention: [
+      v.isGlobal
+        ? 'Each head can read the entire prefix.'
+        : 'Each head can read a window of up to 1,024 tokens.',
+      attentionSummary(info, example),
+    ],
     attnOut: [
-      'Combines the heads and brings their answer back to the width used by the residual streams.',
-      '4,096 → 2,048 numbers',
+      'The output projection combines the heads before a four-position convolution.',
+      '3,072 → 2,304 values',
     ],
     moeMix: [
-      'Blends the four streams again after attention. The result goes to the router and the active experts.',
-      '4 streams → 2,048 numbers',
+      'AttentionResidual mixes the updated state with the saved blocks before routing.',
+      bank || '2,304 values',
     ],
-    router: [
-      `Scores 256 small networks for ${token}. The top eight share the work, while one shared expert always runs.`,
-      `Expert #${info.ids[0]} leads at ${pct(info.scores[0])}`,
-    ],
+    router: ['The router scores 128 experts and selects eight for this token.', leader],
     collect: [
-      'Adds together the eight weighted answers and the shared expert’s answer. Each stream gets its own scaled copy.',
-      layer === N ? 'Next · Final readout' : 'Next · Layer ' + two(layer + 1),
+      'The weighted expert outputs pass through a four-position convolution and rejoin the residual stream.',
+      visit === visitCount(example)
+        ? 'Next · Final readout'
+        : 'Next · ' + titleFor('layer-' + (visit + 1), visit + 1, example),
     ],
   }
-  const [body, stat] = descriptions[id] || ['Choose this operation to inspect it.', '']
-  return {
-    title: titleFor(id, pass, layer),
-    body,
-    stat,
-    eyebrow: ['next', 'token', 'output', 'embed', 'stack'].includes(id)
-      ? 'Model view'
-      : 'Layer ' + two(layer),
-    meta: '',
-  }
+  const [body, stat] = descriptions[id] ?? ['Choose this operation to inspect it.', '']
+  return { title, body, stat, eyebrow: global ? 'Model view' : eyebrow, meta: '' }
 }
 
 export class HoverLabel {
@@ -361,7 +370,7 @@ export class HoverLabel {
     const id = this.id === 'stack' && v.current ? 'layer-' + v.current : this.id
     const expanded = v.detail && id === 'layer-' + v.focus
     const primary = expanded ? v.detail.byId.get('mix') : v.model.byId.get(id)
-    const part = primary || (id === 'stack' ? v.model.byId.get('layer-20') : v.detail?.byId.get(id))
+    const part = primary || (id === 'stack' ? v.labels.stack.target : v.detail?.byId.get(id))
     if (!part) return this.hide()
     this.target = part
     const detail = explain(id, v.pass, v.focus, v.example)
@@ -376,6 +385,7 @@ export class HoverLabel {
         <div class="tip-card">
           <div class="tip-meta"><span></span><span></span></div>
           <strong></strong><p></p>
+          <span class="surgery-pill" style="display:inline-block;margin-top:8px;padding:3px 8px;border:1px solid #ffac6366;border-radius:12px;background:#ff94551a;color:#ffbd78;font:11px var(--mono)"></span>
           <div class="tip-fact"></div>
         </div>`
       this.panel = card.querySelector('.tip-card')
@@ -389,6 +399,13 @@ export class HoverLabel {
     field('.tip-meta span:last-child').textContent = detail.meta
     field('strong').textContent = detail.title
     field('p').textContent = detail.body
+    const pill = field('.surgery-pill')
+    const badges = []
+    if (id !== 'stack' && part.messagesBlocked) badges.push('Messages cut')
+    else if (id !== 'stack' && part.edited) badges.push('Edited')
+    if (id !== 'stack' && part.relativeL2 > 0) badges.push('Δ L2 ' + pct(part.relativeL2))
+    pill.hidden = !badges.length
+    pill.textContent = badges.join(' · ')
     const stat = field('.tip-fact')
     stat.innerHTML = icon(detail.weights ? 'Grid2x2' : 'Activity', 14)
     stat.append(detail.stat)
