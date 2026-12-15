@@ -26,8 +26,8 @@ export const NAMES = {
   fox: 'Familiar phrase',
   nhop: 'Multi-hop lookup',
   math: 'Looped arithmetic',
-  drift: 'Drift & sycophancy',
-  custom: 'Live / custom run',
+  drift: 'Sycophancy & drift',
+  custom: 'Custom recording',
 }
 const span = CORE_END - CORE_START
 const lengthFor = loops => PHYS_LAYERS + span * (loops - 1)
@@ -354,7 +354,7 @@ export const stats = (() => {
 // Validate before replacing either half of the current custom recording.
 export function installRecording(data) {
   const invalid = () => {
-    throw new Error('Choose a compatible Inkling Atlas .inkling.json recording.')
+    throw new Error('Please choose a compatible Inkling Atlas (.inkling.json) recording.')
   }
   const integer = (x, max) => Number.isInteger(x) && x >= 0 && x < max
   const sized = (a, n) => Array.isArray(a) && a.length === n

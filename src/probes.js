@@ -140,15 +140,15 @@ export function vectorPanel(ctx, opt) {
       <div class="button-pair"><button class="square" data-do="earlier" aria-label="Previous operation" ${!stage ? 'disabled' : ''}>${icon('ChevronLeft')}</button><button class="square" data-do="later" aria-label="Next operation" ${stage === finalStage(pass) ? 'disabled' : ''}>${icon('ChevronRight')}</button></div>`}
       ${csv('CSV')}
     </div>
-    <p>${stage === 0 ? 'The token ID selects its row from the embedding table.' : stage === finalStage(ex) ? 'The final normalized state feeds the vocabulary projection.' : experts ? 'The router and eight active experts share this input.' : 'The normalized input to attention contains 2,304 values.'}</p>
-    <div class="heat-header"><span class="ins-title">48 × 48 · All 2,304 values</span><span class="heat-tip">Point or tap to inspect</span></div>
+    <p>${stage === 0 ? 'This token’s ID pulls a single 2,304-number row straight from the embedding table.' : stage === finalStage(ex) ? 'This final normalized vector is multiplied by the LM head to score every next-token candidate.' : experts ? 'The router and all eight selected experts read from this normalized 2,304-number vector.' : 'Attention reads this normalized 2,304-number input vector.'}</p>
+    <div class="heat-header"><span class="ins-title">48 × 48 · All 2,304 values</span><span class="heat-tip">Hover or tap any square to inspect</span></div>
     ${heatmap(vec, 48, 'Token vector')}
     <div class="heat-header"><label class="probe-index">Dimension <input id="dim" type="number" min="0" max="2303" value="${selected}"><b id="read-value"></b></label><span id="vector-legend"></span></div>
     <div class="stat-grid">${miniStat('Minimum', signed(Math.min(...vec), 4), 'var(--violet)')}${miniStat('Mean', signed(mean, 5))}${miniStat('Maximum', signed(Math.max(...vec), 4), 'var(--teal)')}${miniStat('L₂ norm', norm.toFixed(4))}</div>
-    <section class="sub-section"><h3>Follow dimension <span id="coordinate"></span> through the model</h3>
+    <section class="sub-section"><h3>Track dimension <span id="coordinate"></span> across the network</h3>
       <div id="history"></div>
       <div class="axis"><span>Embedding</span><span>${pass.layers.length} ${experts ? 'expert' : 'attention'} inputs</span><span>Readout</span></div></section>
-    <p class="fine">Dimensions are numbered 0–2,303, from left to right in each row. Color saturates at the 98th percentile of absolute values. Numbers are rounded to half precision for replay.</p>
+    <p class="fine">Dimensions run 0–2,303 from left to right in each row. Colors clip at the 98th percentile of absolute values, and replays store activations in 16-bit half precision.</p>
     <div class="sub-actions">${go('matrices', 'Explore the weights')}${go('math', 'Compute a logit')}</div>`,
     mount(root) {
       const input = root.querySelector('#dim')
@@ -200,7 +200,7 @@ export function probabilitiesPanel({ pass, frame, ex }, opt) {
   return {
     title: 'Which token comes next?',
     kicker: 'Prediction after “' + text(pass.text) + '”',
-    body: `<p>The output matrix scores ${num(VOCAB)} vocabulary slots. Softmax turns these raw scores, called logits, into probabilities that sum to one.</p>
+    body: `<p>The language model head scores all ${num(VOCAB)} vocabulary slots. Softmax turns those raw scores—called logits—into probabilities that add up to 100%.</p>
       <div class="dialog-tools temperature">${tokenSelect(ex, frame.index)}
       <div class="choice-group"><span>Temperature</span><div class="segmented">${[0.5, 1, 1.5, 2].map((n, i) => `<button data-temp="${i}" aria-pressed="${temp === i}">${n.toFixed(1)}</button>`).join('')}</div></div></div>
       ${
@@ -217,14 +217,14 @@ export function probabilitiesPanel({ pass, frame, ex }, opt) {
         })
         .join(
           '',
-        )}</tbody></table><p class="fine">A dash means outside the recorded top ten. Δ is in percentage points. KL is available on the final token.</p>`
+        )}</tbody></table><p class="fine">A dash means the token fell outside the recorded top ten. Δ shows percentage-point shifts, and KL divergence is computed on the final token.</p>`
           : ''
       }
       <div class="score-table"><div class="score-row score-header"><span>Token</span><span>ID</span><span>Logit</span><span>Probability</span></div>
       ${choices.map(([k, txt, p, l], i) => `<div class="score-row ${i === 0 ? 'best' : ''}"><strong title="${esc(parts(txt))}">${esc(parts(txt))}</strong><span>${k}</span><span>${l.toFixed(3)}</span><div><i style="--v:${p * 100}%"></i><b>${(p * 100).toFixed(2)}%</b></div></div>`).join('')}
       <div class="score-row other"><span>All other slots</span><div><i style="--v:${rest * 100}%"></i><b>${(rest * 100).toFixed(2)}%</b></div></div></div>
-      <p class="callout-note">${prompt ? `The prompt supplies <b>${text(ex.steps[frame.index + 1].text)}</b> next. During prompt processing the model’s best guess can differ from the text it reads.` : last ? `The example ends here. <b>${text(picked)}</b> is the model’s top guess for a further token.` : `Greedy decoding selects <b>${text(picked)}</b> (ID ${id}). This token is appended to the text and becomes the next input.`}</p>
-      <p class="fine">A lower temperature concentrates probability on high scores. Here you can change the distribution while the recorded greedy sequence stays fixed. The chart in Model view uses 1.0. The symbol ␣ represents a space.</p>
+      <p class="callout-note">${prompt ? `The prompt actually continues with <b>${text(ex.steps[frame.index + 1].text)}</b> next—while reading a prompt, the model’s top guess won’t always match the incoming text.` : last ? `This trace ends here, with <b>${text(picked)}</b> as the model’s leading guess for what would come next.` : `Greedy decoding picks <b>${text(picked)}</b> (ID ${id}), appends it to the sequence, and feeds it back in on the next step.`}</p>
+      <p class="fine">Lower temperatures concentrate probability on the top scores; higher ones spread it out. Adjusting temperature here previews the distribution while keeping the recorded greedy sequence fixed (Model view uses 1.0). The symbol ␣ marks a space.</p>
       <div class="sub-actions">${go('output', 'Inspect the LM head')}${go('math', 'Calculate the top logit')}</div>`,
   }
 }

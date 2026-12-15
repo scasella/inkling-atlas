@@ -170,7 +170,7 @@ test('interactive panels use real routing slots, pass boundaries, banks and sign
     const { body } = panel(ctx, {})
     assert.doesNotMatch(body, /undefined|NaN|Qwen|shared expert/)
   }
-  assert.match(expertPanel(ctx, {}).body, /Live mode unlocks all 1,152 ranked neurons/)
+  assert.match(expertPanel(ctx, {}).body, /Connect a live engine to inspect all 1,152 ranked neurons/)
   assert.equal(expertPanel(ctx, {}).body.match(/<tr><td>/g).length, 8)
   assert.match(matrixPanel(ctx, {}).body, /value="col">Column/)
   assert.equal(expertPanel(ctx, {}).body.match(/data-expert=/g).length, 136)

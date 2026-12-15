@@ -75,7 +75,7 @@ export function attachMenus({ state, playing, read, choose, seek, record, experi
         body = speeds.map(n => option(n, n + '×', n === state.speed)).join('')
         break
       case 'steps':
-        title = 'Step by'
+        title = 'Step size'
         body = Object.keys(units)
           .map(key =>
             option(
@@ -83,10 +83,10 @@ export function attachMenus({ state, playing, read, choose, seek, record, experi
               units[key],
               key === state.step,
               {
-                token: 'Move to the next token',
-                word: 'Group pieces between spaces',
-                layer: 'Move one visit',
-                operation: 'Separate attention and experts',
+                token: 'Advance one token at a time',
+                word: 'Jump between whole words',
+                layer: 'Advance one layer visit',
+                operation: 'Step separately through attention and experts',
               }[key],
             ),
           )

@@ -6,7 +6,7 @@ import { integer, finite } from './webgpu/overlay.js'
 const maxHash = 32768,
   maxBytes = 65536
 const check = value => {
-  if (!value) throw Error('Invalid or oversized shared recipe')
+  if (!value) throw Error('This shared recipe is invalid or exceeds the size limit.')
 }
 const promptText = text => typeof text === 'string' && text.trim()
 function fields(obj, allowed) {
@@ -147,7 +147,7 @@ export function decodeRecipe(hash) {
 
 export function shareBanner(s) {
   return s.sharedRecipe
-    ? `<div class="shared-recipe row"><strong>Shared recipe ready</strong><span class="fine">${s.live ? 'Applying replaces the current stack.' : 'Connect a live engine to apply it.'}</span>
+    ? `<div class="shared-recipe row"><strong>Shared recipe ready</strong><span class="fine">${s.live ? 'Applying this replaces your current stack.' : 'Connect a live engine to load and run it.'}</span>
     <button class="run" data-apply-recipe ${s.live ? '' : 'disabled'}>Apply shared recipe</button></div>`
     : ''
 }

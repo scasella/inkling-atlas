@@ -56,7 +56,7 @@ export function backendPanel() {
       <div><span class="eyebrow">Engine</span><b id="gpu-engine">${esc(s.label)}</b></div>
       <span id="gpu-limits" class="fine"></span><span id="gpu-memory" class="fine"></span>
     </section>
-    ${framed ? `<aside class="gpu-notice fine">Open directly for reliable OPFS shard caching across sessions. <a href="${esc(location.href)}" target="_blank" rel="noopener noreferrer">Open standalone tab ↗</a></aside>` : ''}
+    ${framed ? `<aside class="gpu-notice fine">Open in a standalone tab so OPFS shard caching persists across sessions. <a href="${esc(location.href)}" target="_blank" rel="noopener noreferrer">Open standalone tab ↗</a></aside>` : ''}
     ${shareBanner(s)}
     <fieldset id="gpu-options">
       <div class="gpu-presets segmented" role="group" aria-label="Model presets">${presets.map(([key, label]) => `<button type="button" data-gpu-preset="${key}">${label}</button>`).join('')}</div>
@@ -93,7 +93,7 @@ export function backendPanel() {
     <div class="gpu-actions"><button type="button" id="gpu-disconnect" class="outline-button">Disconnect</button>
       <button type="button" id="gpu-cancel" class="outline-button" hidden>Cancel</button>
       <button type="button" id="gpu-load" class="wide-action">Load Model</button></div>
-    <p class="fine" id="gpu-help">${liveKey() ? 'Disconnect WebGPU to return to the local engine.' : 'For a local Metal session, open the address from <code>npm run live</code>.'}</p>`,
+    <p class="fine" id="gpu-help">${liveKey() ? 'Disconnect WebGPU anytime to switch back to the local Metal engine.' : 'Prefer a local Metal GPU? Start <code>npm run live</code> and open its local URL.'}</p>`,
     dispose() {
       reportLoad = null
       ctrl.abort()
@@ -138,8 +138,8 @@ export function backendPanel() {
         if (apply) {
           apply.disabled = !s.live || s.loading || running
           apply.previousElementSibling.textContent = s.live
-            ? 'Applying replaces the current stack.'
-            : 'Connect a live engine to apply it.'
+            ? 'Applying this replaces your current stack.'
+            : 'Connect a live engine to load and run it.'
         }
         options.disabled = running || s.webgpu || s.loading
         load.disabled = !available || options.disabled || s.busy || source.selectedOptions[0]?.disabled
@@ -180,8 +180,8 @@ export function backendPanel() {
         select()
         report(
           source.value === 'toy'
-            ? 'Native 48-visit test network with a word tokenizer.'
-            : 'The full model downloads about 6.7 GiB on first use.',
+            ? 'Compact 48-visit test network with a simple word tokenizer.'
+            : 'First run downloads ~6.7 GiB of quantized shards (cached in OPFS if enabled).',
         )
       }
       repo.oninput = kv.onchange = select
@@ -245,14 +245,14 @@ export function backendPanel() {
           : 'Use HTTPS or localhost'
         report(
           !available
-            ? 'This browser has no WebGPU adapter.'
+            ? 'WebGPU isn’t available in this browser or context.'
             : s.webgpu
-              ? 'Ready. Disconnect to switch checkpoints.'
+              ? 'Model ready. Disconnect first to load another checkpoint.'
               : s.loading
                 ? 'Loading model…'
                 : source.value === 'toy'
-                  ? 'Toy weights run locally in your browser.'
-                  : 'The full model downloads about 6.7 GiB on first use.',
+                  ? 'The 3.6 MB toy network runs locally in your browser.'
+                  : 'First run downloads ~6.7 GiB of quantized shards (cached in OPFS if enabled).',
           s.webgpu ? 1 : 0,
           !available,
         )
@@ -288,7 +288,7 @@ export function backendPanel() {
         }
         const custom = source.value === 'custom'
         if (custom && !/^https?:\/\//i.test(selection.url))
-          throw Error('Enter an HTTP or HTTPS checkpoint directory.')
+          throw Error('Enter a valid HTTP or HTTPS URL for the checkpoint directory.')
         report('Preparing WebGPU…')
         const authToken = source.value === 'hf' ? token.value.trim() : null
         token.value = ''
@@ -317,9 +317,9 @@ export function backendPanel() {
         const fallback = status.memory.opfs_fallback_shards
         report(
           s.label +
-            ' loaded. ' +
-            (fallback ? 'Some shards use HTTP Range. ' : '') +
-            'Close this panel to run a prompt.',
+            ' is ready. ' +
+            (fallback ? 'Streaming some shards over HTTP Range. ' : '') +
+            'Close this dialog to run a prompt.',
           1,
         )
       }
@@ -331,7 +331,7 @@ export function backendPanel() {
       parity.onclick = task(async () => {
         if (!s.webgpu) await connect()
         const result = await s.backend.runToyParityTest((done, total) =>
-          report('Checking greedy tokens… ' + done + ' / ' + total, done / total),
+          report('Verifying greedy tokens… ' + done + ' / ' + total, done / total),
         )
         const { passed, matched, total, maxLogitDiff } = result
         const comparison =
@@ -345,7 +345,7 @@ export function backendPanel() {
       clear.onclick = task(async () => {
         const result = await clearOpfsCache()
         if (!result.cleared) throw Error(result.reason)
-        report('Cached WebGPU shards cleared.')
+        report('Cleared cached WebGPU shards from OPFS.')
       })
       select()
       probe().catch(error => report(error.message, 0, true))

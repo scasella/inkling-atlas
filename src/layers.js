@@ -53,7 +53,7 @@ export function attentionPanel(ctx, opt) {
  <div class="heads" style="--t:${t}"><div class="head-row"><span>Q</span><div>${tokens.map(a => `<span title="${word(a.text)}">${word(a.text)}</span>`).join('')}</div><span>Mass</span></div>
  ${Array.from(info.sinks.slice(0, s.native?.num_attention_heads), (sink, i) => `<button class="head-row" data-head="${i}" aria-pressed="${head === i}"><span>${two(i + 1)}</span><div>${Array.from(row(i), (p, j) => `<i style="--a:${0.06 + 0.94 * Math.sqrt(p)}" title="${word(tokens[j].text)} · ${pct(p)}"></i>`).join('')}</div><span>${bar(sink)}<span class="sink-mass">${pct(sink)}</span></span></button>`).join('')}</div></section>
  <section class="lab-card"><span class="eyebrow">${mode}</span><h3>Query head ${two(head + 1)}</h3>
- <p>Strongest token <b>${word(tokens[best].text)} · ${pct(sel[best])}</b>. The sink absorbs <b>${pct(info.sinks[head])}</b> without returning token content.</p>
+ <p>Attends most to <b>${word(tokens[best].text)} (${pct(sel[best])})</b>, while parking <b>${pct(info.sinks[head])}</b> in the learned sink without pulling in any token.</p>
  <button class="soft" data-group="${opt.scope ?? 'visits'}" data-id="${opt.scope === 'layers' ? v.phys : v.idx}" data-hook="head_scales" data-index="${head}" aria-pressed="${h.head_scales?.[head] === 0}" ${disabled()}>${h.head_scales?.[head] === 0 ? 'Unmute head' : 'Mute head'}</button>
  ${slider('head_scales', 'Scale head', '', head)}${slider('sink_bias', 'Learned sink bias')}
 
@@ -66,7 +66,7 @@ function offlineNeurons(sample, ranking) {
   if (ranking)
     return `<div class="lab-card recorded-neurons">
     <div class="neuron-line"><h3>MLP Neuron Inspector</h3><label>Sort <select data-neuron-sort disabled><option value="contrib">Impact |h|·‖d‖</option></select></label></div>
-    <p class="fine">Recorded top 24 · Load WebGPU or run <code>npm run live</code> to score Δlogit and ablate a neuron.</p>
+    <p class="fine">Showing the recorded top 24 neurons. Load WebGPU or run <code>npm run live</code> to score Δlogit and ablate individual neurons.</p>
     <div class="neuron-scroll"><table><thead><tr><th>Neuron</th><th>Hidden</th><th>‖Down‖</th><th>Impact</th></tr></thead>
     <tbody>${ranking.map(([n, h, norm, impact]) => `<tr><td>#${n}</td><td>${signed(h, 3)}</td><td>${norm.toFixed(3)}</td><td>${impact.toFixed(3)}</td></tr>`).join('')}</tbody></table></div></div>`
 
@@ -82,8 +82,8 @@ function offlineNeurons(sample, ranking) {
            return `<tr><td>${i}</td>${[g, u, z, sample.down[i]].map(x => `<td>${x.toFixed(3)}</td>`).join('')}</tr>`
          },
        ).join('')}</tbody></table>`
-     : '<p>Select a routed expert to see its first eight coordinates, or pin this expert and rerun.</p>'
- }<p class="fine">Live mode unlocks all 1,152 ranked neurons and per-visit clamping.</p></div>`
+     : '<p>Pick a routed expert to preview its first eight neurons, or pin this expert and rerun.</p>'
+ }<p class="fine">Connect a live engine to inspect all 1,152 ranked neurons and clamp or ablate them per visit.</p></div>`
 }
 
 export function expertPanel(ctx, opt) {
@@ -113,14 +113,14 @@ export function expertPanel(ctx, opt) {
       `<div class="ins-line"><h3>${E} experts · ${K} routed</h3><span class="note">Sigmoid router · ${K}× route scale</span></div>
  ${expertMap(info, v, id)}
  <div class="routes">${Array.from(ids, (n, i) => `<button data-expert="${n}" aria-pressed="${id === n}">#${n} <b>${pct(info.scores[i])}</b></button>`).join('')}</div>
- <div class="lab-columns expert-layout"><div class="lab-card"><h3>Expert #${id} · ${rank < 0 ? 'idle' : 'active'}</h3><p>Router score ${pct(info.router[id])}${rank < 0 ? '' : ' · routing share ' + pct(info.scores[rank])}</p>
+ <div class="lab-columns expert-layout"><div class="lab-card"><h3>Expert #${id} · ${rank < 0 ? 'idle' : 'active'}</h3><p>Router score ${pct(info.router[id])}${rank < 0 ? ' (not routed)' : ' · mix share ' + pct(info.scores[rank])}</p>
  ${s.live ? `<div class="expert-score"><span>Expert Δlogit <b data-expert-dla>…</b></span><button class="quiet" data-score-experts disabled>Score ${K} experts</button></div>` : ''}
  <div class="row">${button('ban', 'Ban (−∞)')}${button('pin', 'Pin (+Force)')}</div>
  ${slider('expert_scales', 'Output scale', '', id)}
  <div class="expert-links">${['gate', 'down'].map(proj => `<button class="inline-button" data-matrix="mlp.switch_mlp.${proj}_proj" data-bank="${id}" data-phys="${v.phys}">Inspect ${proj} weights ↗</button>`).join('')}</div></div>
  ${
    s.live
-     ? '<div class="lab-card neuron-card">Reading neuron activations…</div>'
+     ? '<div class="lab-card neuron-card">Loading live neuron activations…</div>'
      : offlineNeurons(sample, preview)
  }</div>`,
     mount(root, ready, render) {
@@ -140,11 +140,11 @@ export function residualPanel(ctx, opt) {
     kicker,
     body:
       tools +
-      `<p>Each six-layer block saves a state. Learned queries mix normalized saved states with the current partial residual before attention and again before the MoE.</p>
+      `<p>At the end of every six-layer block, the network saves a snapshot of its hidden state. Before attention—and again before the experts—learned queries decide how much of each saved block to blend with the current partial residual.</p>
  ${residualBars(info.meta)}
  <section class="sub-section"><h3>Sparse steering</h3>
  <form class="row" id="steer" ${addr}><label>Dimension # <input name="dim" type="number" min="0" max="${(s.native?.hidden_size ?? 2304) - 1}" required value="42"></label><label>Δ <input name="delta" type="number" step="any" required value="1"></label><button class="soft" ${disabled()}>Add Δ to dim</button></form>
- <p class="fine">Set Δ to zero to remove a local offset. ${Object.entries(h.steering_coords ?? {})
+ <p class="fine">Set Δ to 0 to clear an offset on that dimension. ${Object.entries(h.steering_coords ?? {})
    .map(([i, x]) => '#' + Number(i) + ' ' + signed(x, 3))
    .join(' · ')}</p></section>
  <div class="sub-actions">${go('vector', 'Trace dimensions')}${go('flow', 'Matrix flow')}</div>`,
@@ -186,9 +186,9 @@ export function loopPanel({ pass, layer, ex, frame }, opt) {
     title: 'Loop & message recurrence',
     kicker: 'Loop Lab · ' + word(pass.text),
     body: `<div class="row depth"><button class="inline-button" data-open="patching">Causal Patching ↗</button><strong>Loop depth</strong>${stepper()}<span class="note">${12 + 12 * s.loopPasses} visits</span>${tokenSelect(ex, frame.index)}${!s.autoApply && s.live ? runButton() : ''}</div>
- <div class="lab-columns loop-layout"><section><h3>Router Jaccard</h3><span class="fine">Mean top-8 Jaccard · 12 layers · 0.0 → 1.0 overlap</span>
+ <div class="lab-columns loop-layout"><section><h3>Router Jaccard</h3><span class="fine">Average top-8 expert overlap across the 12 core layers (0.0 to 1.0)</span>
  <div class="jaccard${l >= 8 ? ' dense' : ''}" style="--l:${l}"><span></span>${overlap.map((_, i) => '<span>P' + (i + 1) + '</span>').join('')}${overlap.map((row, i) => `<span>P${i + 1}</span>${row.map((x, j) => `<b class="${x > 0.52 ? 'bright' : ''}" style="--a:${x}" title="P${i + 1} ↔ P${j + 1} · ${pct(x)}">${x === 1 ? '1.00' : x.toFixed(2).slice(1)}</b>`).join('')}`).join('')}</div></section>
- <section><h3>Pass logit lens</h3><span class="fine">Top three predictions · H (entropy) and KL (vs prev) in nats</span>
+ <section><h3>Pass logit lens</h3><span class="fine">Top three guesses per stage · entropy H and KL vs. prior pass (in nats)</span>
  <table class="lens-table"><thead><tr><th>Phase</th><th>First</th><th>Second</th><th>Third</th><th>H</th><th>KL</th></tr></thead><tbody>${pass.pass_lens
    .map(
      a =>
@@ -220,7 +220,7 @@ export function loopPanel({ pass, layer, ex, frame }, opt) {
  }</div>
  ${
    l === 1
-     ? '<p>Choose two or more passes to read the previous pass’s midpoint and endpoint.</p>'
+     ? '<p>Increase loop depth to 2 or more passes to inspect the midpoint and endpoint messages carried from the previous pass.</p>'
      : m.msg_bank_weights
        ? `<div class="lab-columns"><div><table class="bank-table"><thead><tr><th>Path</th><th>Mid L12 ↔ End L18</th><th>Forget</th><th>Gain</th></tr></thead><tbody>${[
            'Attn',
@@ -233,11 +233,11 @@ export function loopPanel({ pass, layer, ex, frame }, opt) {
              return `<tr><td>${c}</td><td>${bar(mid)}${pct(mid)} · ${pct(end)}</td><td>${signed(m.msg_forget[i], 3)}</td><td>${signed(m.msg_gain[i], 3)}</td></tr>`
            })
            .join('')}</tbody></table>
- <span class="fine">Signed means · forget = tanh(W_f z) · gain = tanh(W_m z)</span></div>
- <div><span class="fine">Message norm ‖m‖ · mean across four paths</span>
+ <span class="fine">Signed averages · forget = tanh(W_f z) · gain = tanh(W_m z)</span></div>
+ <div><span class="fine">Message norm ‖m‖ averaged across all four paths</span>
  <div class="norms">${norms.map((x, i) => `<button data-pass="${i + 2}" aria-pressed="${p === i + 2}">P${i + 2} ${bar(x / Math.max(...norms, 0.001))}${x.toFixed(1)}</button>`).join('')}</div>
  ${slider('forget_scale', 'Forget scale')}${slider('gain_scale', 'Gain scale')}${slider('msg_scale', 'Msg scale', 'Block')}${slider('msg_bank_mid_weight', 'Mid L12 share', 'Auto')}</div></div>`
-       : '<p>No message data for this visit.</p>'
+       : '<p>No recurrent message data was recorded for this visit.</p>'
  }</section>`,
   }
 }

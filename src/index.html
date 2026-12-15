@@ -6,7 +6,7 @@
     <title>Inkling Atlas · Inkling-2-Mini in 3D</title>
     <meta
       name="description"
-      content="Follow a token through Inkling-2-Mini, explore its recurrent passes and test interventions on WebGPU or a local Metal GPU."
+      content="Watch a token travel through Inkling-2-Mini in 3D, see how its looped core refines predictions, and run live interventions on WebGPU or a local Metal GPU."
     />
     <meta name="theme-color" content="#080b12" />
     <link
@@ -46,7 +46,7 @@
             type="button"
             id="engine"
             data-action="backend"
-            title="Configure live engine (WebGPU or local Metal)"
+            title="Switch between offline replay and a live WebGPU or local Metal engine"
           >
             Offline replay
           </button>
@@ -63,7 +63,13 @@
           <button data-action="matrices"><i data-icon="Grid3x3 16"></i>Weight Lab</button>
         </nav>
         <div class="header-tools">
-          <button id="edits" data-action="stack" title="Surgery stack and recipes">0 edits</button>
+          <button
+            id="edits"
+            data-action="stack"
+            title="Inspect active edits, undo changes, or share a recipe"
+          >
+            0 edits
+          </button>
           <button class="text-button" data-action="guide" aria-label="Field guide">
             <i data-icon="BookOpen 17"></i><span>Field guide</span>
           </button>
@@ -87,7 +93,7 @@
                   <h1>Inkling-2-Mini</h1>
                   <button
                     class="info"
-                    title="About this model"
+                    title="About Inkling-2-Mini and these recordings"
                     aria-label="About Inkling-2-Mini"
                     data-action="about"
                   >
@@ -102,8 +108,8 @@
                   <button
                     class="info"
                     data-action="layerHelp"
-                    title="Understand this layer"
-                    aria-label="Understand this layer"
+                    title="How this layer works"
+                    aria-label="How this layer works"
                   >
                     <i data-icon="Info 16"></i>
                   </button>
@@ -131,7 +137,7 @@
                 id="network"
                 tabindex="0"
                 aria-describedby="network-hint"
-                aria-label="Interactive 3D diagram of Inkling-2-Mini. Drag to orbit, zoom on a layer to open it, or use the arrow keys to find a layer and Enter to expand it."
+                aria-label="Interactive 3D view of Inkling-2-Mini. Drag to orbit, click or scroll on a sheet to unfold a layer, or use the arrow keys to step between layers and press Enter to open one."
               ></canvas>
               <div class="labels"></div>
               <div class="hover" id="network-hint" role="tooltip" hidden></div>
@@ -149,18 +155,20 @@
                   id="layer-alone"
                   role="switch"
                   aria-checked="false"
-                  title="Toggle the surrounding layers (O)"
+                  title="Hide or show neighboring visits (O)"
                   data-action="isolate"
                   hidden
                 >
                   <i aria-hidden="true"></i>Only this layer
                 </button>
-                <span>Scroll out to return to model</span>
+                <span>Scroll out to return to the model</span>
               </div>
               <div class="instructions">
                 <span><i data-icon="MousePointer2 15"></i>Click a sheet to unfold · Drag to orbit</span>
               </div>
-              <div class="touch-hint"><i data-icon="Orbit 15"></i>Hold for info · Pinch to open</div>
+              <div class="touch-hint">
+                <i data-icon="Orbit 15"></i>Press and hold for details · Pinch to open
+              </div>
               <div class="camera">
                 <div class="button-pair">
                   <button class="square" data-action="minus" title="Zoom out (−)" aria-label="Zoom out">
@@ -189,7 +197,12 @@
       </main>
       <footer id="player" class="panel" aria-label="Token playback">
         <div class="sequence">
-          <button class="select" data-popup="examples" aria-label="Change example" aria-expanded="false">
+          <button
+            class="select"
+            data-popup="examples"
+            aria-label="Choose an example prompt"
+            aria-expanded="false"
+          >
             <i data-icon="TextQuote 16"></i><span>Example</span><i data-icon="ChevronDown 15"></i>
           </button>
           <span class="divider"></span>
@@ -199,8 +212,8 @@
             <button
               class="square"
               data-action="format"
-              title="Show joined text"
-              aria-label="Show joined text"
+              title="View as continuous text"
+              aria-label="View as continuous text"
               aria-pressed="false"
             >
               <i data-icon="Type 16"></i>
@@ -220,15 +233,15 @@
             step="1"
             max="819"
             id="scrub"
-            aria-label="Move through tokens and layers"
+            aria-label="Scrub through tokens and layers"
           />
         </div>
         <div class="transport">
           <div class="controls">
             <button
               class="square"
-              aria-label="Restart from prompt"
-              title="Restart from prompt (Home)"
+              aria-label="Back to first token"
+              title="Back to first token (Home)"
               data-action="restart"
             >
               <i data-icon="RotateCcw 17"></i>
@@ -254,7 +267,7 @@
             </button>
             <button
               id="unit"
-              title="Change step size"
+              title="Choose what each step advances"
               class="small-select"
               data-popup="steps"
               aria-expanded="false"
@@ -263,12 +276,12 @@
               ><i data-icon="ChevronDown 14"></i>
             </button>
           </div>
-          <button id="now" data-popup="layers" aria-expanded="false" title="Jump to any layer">
+          <button id="now" data-popup="layers" aria-expanded="false" title="Jump to any stage or visit">
             <span id="now-dot"></span><span id="now-text">Token embedding</span
             ><i data-icon="ChevronDown 14"></i>
           </button>
           <div class="recording">
-            <button data-action="about" class="text-button" title="How this trace was recorded">
+            <button data-action="about" class="text-button" title="About this trace and how it was recorded">
               <i data-icon="Activity 15"></i>Recorded inference
             </button>
           </div>
@@ -279,7 +292,7 @@
     <dialog id="modal" aria-labelledby="dialog-title"></dialog>
     <div class="sr-only" role="status" id="announce"></div>
     <div id="error" role="alert" hidden></div>
-    <noscript>Enable JavaScript to explore the recorded neural network.</noscript>
+    <noscript>Turn on JavaScript to explore Inkling-2-Mini in 3D.</noscript>
     <!-- BINARY -->
     <script>
       /* JS */

@@ -34,9 +34,9 @@ export function layerInspector(pass, frame, layer, scope = 'visits') {
  <div class="ins-block"><div class="ins-line"><strong class="ins-title">Surgery</strong>${scopeBar(v, scope)}${reset}</div>
  ${slider('attn_scale', 'Attention', 'Bypass')}${slider('moe_scale', 'MoE', 'Bypass')}
  ${v.hasMessages ? slider('msg_scale', 'Message', 'Block') + slider('msg_bank_mid_weight', 'Mid L12 share', 'Auto') : ''}
- ${s.live ? '' : '<div class="note">Choose WebGPU or run <code>npm run live</code></div>'}</div>
+ ${s.live ? '' : '<div class="note">Load WebGPU or run <code>npm run live</code></div>'}</div>
  <div class="ins-block"><div class="ins-line"><button class="ins-title" data-action="experts">Expert routing ${icon('ArrowUpRight', 14)}</button><span class="note">${s.native?.num_experts_per_tok ?? 8} / ${s.native?.n_routed_experts ?? 128} active</span></div>
- <div class="expert-key"><span>Click expert to pin/ban</span><b>Routed</b> · <b>Pinned</b> · <b>Banned</b></div>
+ <div class="expert-key"><span>Click any tile to pin or ban</span><b>Routed</b> · <b>Pinned</b> · <b>Banned</b></div>
  ${expertMap(info, v, null, true)}
  <div class="ins-line"><button class="quiet" data-action="vector">${esc(clean(pass.text).slice(0, 12))} · 2,304 dims</button><button class="quiet" data-action="residual">Block AttnRes ↗</button></div></div>
  <div class="ins-block lab-links">${[

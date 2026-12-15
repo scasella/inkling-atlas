@@ -13,11 +13,11 @@ export const visits = (ex, current) =>
     })
     .join('')}</select>`
 export function modeToggle() {
-  return `<div class="mode-toggle segmented" role="group" aria-label="Mode" title="${s.native ? 'Toy uses raw word tokens in both modes.' : 'Format the prompt for Inkling chat'}">
+  return `<div class="mode-toggle segmented" role="group" aria-label="Mode" title="${s.native ? 'The toy network uses raw word tokens in both modes.' : 'Wrap your prompt in Inkling’s chat template'}">
   ${['Raw', 'Chat'].map((label, i) => `<button type="button" data-chat-mode="${i}" aria-pressed="${s.chatMode === !!i}" ${disabled()}>${label}</button>`).join('')}</div>`
 }
 export function stepper() {
-  return `<div class="stepper"><span title="Loop passes">L</span><button data-depth="-1" aria-label="Decrease loop passes" ${s.loopPasses <= 1 ? 'disabled' : disabled()}>−</button><b>${s.loopPasses}</b><button data-depth="1" aria-label="Increase loop passes" ${s.loopPasses >= 9 ? 'disabled' : disabled()}>+</button></div>`
+  return `<div class="stepper"><span title="Core loop passes (1–9)">L</span><button data-depth="-1" aria-label="Decrease loop passes" ${s.loopPasses <= 1 ? 'disabled' : disabled()}>−</button><b>${s.loopPasses}</b><button data-depth="1" aria-label="Increase loop passes" ${s.loopPasses >= 9 ? 'disabled' : disabled()}>+</button></div>`
 }
 export function scopeBar(v, scope, pass = false) {
   return `<div class="segmented scope">${[['visits', 'This visit'], ['layers', 'All ' + v.physLabel], ...(pass ? [['passes', 'All P' + v.passIdx]] : [])].map(([k, label]) => `<button data-scope="${k}" aria-pressed="${k === scope}">${label}</button>`).join('')}</div>`
@@ -39,7 +39,7 @@ export function context(v, scope = 'visits', meta) {
     const value = index == null ? h[key] : h[key]?.[index]
     const n = value ?? (bank ? midpoint : bias ? 0 : 1)
     const attrs = `${addr} data-hook="${key}" ${index == null ? '' : 'data-index="' + index + '"'}`
-    return `<div class="adjust"><span ${bank ? 'title="Mid-bank share from L12. The remainder comes from End L18. Auto uses the mean across four paths."' : ''}>${label}${note ? '<small>' + note + '</small>' : ''}</span><input type="range" ${attrs} min="${bias ? -6 : 0}" max="${bank ? 1 : bias ? 6 : 2}" step="0.01" value="${n}" aria-label="${label + note}" ${disabled()}><output>${formatSlider(key, n)}</output>${action ? `<button ${attrs} aria-pressed="${bank ? value == null : n === 0}" ${disabled()}>${action}</button>` : ''}</div>`
+    return `<div class="adjust"><span ${bank ? 'title="Share drawn from the L12 midpoint snapshot; the rest comes from the L18 endpoint. Auto restores the model’s learned average across all four paths."' : ''}>${label}${note ? '<small>' + note + '</small>' : ''}</span><input type="range" ${attrs} min="${bias ? -6 : 0}" max="${bank ? 1 : bias ? 6 : 2}" step="0.01" value="${n}" aria-label="${label + note}" ${disabled()}><output>${formatSlider(key, n)}</output>${action ? `<button ${attrs} aria-pressed="${bank ? value == null : n === 0}" ${disabled()}>${action}</button>` : ''}</div>`
   }
   return { id, h, local, addr, reset, slider }
 }

@@ -5,33 +5,33 @@ const experiments = [
   [
     'msg-block',
     'nhop',
-    'Block Pass 2 recurrent messages',
-    'Watch how the hidden state diverges after the message bank goes silent at Visit 24.',
+    'Silence Pass 2 recurrent messages',
+    'Cut off the saved midpoint and endpoint signals entering Visit 24, then watch the hidden state drift downstream.',
   ],
   [
     'loop-depth',
     'math',
-    'Compare loop depth · L=1, 3, 6',
-    'Use the depth controls to compare the predicted distance and expert overlap across passes.',
+    'Compare loop depth (L = 1, 3, 6)',
+    'Dial the core loop up and down to see how extra passes sharpen the arithmetic guess and shift expert overlap.',
   ],
   [
     'neuron-dla',
     'fox',
-    'Ablate top MLP neuron (DLA)',
-    'Select 0× beside a leading neuron at Visit 24 and watch the next-token prediction.',
+    'Zero out a top MLP neuron (DLA)',
+    'Sort Visit 24’s neurons by direct logit impact, click 0× beside a leading neuron, and watch the next-token prediction shift.',
   ],
   [
     'leace-sycophancy',
     'drift',
-    'Sycophancy / Authority Varnish LEACE',
-    'Review the contrast prompts, then test whether erasing the direction changes the arithmetic answer.',
+    'Erase sycophancy with LEACE',
+    'Review the contrast prompts pitting authority claims against plain facts, then test whether erasing that direction fixes the answer.',
   ],
 ]
 
 export function experimentCards() {
   const note = s.live
-    ? 'Experiments keep existing edits. Reset the stack first for an isolated comparison.'
-    : 'Previews use recorded values. Load WebGPU or run npm run live to measure changes and score neurons.'
+    ? 'Experiments build on any edits already in your stack. Reset first if you want a clean comparison.'
+    : 'Offline previews use pre-recorded traces. Load WebGPU or run npm run live to run interventions and score live neurons.'
   return (
     `<p class="fine">${note}</p>` +
     experiments

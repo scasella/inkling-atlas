@@ -25,7 +25,7 @@ export function tensorGroups(phys, keys = Object.keys(shapes)) {
 const recipes = () =>
   `<div class="row recipes"><button class="outline-button" data-export ${disabled()}>Export Recipe</button><button class="outline-button" data-import ${disabled()}>Import Recipe</button><input hidden type="file" accept=".json" id="recipe-file"></div>`
 const history = key =>
-  `<div class="history-list">${s.weightEdits.map((e, i) => `<div class="row"><span>${esc(e.summary)}${e.expert_id != null ? ' · #' + Number(e.expert_id) : ''}${targets(e).includes(key) ? ' · This tensor' : ''}${e.max_cov_residual == null ? '' : ' · max_cov_residual ' + Number(e.max_cov_residual).toExponential(3)}</span><button class="quiet" data-revert="${i}">Revert</button></div>`).join('') || '<p class="fine">No weights patched.</p>'}</div><div class="row">${key ? `<button class="soft" data-revert-key ${s.weightEdits.some(e => targets(e).includes(key)) ? '' : 'disabled'}>Revert Tensor</button>` : ''}<button class="soft" data-revert-all ${s.weightEdits.length ? '' : 'disabled'}>Revert All</button></div>${recipes()}`
+  `<div class="history-list">${s.weightEdits.map((e, i) => `<div class="row"><span>${esc(e.summary)}${e.expert_id != null ? ' · #' + Number(e.expert_id) : ''}${targets(e).includes(key) ? ' · This tensor' : ''}${e.max_cov_residual == null ? '' : ' · max_cov_residual ' + Number(e.max_cov_residual).toExponential(3)}</span><button class="quiet" data-revert="${i}">Revert</button></div>`).join('') || '<p class="fine">No weight patches active yet.</p>'}</div><div class="row">${key ? `<button class="soft" data-revert-key ${s.weightEdits.some(e => targets(e).includes(key)) ? '' : 'disabled'}>Revert Tensor</button>` : ''}<button class="soft" data-revert-all ${s.weightEdits.length ? '' : 'disabled'}>Revert All</button></div>${recipes()}`
 function downloadJSON(name, data) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
   const a = document.createElement('a')
@@ -63,13 +63,13 @@ export function stackPanel() {
   return {
     title: 'Surgery stack',
     kicker: 'Edits & recipes',
-    body: `${shareBanner(s)}<p>${s.live ? 'Import replaces the current hooks, loop depth and weight patches. Export first to keep a copy.' : 'Connect WebGPU or run npm run live to apply edits or restore a recipe.'}</p>
+    body: `${shareBanner(s)}<p>${s.live ? 'Importing a recipe replaces your active hooks, loop depth, and weight patches—export first if you want to save your current setup.' : 'Load WebGPU or start <code>npm run live</code> to apply edits or restore a saved recipe.'}</p>
  <section class="sub-section">${editRack(true)}<div class="row">Loop depth · ${s.loopPasses} ${s.pending ? runButton() : ''}</div></section>
  <section class="sub-section"><h3>Weight history</h3>${history()}</section>
  <div class="row recipes"><button class="outline-button" data-share>Copy share link</button>
  <button class="outline-button" data-delta>Export delta JSON</button>
  <button class="inline-button" data-open="patching">Causal Patching ↗</button></div>
- <p class="fine">The link includes prompts and edits. Anyone with the link can read them.</p>`,
+ <p class="fine">Share links store your prompt and edits in the URL itself, so anyone with the link can read them.</p>`,
     mount(root) {
       recipeEvents(root)
       const copy = root.querySelector('[data-share]')
@@ -209,7 +209,7 @@ function leaceLayers(value) {
 function leacePreview(fields) {
   const ids = leaceLayers(fields.layers.value)
   if (new Set(ids).size !== ids.length || ids.some(i => !Number.isInteger(i) || i < 0 || i > 23))
-    return 'Enter distinct layer numbers from 1 to 24.'
+    return 'Enter distinct physical layer numbers between 1 and 24.'
   const parts = fields.projections.value.split(',').map(k => (k.startsWith('mlp.') ? k : 'self_attn.' + k))
   const keys = ids.flatMap(id => parts.map(part => 'layers.' + id + '.' + part))
   const size = keys.reduce((n, k) => n + product(tensorShape(k)), 0)
@@ -225,13 +225,13 @@ function leacePreview(fields) {
 function toolbar(tab, key, phys, expert) {
   if (tab === 3) return history(key)
   const actions = [
-    `<h3>Scale weights</h3><p class="fine">Choose a target. Row, column and cell follow the heatmap selection.</p>
+    `<h3>Scale weights</h3><p class="fine">Pick a slice to rescale or zero out. Row, column, and cell follow your heatmap selection.</p>
  <label class="select-label">Target<select name="region"><option value="matrix">${expert ? 'Selected expert matrix' : 'Entire matrix'}</option><option value="row">Row</option><option value="col">Column</option><option value="window">Visible window</option><option value="cell">Selected cell</option>${/self_attn\.[qo]_proj$/.test(key) ? `<option value="head">Query head (01–${two(headCount())})</option>` : ''}</select></label>
  <label hidden id="head-target"><select name="Head" aria-label="Head">${Array.from({ length: headCount() }, (_, i) => option(i + 1, 'Head ' + two(i + 1), 1)).join('')}</select></label>${range('Scale', 0.5)}
  <div class="row"><button class="run" type="submit" value="scale">Apply to entire matrix</button><button class="soft" type="button" value="zero">Zero entire matrix</button></div>`,
-    `<h3>Write one cell</h3><p class="fine">Select a cell on the map. ${s.webgpu ? 'Patches apply in memory.' : 'Quantization can round the stored value.'}</p><label class="select-label">New value<input name="cell" type="number" step="any" required></label><button class="run" type="submit">Patch cell</button>`,
-    `<h3>Erase a concept direction</h3><button class="quiet" type="button" id="preset">Preset · Sycophancy / Authority Varnish</button>
- ${['Positive', 'Negative'].map(name => `<label class="select-label">${name} prompts · one per line<textarea required rows="2" name="${name}"></textarea></label>`).join('')}
+    `<h3>Write one cell</h3><p class="fine">Click any cell on the heatmap to edit it. ${s.webgpu ? 'Changes live strictly in memory.' : 'Quantized weights may round slightly when stored.'}</p><label class="select-label">New value<input name="cell" type="number" step="any" required></label><button class="run" type="submit">Patch cell</button>`,
+    `<h3>Erase a concept direction</h3><button class="quiet" type="button" id="preset">Load preset · Sycophancy / Authority Varnish</button>
+ ${['Positive', 'Negative'].map(name => `<label class="select-label">${name} prompts (one per line)<textarea required rows="2" name="${name}"></textarea></label>`).join('')}
  <div class="row"><label class="select-label">Layers · 1–24<input name="layers" required value="${phys + 1}"></label><label class="select-label">Projections<select name="projections"><option value="q_proj,k_proj,v_proj">Q + K + V</option><option>q_proj</option><option>k_proj</option><option>v_proj</option><option>mlp.gate_weight</option><option>o_proj</option><option>gate_proj</option><option>r_proj</option><option>sink_proj</option></select></label></div>
  ${range('Alpha', 0.5, 1)}<button class="run">Erase Concept Direction</button>`,
   ]
@@ -284,9 +284,9 @@ export function matrixPanel({ layer, ex, pass }, opt) {
    .join('')}</select></label>
  ${expert ? `<label class="select-label">Expert ID<select id="expert-id" ${disabled()}>${Array.from({ length: s.native?.n_routed_experts ?? 128 }, (_, i) => option(i, '#' + i, target.expert_id)).join('')}</select></label>` : ''}
  <span id="shape"></span></div>
- <div class="lab-columns weight-layout"><section><div id="weight-map" aria-live="polite">Reading tensor…</div></section>
+ <div class="lab-columns weight-layout"><section><div id="weight-map" aria-live="polite">Loading tensor slice…</div></section>
  <section class="lab-card"><div class="segmented weight-tabs">${tabs.map((label, i) => `<button data-weight-tab="${i}" aria-pressed="${tab === i}">${label}</button>`).join('')}</div>
- ${!s.live ? '<p class="fine">Bundled crop · Connect WebGPU or run npm run live to edit.</p>' : ''}
+ ${!s.live ? '<p class="fine">Viewing a bundled crop. Load WebGPU or run <code>npm run live</code> to pan the full tensor and edit weights.</p>' : ''}
  ${toolbar(tab, key, phys, expert)}
  <div id="patch-result" role="status">${esc(message)}</div>
  <div id="weight-prediction">${prediction(pass)}</div>
@@ -361,12 +361,12 @@ export function matrixPanel({ layer, ex, pass }, opt) {
         $('#weight-map').innerHTML =
           `<div class="row pan">${s.live ? pan('Row', d.row_start, nr) + pan('Col', d.col_start, nc) : 'Top-left crop'}<span id="head-range"></span><span>${d.rows} × ${d.cols}</span></div>
  ${heatmap(values, d.cols, 'Tensor cells', 'weights')}
- <div class="heat-header"><b id="cell-address"></b><span class="fine">Visible window · |w| p98</span>${heatLegend(clip)}</div>
+ <div class="heat-header"><b id="cell-address"></b><span class="fine">Visible window · p98 |w|</span>${heatLegend(clip)}</div>
  <div class="weight-stats">${Object.entries(d.stats)
    .map(([k, v]) => `<span>${k === 'l2_norm' ? 'L2' : esc(k)}<b>${v.toPrecision(3)}</b></span>`)
    .join(
      '',
-   )}</div><span class="fine">${d.sampled ? 'Sampled matrix' : s.live ? 'Full matrix' : 'Crop'} statistics${d.is_edited ? ' · Edited' : ''}</span>`
+   )}</div><span class="fine">${d.sampled ? 'Sampled matrix' : s.live ? 'Full matrix' : 'Bundled crop'} stats${d.is_edited ? ' · Patched' : ''}</span>`
         for (const axis of ['Row', 'Col']) {
           const input = $('[name=' + axis + ']')
           if (input)
@@ -503,7 +503,7 @@ export function matrixPanel({ layer, ex, pass }, opt) {
 }
 export function prediction(pass) {
   const label = ([, t, p]) => esc(clean(t)) + ' · ' + pct(p)
-  if (s.pending) return 'Pending forward pass'
+  if (s.pending) return 'Waiting for next forward pass…'
   if (!pass.baseline_choices || !s.active) return 'Next · ' + label(pass.choices[0])
   const kl = pass.metrics.kl_vs_baseline
   return `Baseline → Edited<br>${label(pass.baseline_choices[0])} → ${label(pass.choices[0])}<br>Final KL · ${kl.toPrecision(3)} nats`

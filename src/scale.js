@@ -49,12 +49,12 @@ export function scaleView(root, { read, open }) {
     const columns = f => Array.from({ length: 24 }, (_, p) => f(p)).join('')
     root.innerHTML = `<div class="scale-inner"><div class="scale-intro"><div><span class="eyebrow">Inkling-2-Mini</span><h1>Parameter map</h1></div><span class="note">GT-MLX · mixed precision</span></div>
  <div class="scale-metrics"><section><b>26.4B</b><span>Text + vision · 24 physical layers</span></section><section><b>${activeSize(loops)}</b><span>Active per token · ${loops}× core · ${ex.layer_indices.length} visits</span></section><section><b>11.91 GiB</b><span>GT-MLX 3-bit checkpoint</span></section></div>
- <div class="scale-body"><div class="panel precision"><div class="ins-line"><h2>Precision by layer</h2><span class="note">Select a cell to open Weight Lab</span></div>
+ <div class="scale-body"><div class="panel precision"><div class="ins-line"><h2>Precision by layer</h2><span class="note">Click any cell to open it in Weight Lab</span></div>
  <div class="bits"><span></span>${columns(p => `<button data-phys="${p}" aria-pressed="${p === focus}">${two(p + 1)}</button>`)}${axes.map(([name, part]) => `<span>${name}</span>${columns(p => cell(p, part))}`).join('')}</div>
  <div class="precision-foot"><span>Prelude</span><span>Looped core · L07–L18</span><span>Coda</span></div>
  <div class="tier-bar">${tiers.map(([bit, n]) => `<i style="background:${colors[bit]};flex:${n}"></i>`).join('')}</div>
  <div class="tier-labels">${tiers.map(([bit, n]) => `<span style="color:${colors[bit]}">${bit === 'BF16' ? bit : bit + '-bit'} <b>${short(n)}</b></span>`).join('')}</div>
- <p class="note">Counts cover the text model. Each expert bank holds 128 networks. The router chooses eight at each visit.</p>
+ <p class="note">Counts cover the text backbone. Each expert bank packs 128 separate networks, and the router picks eight per visit.</p>
  <div class="row"><button data-flow="${focus}" class="soft">L${two(focus + 1)} · Matrix flow ↗</button><button data-weight="message_queries" class="quiet">Message queries ↗</button></div></div>
  <div class="panel breakdown"><header><h2>Where the weights live</h2><div class="segmented" aria-label="Weight count scale"><button data-log="0" aria-pressed="${!log}">Linear</button><button data-log="1" aria-pressed="${log}">Log</button></div></header>${Object.entries(
    names,
@@ -65,7 +65,7 @@ export function scaleView(root, { read, open }) {
        `<div title="${num(stats[k])}"><span>${name}</span><i style="--amount:${amount(stats[k])}%"></i><b>${short(stats[k])}</b></div>`,
    )
    .join('')}
- <p class="note">The separate ${short(stats.mtp)} multi-token prediction module brings the full inventory to ${short(stats.total)}. Active counts include repeated visits and message controllers from pass 2.</p></div></div></div>`
+ <p class="note">Adding the separate ${short(stats.mtp)} multi-token prediction head brings the full checkpoint to ${short(stats.total)}. Active counts include reused core visits and message controllers from Pass 2 onward.</p></div></div></div>`
   }
   root.onclick = e => {
     const d = e.target.closest('button')?.dataset

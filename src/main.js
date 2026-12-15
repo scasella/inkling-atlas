@@ -94,10 +94,10 @@ function tokenInspector() {
   return `<div class="ins-head"><h2>${icon('ScanSearch', 17)}Token inspector</h2><button class="square" data-action="panel" aria-label="Hide inspector">${icon('PanelRightClose', 16)}</button></div>
  <div class="ins-block live-block"><div class="row"><input id="prompt" aria-label="Prompt" value="${esc(s.prompt)}" ${disabled()}>${runButton()}</div>
  <div class="row">${stepper()}<span class="note loop-badge" title="${activeSize(s.loopPasses)} active parameters">${12 + 12 * s.loopPasses} visits</span>${modeToggle()}<label class="note">Tokens <select aria-label="New tokens" id="tokens" ${disabled()}>${Array.from({ length: 17 }, (_, i) => `<option ${s.tokens === i ? 'selected' : ''}>${i}</option>`).join('')}</select></label></div>
- ${s.live ? '' : s.count ? '<span class="note">Preview only · Load WebGPU to measure edits</span>' : '<span class="note">Choose WebGPU or run <code>npm run live</code></span>'}</div>
+ ${s.live ? '' : s.count ? '<span class="note">Preview only · load WebGPU to measure edits</span>' : '<span class="note">Load WebGPU or run <code>npm run live</code></span>'}</div>
  <div class="ins-block"><div class="ins-line"><span class="eyebrow">Current token</span><span class="note">${frame.index < ex.count ? 'Prompt' : 'Generated'}</span></div>
- <div class="current-row"><strong class="focus-token ${clean(pass.text).length > 9 ? 'long' : ''}" title="${esc(parts(pass.text))}">${esc(clean(pass.text))}</strong><span class="token-meta">ID ${pass.id}</span>${diff ? `<span class="warm" title="Largest relative L2 divergence">Peak Δh ${pct(peak)}</span>` : ''}</div>
- <button class="vector-preview" data-action="vector" aria-label="Explore all 2,304 vector dimensions">
+ <div class="current-row"><strong class="focus-token ${clean(pass.text).length > 9 ? 'long' : ''}" title="${esc(parts(pass.text))}">${esc(clean(pass.text))}</strong><span class="token-meta">ID ${pass.id}</span>${diff ? `<span class="warm" title="Largest relative hidden-state shift (L2)">Peak Δh ${pct(peak)}</span>` : ''}</div>
+ <button class="vector-preview" data-action="vector" aria-label="Inspect all 2,304 dimensions of this token vector">
  <span class="ins-line"><span class="ins-title">Token vector</span><span class="mini-link">2,304 dims ${icon('Maximize2', 13)}</span></span>
  <span class="wave">${state.grid ? '<canvas width="48" height="48" role="img" aria-label="48 × 48 activation grid"></canvas>' : wave(vectorFor(pass, frame.stage))}</span></button>
  <div class="vec-legend"><span><i class="key"></i>Positive</span><span><i class="key negative"></i>Negative</span><button data-action="grid" aria-pressed="${state.grid}">${state.grid ? icon('AudioLines', 14) + 'Peaks' : icon('Grid2x2', 13) + '48×48 grid'}</button></div></div>
@@ -176,7 +176,7 @@ function update(force = false) {
       `Token ${frame.index + 1}, ${clean(pass.text)}, ${stageName(frame.stage, ex)}`,
     )
     const ended = state.tick >= maxTick(ex)
-    $('#now-text').textContent = ended ? 'Example complete' : stageName(frame.stage, ex)
+    $('#now-text').textContent = ended ? 'End of trace' : stageName(frame.stage, ex)
     if (!state.playing) reflectPlayback()
     $('#now-dot').style.background = ['var(--teal)', 'var(--sky)', 'var(--violet)', 'var(--gold)'][
       ['embed', 'attention', 'moe', 'output'].indexOf(frame.kind)
@@ -402,7 +402,7 @@ function act(action) {
       state.plain = !state.plain
       const format = $('[data-action=format]')
       format.innerHTML = icon(state.plain ? 'Braces' : 'Type', 16)
-      format.title = state.plain ? 'Show individual tokens' : 'Show joined text'
+      format.title = state.plain ? 'Show separate tokens' : 'View as continuous text'
       format.setAttribute('aria-label', format.title)
       format.setAttribute('aria-pressed', state.plain)
       updateSentence()
@@ -571,11 +571,11 @@ s.onBusy = () => {
   $('.recording button').lastChild.textContent = s.busy
     ? 'Running…'
     : s.pending
-      ? 'Pending · run to apply'
+      ? 'Edits pending · click Run'
       : state.example === 'custom' && s.live
         ? s.webgpu
-          ? 'WebGPU inference'
-          : 'Local inference'
+          ? 'Live on WebGPU'
+          : 'Live on local GPU'
         : 'Recorded inference'
 }
 s.onError = error => {
@@ -632,9 +632,11 @@ inspector.addEventListener('keydown', e => {
 function readHash() {
   s.sharedRecipe = decodeRecipe(location.hash)
   if (location.hash.startsWith('#recipe=') && !s.sharedRecipe)
-    s.onError(Error('Invalid or oversized shared recipe.'))
+    s.onError(Error('That shared recipe link is invalid or too large to decode.'))
   $('#edits').classList.toggle('recipe-ready', !!s.sharedRecipe)
-  $('#edits').title = s.sharedRecipe ? 'Shared recipe ready' : 'Surgery stack'
+  $('#edits').title = s.sharedRecipe
+    ? 'Shared recipe ready'
+    : 'Inspect active edits, undo changes, or share a recipe'
 }
 readHash()
 window.addEventListener('hashchange', () => {

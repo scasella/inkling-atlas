@@ -12,7 +12,7 @@ export function recordingPanel() {
     kicker: surgery.webgpu ? surgery.label : 'Inkling-2-Mini · 3-bit',
     body: `${
       local
-        ? `<p>Run a short completion on this computer’s Inkling-2-Mini model. Use a plain text prefix of a few tokens. The recorder uses greedy decoding and saves the same measurements as the built-in examples.</p>
+        ? `<p>Run a short completion on your local Inkling-2-Mini engine. Enter a brief plain-text prompt—the recorder uses greedy decoding and captures the same activations as the bundled examples.</p>
       <form id="capture">
         <label for="prefix">Prompt</label>
         <textarea id="prefix" rows="3" maxlength="320" required placeholder="A rainbow appears when"></textarea>
@@ -21,7 +21,7 @@ export function recordingPanel() {
           <button class="wide-action" type="submit">${icon('Activity', 16)}Record & play</button>
         </div>
       </form>`
-        : `<p>Open a <b>.inkling.json</b> recording from the Inkling Atlas repository. The file stays on this device. It replaces the custom example for this session only.</p>`
+        : `<p>Load a <b>.inkling.json</b> recording exported from Inkling Atlas. Everything stays on your device and temporarily replaces the custom slot for this session.</p>`
     }
       <div id="record-status" role="status"></div>
       <div class="record-tools">
@@ -32,8 +32,8 @@ export function recordingPanel() {
       ${examples.custom ? `<p class="fine">Custom example · ${esc(examples.custom.prompt)}</p>` : ''}
       ${
         local
-          ? '<p class="fine">Closing this dialog cancels a running recording. Inference stays on this device. Save your recording here before closing the page.</p>'
-          : `<details><summary>How can I record a new prompt?</summary><p>The standalone viewer replays traces without loading the weights. Choose the engine button to load WebGPU. With the repository and a local copy of the MLX 3-bit checkpoint, start the optional recorder using <code>npm run live</code>. Open its local address and choose Example → Record a prompt. See the repository README for setup.</p></details>`
+          ? '<p class="fine">Closing this dialog cancels an active recording. Inference runs locally on your machine—save your trace here before closing the page if you want to keep it.</p>'
+          : `<details><summary>How do I record my own prompt?</summary><p>The standalone viewer replays saved traces without downloading model weights. Click <b>Offline replay</b> in the top bar to load a live WebGPU checkpoint, or start the local Metal server from the repository with <code>npm run live</code>, open its local URL, and pick <b>Example → Record a prompt</b>. See the README for setup details.</p></details>`
       }`,
     mount(root, onReady) {
       const status = root.querySelector('#record-status')
@@ -63,15 +63,15 @@ export function recordingPanel() {
         const chosen = file.files[0]
         if (!chosen) return
         busy(true)
-        report('Checking the recording…')
+        report('Validating recording…')
         try {
-          if (chosen.size > 200e6) throw new Error('This file exceeds the recording size limit of 200 MB.')
+          if (chosen.size > 200e6) throw new Error('This file is over the 200 MB recording size limit.')
           const value = JSON.parse(await chosen.text())
           accept(value)
         } catch (err) {
           report(
             err instanceof SyntaxError
-              ? 'Choose a valid Inkling Atlas .inkling.json recording.'
+              ? 'That file isn’t valid JSON. Choose a compatible Inkling Atlas (.inkling.json) recording.'
               : err.message,
             true,
           )
@@ -95,14 +95,14 @@ export function recordingPanel() {
         form.onsubmit = async e => {
           e.preventDefault()
           const prompt = root.querySelector('#prefix').value
-          if (!prompt.trim()) return report('Enter a prompt first.', true)
-          report('Preparing inference…')
+          if (!prompt.trim()) return report('Enter a prompt before recording.', true)
+          report('Starting inference…')
           busy(true)
           try {
             const recorded = await surgery.recordLive(
               prompt,
               +root.querySelector('#length').value,
-              (done, total) => report(`Recording the forward pass · ${done} of ${total} tokens`),
+              (done, total) => report(`Recording forward pass · ${done} of ${total} tokens`),
               ctrl.signal,
             )
             accept(recorded, true)

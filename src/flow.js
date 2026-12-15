@@ -9,26 +9,28 @@ export function flowSections(layer, pass) {
   const residual = groups['Residual & norms']
   const pick = pattern => residual.filter(k => pattern.test(k))
   return [
-    ['Input', 'Token ID → 2,304 values', ['embed_tokens', 'embed_norm']],
+    ['Input', 'Look up token ID → 2,304-dim embedding', ['embed_tokens', 'embed_norm']],
     [
       'AttentionResidual',
-      'Saved six-layer blocks + partial state',
+      'Mix saved six-layer blocks with the current state',
       pick(/attention_input|(?<!post_attention_)input_layernorm/),
     ],
     [
       'Message bank',
-      v.hasMessages ? 'Mid L12 + End L18 → rank-64 gates' : 'Controller weights used from pass 2',
+      v.hasMessages
+        ? 'Blend prior L12 & L18 snapshots via rank-64 gates'
+        : 'Controller weights active starting in Pass 2',
       v.isCore ? groups['Recurrence · Looped core'] : [],
     ],
-    [layerName(layer, pass), '24 queries · 8 KV heads → 3,072 → 2,304', groups.Attention],
+    [layerName(layer, pass), '24 query heads · 8 KV heads (3,072 → 2,304)', groups.Attention],
     [
       'Residual merge',
-      'SConv4 → block mix → normalized expert input',
+      'SConv4 smoothing → block mix → expert input norm',
       pick(/attn_sconv|mlp_input|post_attention_layernorm/),
     ],
-    ['Sparse MoE', '128 scores → 8 experts · 2,304 → 1,152 → 2,304', groups['MoE · 128 experts']],
-    ['Expert merge', 'Weighted routes × 8 → SConv4 + residual', pick(/mlp_sconv/)],
-    ['Readout', 'Final block query → norm → 201,024 logits', ['final_input.query', 'norm', 'lm_head']],
+    ['Sparse MoE', 'Score 128 experts → run top 8 (2,304 → 1,152 → 2,304)', groups['MoE · 128 experts']],
+    ['Expert merge', 'Sum 8 weighted expert outputs → SConv4 + residual', pick(/mlp_sconv/)],
+    ['Readout', 'Final block query → RMSNorm → 201,024 logits', ['final_input.query', 'norm', 'lm_head']],
   ].filter(([, , keys]) => keys.length)
 }
 export function flowPanel({ layer, pass }, opt = {}) {

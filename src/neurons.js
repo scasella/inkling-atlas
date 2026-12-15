@@ -34,7 +34,7 @@ function neuronRow(row, max) {
     <td><span class="hidden-bar"><i style="${hidden < 0 ? 'right' : 'left'}:50%;width:${width}%;background:${color}"></i></span>
       ${edit ? `<span class="raw">${signed(hidden_raw, 3)} → </span>` : ''}<b style="color:${color}">${signed(hidden, 3)}</b></td>
     <td>${contrib.toFixed(4)}</td><td>${logit(row.dla)}</td>
-    <td><button data-ablate="${index}" aria-pressed="${ablated(edit)}" aria-label="${ablated(edit) ? 'Restore' : 'Ablate'} neuron ${index}">0×</button></td></tr>`
+    <td><button data-ablate="${index}" aria-pressed="${ablated(edit)}" aria-label="${ablated(edit) ? 'Restore' : 'Zero out'} neuron ${index}">0×</button></td></tr>`
 }
 
 function editor(row, data, local) {
@@ -60,16 +60,16 @@ function editor(row, data, local) {
 
 export async function mountNeurons(card, ctx, opt, scopeId, render) {
   if (s.pending && s.autoApply) {
-    card.textContent = 'Updating neuron activations…'
+    card.textContent = 'Refreshing neuron activations…'
     return
   }
   if (s.liveRecording !== ctx.ex) {
     if (s.autoApply && !s.busy && ctx.ex !== examples.custom && s.prompt === ctx.ex.prompt) {
       await s.runLive()
     } else if (s.busy) {
-      card.textContent = 'Updating neuron activations…'
+      card.textContent = 'Refreshing neuron activations…'
     } else {
-      card.innerHTML = `<h3>MLP Neuron Inspector</h3><p>Run the current prompt to inspect its neurons.</p>${runButton()}`
+      card.innerHTML = `<h3>MLP Neuron Inspector</h3><p>Run this prompt live to inspect and edit its neurons.</p>${runButton()}`
     }
     return
   }
@@ -111,11 +111,11 @@ export async function mountNeurons(card, ctx, opt, scopeId, render) {
     <div class="neuron-line neuron-tools">
       <label>Sort <select aria-label="Sort neurons" data-neuron-sort>${sorts.map(([key, label]) => option(key, label, sort)).join('')}</select></label>
       <label>Jump to # <input type="number" min="0" max="${data.width - 1}" placeholder="0–${data.width - 1}" aria-label="Jump to neuron" data-neuron-jump></label>
-      <span>${s.pending ? 'Last run · edits pending' : data.is_routed ? '‖h‖ ' + data.stats.l2_norm.toFixed(3) : 'Idle · preview only'}</span>
+      <span>${s.pending ? 'Last run · edits pending' : data.is_routed ? '‖h‖ ' + data.stats.l2_norm.toFixed(3) : 'Idle expert · preview only'}</span>
     </div>
     <div class="neuron-line neuron-pair"><label>Target <select data-dla-target>${choices(data.target_id, data.target_text)}</select></label>
-    <label>vs Foil <select data-dla-foil>${option('', 'None', data.foil_id ?? '')}${choices(data.foil_id, data.foil_text)}</select></label><span title="Direct projection with final RMS frozen at the recorded token.">Pre-softcap</span></div>
-    <div class="neuron-scroll"><table><thead><tr><th>Neuron #</th><th>Hidden</th><th title="|h| × ‖Down‖">Impact</th><th>Δlogit</th><th>Ablate</th></tr></thead>
+    <label>vs Foil <select data-dla-foil>${option('', 'None', data.foil_id ?? '')}${choices(data.foil_id, data.foil_text)}</select></label><span title="Linear projection through the LM head with the final RMSNorm scale frozen at the recorded token.">Pre-softcap</span></div>
+    <div class="neuron-scroll"><table><thead><tr><th>Neuron #</th><th>Hidden</th><th title="Activation magnitude times down-projection norm (|h| × ‖Down‖)">Impact</th><th>Δlogit</th><th>Ablate</th></tr></thead>
     <tbody>${rows.map(row => neuronRow(row, data.stats.max_abs)).join('')}</tbody></table></div>
     <section class="neuron-editor" aria-label="Selected neuron editor"></section>`
   const $ = selector => card.querySelector(selector)

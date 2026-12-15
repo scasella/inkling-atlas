@@ -6,8 +6,8 @@ export function aboutPanel() {
   return {
     title: 'Inkling-2-Mini',
     kicker: 'Inkling Atlas · Thinking Machines Lab',
-    body: `<p>Four bundled recordings follow individual tokens through the GT-MLX 3-bit checkpoint. Each sheet represents a visit. The paths show how data moves, and brightness samples the recorded values.</p>
- <p>Offline replay includes half-precision activations and small tensor crops. Choose <b>Offline replay</b> in the top bar to load a GT-VQ4D checkpoint with WebGPU, or start <code>npm run live</code> for local Metal. Both engines can rerun prompts and apply reversible edits in memory. Mock mode generates synthetic traces for testing.</p>
+    body: `<p>Inkling Atlas ships with four recorded prompts from Thinking Machines Lab’s 3-bit GT-MLX checkpoint of Inkling-2-Mini. Each vertical sheet is a single layer visit: glowing cables trace how signals move forward and loop back, while surface brightness samples the actual recorded activations.</p>
+ <p>Offline replay bundles half-precision activations and compact weight crops so you can explore right away with zero setup. Click <b>Offline replay</b> in the top bar to load a live GT-VQ4D checkpoint in WebGPU (~2.8 GiB VRAM), or start <code>npm run live</code> for a local Metal GPU session. Both live engines let you run your own prompts and test reversible edits in memory, while mock mode generates synthetic traces for quick testing.</p>
  <div class="sub-actions">${go('guide', 'Field guide')}${go('experiments', 'Guided experiments…')}${go('record', 'Open or save a recording')}<button class="inline-button" data-navigate="scale">Parameter map</button></div>
  <section class="sub-section"><h3>Model & licenses</h3><p><a href="https://huggingface.co/scasella91/Inkling-2-Mini-GT-MLX-3bit" target="_blank" rel="noopener noreferrer">Inkling-2-Mini-GT-MLX-3bit</a></p><details><summary>Bundled licenses</summary><pre class="licenses"></pre></details></section>`,
     mount(root) {
@@ -20,61 +20,61 @@ const lessons = [
   [
     [
       'Start with a token',
-      'Select a piece of text on the bottom strip. Its ID picks a row of 2,304 values. Open the vector to follow any coordinate across the model.',
+      'Pick any token along the bottom strip to follow it through the network. Its vocabulary ID looks up a starting row of 2,304 numbers from the embedding table. Open the vector view to watch any single coordinate evolve from start to finish.',
       'vector',
     ],
     [
       'Follow the loop',
-      'Six prelude layers prepare the state. The same twelve core layers run three times by default. Six coda layers finish the prediction. Click a prediction in the pass strip to open its final layer.',
+      'Inkling-2-Mini has 24 physical layers unrolled into 48 visits by default: six prelude layers prepare the token, twelve core layers loop three times to refine it (L = 1–9), and six coda layers finish the prediction. Click any guess in the pass strip to jump straight to the end of that pass.',
       'loop',
     ],
     [
       'Read the prediction',
-      'The LM head scores 201,024 vocabulary slots. The model softcaps the logits at 30 and turns them into probabilities. The gold token is the leading guess.',
+      'At the end, the language model head scores all 201,024 vocabulary slots. Those raw logits are softcapped at 30 and turned into probabilities with softmax, with the leading next-token guess highlighted in gold.',
       'probs',
     ],
   ],
   [
     [
       'Global sinks',
-      'Every sixth sheet is taller. These layers read the entire prefix with dynamic four-position convolutions. Other layers look back up to 1,024 tokens. A sink lets a head spend probability without reading a token.',
+      'Every sixth sheet stands taller than the rest. Those global layers can read the entire prompt using dynamic four-position convolutions, while the local layers between them look back across a 1,024-token sliding window. Every head also has a learned attention sink where it can park extra probability mass without pulling in another token.',
       'attention',
     ],
     [
       'Message bank',
-      'Each new core pass starts again from the prelude. Gold arcs carry the previous midpoint at L12 and endpoint at L18. Four controllers mix them into attention, keys, values and the MLP. Negative forget can amplify the input.',
+      'Each new pass through the core starts again from the prelude instead of simply stacking on top. Gold overhead arcs carry two snapshots from the previous pass—its midpoint at L12 and endpoint at L18—while four rank-64 controllers mix them into attention, keys, values, and the MLP. A negative forget value can even amplify the incoming signal.',
       'loop',
     ],
     [
       'Expert routing',
-      'Eight of 128 experts work on each token. Select a purple tile to see its share or inspect an idle expert. IDs belong to a physical layer.',
+      'Every layer holds 128 routed experts, and the router picks just eight for each token—each one containing 1,152 Softcapped SwiGLU neurons. Click any purple tile to inspect its share of the mix, or pick a dim tile to check an expert the router left idle. Expert IDs stay tied to their physical layer.',
       'experts',
     ],
     [
       'Residual blocks',
-      'Each six-layer block saves a state. The next layers learn how much of each state to mix with the partial block.',
+      'Rather than relying on one flat residual sum, the network checkpoints its hidden state at the end of every six-layer block. Later layers use learned queries to decide how much of each earlier block to blend with the current partial state.',
       'residual',
     ],
   ],
   [
     [
-      'Run one experiment',
-      'Load WebGPU or start npm run live, enter a prompt and keep new tokens at zero for quick feedback. Select This visit for one pass or All L12 to change every use of that physical layer. A visit hook takes precedence.',
+      'Run a live intervention',
+      'Load WebGPU or start npm run live, enter a prompt, and leave new tokens at zero for quick feedback. Pick This visit to intervene on one pass, or All L12 to affect every pass that reuses that physical layer. When both are set, the visit-level hook takes precedence.',
       'stack',
     ],
     [
-      'Compare predictions',
-      'Amber outlines mark edits. Causal Diff shows relative changes in the hidden state against a clean three-pass run. The probability changes are percentage points. KL summarizes the final distribution. Generated continuations can diverge.',
+      'Compare against the clean run',
+      'Amber outlines mark every visit your edits touch. Switch to Causal Diff to color the network by how far the hidden state drifts from a clean three-pass baseline. Probability changes appear in percentage points, KL divergence summarizes the shift across the full vocabulary, and multi-token continuations can branch off.',
       'probs',
     ],
     [
-      'Change weights carefully',
-      'Weight Lab changes the running model in memory. A patch to a reused layer affects every pass. LEACE fits a direction from contrast prompts. Its residual checks the projector, while the next-token scores show the actual effect.',
+      'Edit weights carefully',
+      'Weight Lab patches the running model in memory without touching disk. Because core layers are reused, patching one changes every pass through it. For concept erasure, LEACE fits a direction from your contrast prompts: the covariance residual checks the projector math, while the next-token scores show whether the prediction actually moved.',
       'matrices',
     ],
     [
-      'Keep or clear',
-      'Use the edits badge to undo, revert, or export a recipe. Import replaces the current stack. Reset all restores three passes and clears the patches.',
+      'Undo, export, or reset',
+      'Click the edits badge in the top bar anytime to undo a step, revert weight patches, or save your setup as a portable recipe. Importing a recipe replaces your active stack, and Reset all restores a clean three-pass run.',
       'stack',
     ],
   ],
@@ -89,29 +89,29 @@ export function guidePanel(ctx, { page = 0 }) {
 export function settingsPanel({ scene }) {
   const keys = [
     ['Play or pause', 'Space'],
-    ['Step backward or forward', '← →'],
-    ['Move one layer', 'Shift + ← →'],
-    ['Replay from first prompt token', 'Home'],
+    ['Step back or forward', '← →'],
+    ['Step one layer visit', 'Shift + ← →'],
+    ['Jump to the first prompt token', 'Home'],
     ['Zoom in or out', '+ −'],
-    ['Explore layers after tabbing to the canvas', '← →'],
-    ['Open the highlighted layer', 'Enter'],
-    ['Show only this layer or restore neighbors', 'O'],
+    ['Step through sheets (with canvas focused)', '← →'],
+    ['Unfold the highlighted layer', 'Enter'],
+    ['Isolate this layer or restore neighbors', 'O'],
     ['Reset camera', 'R'],
     ['Hide or show the inspector', 'I'],
-    ['Toggle labels', 'L'],
-    ['Full screen', 'F'],
-    ['Field guide', '?'],
-    ['Close details or fold the layer back', 'Esc'],
+    ['Show or hide 3D labels', 'L'],
+    ['Toggle full screen', 'F'],
+    ['Open Field guide', '?'],
+    ['Close dialog or fold layer back', 'Esc'],
   ]
   return {
     title: 'Display & shortcuts',
     kicker: 'Inkling Atlas',
-    body: `<div class="switches">${s.live ? `<button role="switch" data-auto aria-checked="${s.autoApply}"><span>Auto-apply edits<small>Rerun the prompt after 160 ms</small></span><i></i></button>` : ''}
-      <button role="switch" data-toggle="labels" aria-checked="${scene.showLabels}"><span>3D labels<small>Show names and callouts</small></span><i></i></button>
-      <button role="switch" data-toggle="reduce" aria-checked="${scene.reduce}"><span>Reduce motion<small>Freeze ambient flow and skip view animations</small></span><i></i></button>
+    body: `<div class="switches">${s.live ? `<button role="switch" data-auto aria-checked="${s.autoApply}"><span>Auto-apply edits<small>Re-run the prompt 160 ms after a change</small></span><i></i></button>` : ''}
+      <button role="switch" data-toggle="labels" aria-checked="${scene.showLabels}"><span>3D labels<small>Show callouts and stage names</small></span><i></i></button>
+      <button role="switch" data-toggle="reduce" aria-checked="${scene.reduce}"><span>Reduce motion<small>Pause ambient flow and skip camera animations</small></span><i></i></button>
       </div>
       <section class="sub-section"><h3>Keyboard shortcuts</h3><div class="shortcuts">${keys.map(([feature, key]) => `<div><span>${feature}</span><kbd>${key}</kbd></div>`).join('')}</div></section>
-      <p class="fine">Hover or touch and hold for a quick explanation. Pinch or scroll on a sheet to open it. Drag to rotate. Shift-drag or right-drag to pan. ${scene.lowPower ? 'The browser is using the Canvas fallback because WebGL2 is unavailable.' : 'The 3D view uses Three.js and WebGL2.'}</p>
+      <p class="fine">Hover—or press and hold on touchscreens—for a quick readout. Click or scroll into a sheet to unfold it, drag to orbit, and Shift-drag or right-drag to pan. ${scene.lowPower ? 'Running on the 2D Canvas fallback because WebGL2 is unavailable here.' : 'Rendered in 3D with Three.js and WebGL2.'}</p>
       ${go('about', 'About this recording')}`,
   }
 }

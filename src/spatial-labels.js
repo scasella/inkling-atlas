@@ -238,13 +238,13 @@ function attentionSummary(info, example) {
   const best = weights.indexOf(Math.max(...weights))
   const text = example?.steps?.[best]?.text
   const lead = text == null ? 'Token ' + (best + 1) : '“' + nameOf(text) + '”'
-  return `Top token ${lead} · ${pct(weights[best])} · Sink ${pct(sum(info.sinks) / H_Q)}`
+  return `Focuses most on ${lead} (${pct(weights[best])}), with ${pct(sum(info.sinks) / H_Q)} parked in the sink.`
 }
 function bankSummary(meta) {
   const bank = meta?.msg_bank_weights
   if (!bank) return ''
   const mean = i => sum(bank.map(pair => pair[i])) / bank.length
-  return `Mid ${pct(mean(0))} · End ${pct(mean(1))}`
+  return `Message mix: Mid ${pct(mean(0))} · End ${pct(mean(1))}`
 }
 export function explain(id, pass, layer, example = pass) {
   const sheet = id.startsWith('layer-')
@@ -253,7 +253,7 @@ export function explain(id, pass, layer, example = pass) {
   const info = pass.layers[v.idx]
   const meta = pass.visit_meta[v.idx]
   const slot = info.scores.indexOf(Math.max(...info.scores))
-  const leader = `Leading expert #${info.ids[slot]} · ${pct(info.scores[slot])}`
+  const leader = `Top expert #${info.ids[slot]} · ${pct(info.scores[slot])}`
   const bank = bankSummary(meta)
   const title = titleFor(id, visit, pass)
   const eyebrow = v.phaseLabel + ' · ' + v.physLabel
@@ -264,7 +264,7 @@ export function explain(id, pass, layer, example = pass) {
       eyebrow: `Visit ${visit} / ${visitCount(example)}`,
       meta: short(weights) + ' weights',
       title,
-      body: bank ? attention + '. ' + bank : attention,
+      body: bank ? attention + ' ' + bank : attention,
       stat: leader,
       weights,
     }
@@ -275,71 +275,74 @@ export function explain(id, pass, layer, example = pass) {
       eyebrow,
       meta: short(stats.expert) + ' weights',
       title,
-      body: 'The gate and up projections expand the input to 1,152 features. The down projection returns a weighted contribution to the residual stream.',
+      body: 'Gate and up projections expand the token into 1,152 SwiGLU features; the down projection writes this expert’s share back to the residual stream.',
       stat: `Slot ${rank + 1} of 8 · ${pct(info.scores[rank])} of the routed mix`,
     }
   }
   const global = ['token', 'next', 'embed', 'output', 'stack'].includes(id)
   const descriptions = {
-    token: ['The tokenizer assigned this piece of text a vocabulary ID.', 'Token ID ' + num(pass.id)],
-    next: ['The highest scoring continuation after this token.', 'Probability · ' + pct(pass.choices[0][2])],
-    embed: ['The embedding table supplies a vector for this token.', '1 token ID → 2,304 values'],
+    token: [
+      'The tokenizer mapped this text fragment to a single vocabulary entry.',
+      'Token ID ' + num(pass.id),
+    ],
+    next: ['The model’s leading prediction for what comes next.', 'Probability · ' + pct(pass.choices[0][2])],
+    embed: ['Looks up this token’s starting vector from the embedding table.', '1 token ID → 2,304 values'],
     output: [
-      'The head scores the final normalized vector against the vocabulary.',
-      num(UNPADDED_VOCAB) + ' unpadded scores',
+      'Scores the final normalized state against every active token in the vocabulary.',
+      num(UNPADDED_VOCAB) + ' active vocabulary slots',
     ],
     stack: [
-      'Each new core pass starts from the prelude and reads the previous midpoint and endpoint through a message bank.',
+      'Each new core pass restarts from the prelude and reads the prior pass’s L12 midpoint and L18 endpoint via the message bank.',
       `24 physical layers · ${visitCount(example)} visits`,
     ],
     mix: [
-      'AttentionResidual mixes the running state with saved six-layer blocks.',
-      v.isGlobal ? 'Separate Q, K and V queries' : 'One shared query',
+      'Blends the running hidden state with saved checkpoints from earlier six-layer blocks.',
+      v.isGlobal ? 'Separate Q, K, and V queries' : 'One shared query',
     ],
     msggate: [
-      'Rank-64 controllers adjust attention, keys, values and the MLP using the two saved states.',
+      'Four rank-64 controllers blend the previous pass’s saved states into attention, keys, values, and the MLP.',
       bank,
     ],
-    bank: ['The previous pass supplies normalized states from L12 and L18.', bank],
+    bank: ['Holds the normalized midpoint (L12) and endpoint (L18) snapshots from the previous pass.', bank],
     'projection-0': [
-      'Queries select relevant context. A sigmoid gate scales the response.',
+      'Builds queries to search earlier context, with a learned sigmoid gate scaling the response.',
       '24 heads × 128 values',
     ],
     'projection-1': [
-      'Keys combine four recent positions before entering the cache.',
+      'Projects keys and blends four neighboring positions with SConv4 before caching them.',
       (v.isGlobal ? 'Dynamic' : 'Static') + ' SConv4 · 8 KV heads',
     ],
     'projection-2': [
-      'Values carry the information retrieved by attention.',
+      'Projects values carrying the content attention retrieves, smoothed across four positions.',
       (v.isGlobal ? 'Dynamic' : 'Static') + ' SConv4 · 8 KV heads',
     ],
     'projection-3': [
-      'Relative scores account for distance. A learned sink can absorb attention without returning token content.',
+      'Adds relative distance scores, plus a learned sink that absorbs extra attention mass.',
       'Sink ' + pct(sum(info.sinks) / H_Q),
     ],
     attention: [
       v.isGlobal
-        ? 'Each head can read the entire prefix.'
-        : 'Each head can read a window of up to 1,024 tokens.',
+        ? 'A global layer—every head can attend all the way back to the first token.'
+        : 'A sliding-window layer—each head looks back across the last 1,024 tokens.',
       attentionSummary(info, example),
     ],
     attnOut: [
-      'The output projection combines the heads before a four-position convolution.',
+      'Recombines all 24 heads back to 2,304 dimensions before a four-position convolution.',
       '3,072 → 2,304 values',
     ],
     moeMix: [
-      'AttentionResidual mixes the updated state with the saved blocks before routing.',
+      'Blends the post-attention state with earlier block checkpoints before routing to experts.',
       bank || '2,304 values',
     ],
-    router: ['The router scores 128 experts and selects eight for this token.', leader],
+    router: ['Scores all 128 experts with a sigmoid gate and picks the top eight for this token.', leader],
     collect: [
-      'The weighted expert outputs pass through a four-position convolution and rejoin the residual stream.',
+      'Combines the eight weighted expert outputs through SConv4 and adds them back to the residual stream.',
       visit === visitCount(example)
         ? 'Next · Final readout'
         : 'Next · ' + titleFor('layer-' + (visit + 1), visit + 1, example),
     ],
   }
-  const [body, stat] = descriptions[id] ?? ['Choose this operation to inspect it.', '']
+  const [body, stat] = descriptions[id] ?? ['Click this stage to inspect its internals.', '']
   return { title, body, stat, eyebrow: global ? 'Model view' : eyebrow, meta: '' }
 }
 

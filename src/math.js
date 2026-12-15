@@ -36,27 +36,27 @@ export function mathPanel({ pass, frame, ex, layer }, opt) {
       input: 'Final vector',
       label: '“' + esc(clean(txt)) + '”',
       score: actual.toFixed(4),
-      text: `Multiply each value of the final vector for <b>${esc(clean(pass.text))}</b> by the matching weight in the output row for <b>${esc(clean(txt))}</b>. Add all 2,304 products and apply the softcap 30 tanh(sum / 30). The model does this for every row.`,
+      text: `Multiply each of the 2,304 values in the final vector for <b>${esc(clean(pass.text))}</b> by the matching weight in the output row for <b>${esc(clean(txt))}</b>, sum every product, and apply the softcap 30 tanh(sum / 30). The model repeats this dot product for every vocabulary slot.`,
       reference: miniStat('Original logit', actual.toFixed(4), 'var(--gold)'),
-      note: `The replayed capped logit is ${(30 * Math.tanh(total / 30)).toFixed(4)}. Rounding can affect the result.`,
+      note: `The replayed capped logit is ${(30 * Math.tanh(total / 30)).toFixed(4)} (small differences come from 16-bit rounding).`,
     },
     query: {
       title: 'Query · L' + two(visitInfo(layer, pass).phys + 1),
       input: 'Attention input',
       label: 'Query 0',
       score: total.toFixed(4),
-      text: 'The first row of q_proj maps the attention input to one query coordinate before normalization.',
+      text: 'Row 0 of q_proj multiplies the attention input to produce a single query coordinate before QK normalization.',
       reference: miniStat('Largest term', signed(terms[largest], 4), 'var(--gold)'),
-      note: 'This projection is recomputed from the retained row. The next operation uses all query coordinates.',
+      note: 'Recomputed directly from the bundled weight row; full attention repeats this across all query coordinates.',
     },
     router: {
       title: 'Router · L' + two(visitInfo(layer, pass).phys + 1),
       input: 'Expert input',
       label: 'Expert #0',
       score: info.router[0].toFixed(4),
-      text: `Each router row scores one expert. Row 0 scores expert #0. Its score ranks ${1 + info.router.filter(v => v > info.router[0]).length} of 128 using sigmoid scores. The router ${info.ids.includes(0) ? 'selected' : 'skipped'} this expert for the current token.`,
+      text: `Each router row scores one of the 128 experts. Row 0 scores Expert #0, ranking ${1 + info.router.filter(v => v > info.router[0]).length} of 128 by sigmoid score—so the router ${info.ids.includes(0) ? 'selected' : 'skipped'} it for this token.`,
       reference: miniStat('Router sigmoid', info.router[0].toFixed(4), 'var(--gold)'),
-      note: 'Apply sigmoid to the sum. The router also uses a correction bias for selection.',
+      note: 'Applying sigmoid to the sum gives the router score (expert selection also adds a load-balancing bias).',
     },
   }
   const spec = descriptions[kind]
@@ -93,8 +93,8 @@ export function mathPanel({ pass, frame, ex, layer }, opt) {
       <input type="range" min="0" max="2303" step="1" aria-label="Include products through this index" id="sum-scrub">
     </div>
     <div class="stat-grid">${miniStat('Positive sum', signed(positive, 3), 'var(--teal)')}${miniStat('Negative sum', signed(negative, 3), 'var(--violet)')}${miniStat('Replayed sum', total.toFixed(4))}${spec.reference}</div>
-    <p class="fine">Run the sum or drag along the curve to accumulate products in coordinate order. Inputs and weights are stored as 16-bit floats. ${spec.note} ${isHead ? '' : 'This row comes from the bundled checkpoint, before live patches.'}</p>
-    <div class="sub-actions">${go(isHead ? 'probs' : kind === 'query' ? 'attention' : 'experts', isHead ? 'See the probabilities' : kind === 'query' ? 'See the attention data' : 'Inspect routing')}${go('flow', 'Trace matrix flow')}</div>`,
+    <p class="fine">Press Run sum or drag the slider to watch the running total build coordinate by coordinate. Both inputs and weights are stored as 16-bit floats. ${spec.note} ${isHead ? '' : 'This row comes from the bundled checkpoint, before any live patches.'}</p>
+    <div class="sub-actions">${go(isHead ? 'probs' : kind === 'query' ? 'attention' : 'experts', isHead ? 'See probabilities' : kind === 'query' ? 'See attention heads' : 'Inspect routing')}${go('flow', 'Trace matrix flow')}</div>`,
     mount(root) {
       const slider = root.querySelector('#sum-scrub')
       const run = root.querySelector('[data-do=animate-sum]')

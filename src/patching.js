@@ -37,7 +37,7 @@ export function recoveryGrid(result) {
       `<button type="button" ${item ? 'data-patch-visit="' + i + '"' : 'disabled'} title="${label}" aria-label="${label}" style="--tone:${color};--strength:${strength}%;--ink:${ink}">${v.physLabel}</button>`,
     )
   }
-  return `<div class="patch-legend"><b>Visit recovery</b><span>Restores clean</span><span>Further corrupt</span></div>
+  return `<div class="patch-legend"><b>Visit recovery</b><span>Restores clean answer</span><span>Pushes toward corrupt</span></div>
     ${rows.map(row => `<div class="patch-row">${row.join('')}</div>`).join('')}
     <div id="patch-detail" class="row"></div>`
 }
@@ -48,7 +48,7 @@ export function patchingPanel({ ex }) {
   return {
     title: 'Causal Patching',
     kicker: `Last prompt token · ${loops} core passes · ${s.chatMode ? 'Chat' : 'Raw'}`,
-    body: `<p>Replace one activation in the corrupt run with its clean counterpart. Both prompts run without edits. Recovery measures the fraction of the clean logit gap restored.</p>
+    body: `<p>Swap one activation from the clean run into the corrupt run to pinpoint where the model retrieves or computes its answer. Both prompts run without active edits, and recovery shows what share of the clean logit gap each visit restores.</p>
     <form id="patch-sweep">
     <fieldset>
       <div class="row patch-options">
@@ -58,7 +58,7 @@ export function patchingPanel({ ex }) {
       </div>
       <div class="lab-columns">${['Clean', 'Corrupt'].map((name, i) => `<label class="select-label">${name} prompt<textarea required rows="2" name="${name.toLowerCase()}_prompt">${pairs[0][i + 1]}</textarea></label>`).join('')}</div>
       <div class="row patch-actions"><button id="patch-run" class="run" ${disabled()}>Run sweep</button>
-      ${s.live ? '' : '<span class="fine">Load WebGPU or start <code>npm run live</code> to run.</span>'}</div>
+      ${s.live ? '' : '<span class="fine">Load WebGPU or start <code>npm run live</code> to run a sweep.</span>'}</div>
     </fieldset>
     <div class="row"><button id="patch-cancel" class="outline-button" type="button" hidden>Cancel</button>
     <progress id="patch-progress" value="0" max="1" hidden></progress><output id="patch-status" role="status"></output></div>
@@ -95,7 +95,7 @@ export function patchingPanel({ ex }) {
           const item = data.visits.find(x => x.visit === +button.dataset.patchVisit)
           results.querySelector('[aria-pressed=true]')?.removeAttribute('aria-pressed')
           button.setAttribute('aria-pressed', 'true')
-          detail.innerHTML = `<strong>Visit ${item.visit + 1} · ${(item.recovery * 100).toFixed(2)}%</strong><span>Δlogit diff ${signed(item.delta_logit_diff, 4)}</span><span>P(target) ${pct(item.prob_target)}</span><span>Top-1 ${esc(item.top1_text)} · ${pct(item.top1_prob)}</span><button class="inline-button" data-jump="${item.visit + 1}" title="Open in the current trace">Inspect visit ↗</button>`
+          detail.innerHTML = `<strong>Visit ${item.visit + 1} · ${(item.recovery * 100).toFixed(2)}%</strong><span>Δlogit diff ${signed(item.delta_logit_diff, 4)}</span><span>P(target) ${pct(item.prob_target)}</span><span>Top-1 ${esc(item.top1_text)} · ${pct(item.top1_prob)}</span><button class="inline-button" data-jump="${item.visit + 1}" title="Jump to this visit in the current trace">Inspect visit ↗</button>`
         }
         const buttons = results.querySelectorAll('[data-patch-visit]')
         let pinned
@@ -115,7 +115,8 @@ export function patchingPanel({ ex }) {
         event.preventDefault()
         clear()
         if (fields.component.value === 'msg' && loops === 1) {
-          status.textContent = 'Recurrent messages start on pass 2. Increase loop depth first.'
+          status.textContent =
+            'Recurrent messages don’t start until Pass 2. Raise the loop depth to 2 or more first.'
           return
         }
         const request = new AbortController()
@@ -125,7 +126,7 @@ export function patchingPanel({ ex }) {
         cancel.hidden = progress.hidden = false
         form.querySelector('fieldset').disabled = true
         progress.value = 0
-        status.textContent = 'Running clean and corrupt prompts…'
+        status.textContent = 'Running clean and corrupt baselines…'
         try {
           const result = await s.patchSweep(
             {
